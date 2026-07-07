@@ -1,0 +1,71 @@
+{
+    "destinations": [
+        "Sri Lanka",
+        "India",
+        "Maldives"
+    ],
+    "routes": [
+        "Colombo, Kandy, Nuwara Eliya",
+        "Cultural Triangle",
+        "Southern Beaches"
+    ],
+    "tour_categories": [
+        "Family Tour",
+        "Honeymoon",
+        "Adventure",
+        "Luxury",
+        "Cultural",
+        "Standard"
+    ],
+    "durations": [
+        "8 Days \/ 7 Nights",
+        "5 Days \/ 4 Nights",
+        "10 Days \/ 9 Nights"
+    ],
+    "adults": [
+        "2 Adults",
+        "1 Adult",
+        "3 Adults",
+        "4 Adults",
+        "5+ Adults"
+    ],
+    "children": [
+        "0 Children",
+        "1 Child",
+        "2 Children",
+        "3+ Children"
+    ],
+    "hotel_categories": [
+        "4 Star",
+        "3 Star",
+        "5 Star",
+        "7 Star"
+    ],
+    "room_types": [
+        "Deluxe Room",
+        "Standard Room",
+        "Suite"
+    ],
+    "transports": [
+        "Private Vehicle",
+        "Shared Coach",
+        "Self Drive"
+    ],
+    "meals": [
+        "Breakfast & Dinner",
+        "Breakfast Only",
+        "All Inclusive"
+    ],
+    "languages": [
+        "English",
+        "German",
+        "French"
+    ],
+    "pickups": [
+        "Bandaranaike Airport (CMB)",
+        "Colombo Hotel"
+    ],
+    "activities": [
+        "gg"
+    ]
+}

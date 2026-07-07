@@ -1,0 +1,43 @@
+<?php
+$currentPage = basename($_SERVER['PHP_SELF']);
+?>
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <a href="index.php"><img src="assets/images/logo.png" alt="Vandila"></a>
+    </div>
+    
+    <div class="sidebar-nav">
+        <a href="admin_dashboard.php" class="nav-item <?php echo ($currentPage == 'admin_dashboard.php') ? 'active' : ''; ?>"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="admin_tours.php" class="nav-item <?php echo ($currentPage == 'admin_tours.php') ? 'active' : ''; ?>"><i class="fas fa-map"></i> Tours</a>
+        <a href="admin_bookings.php" class="nav-item <?php echo ($currentPage == 'admin_bookings.php') ? 'active' : ''; ?>"><i class="far fa-calendar-check"></i> Bookings</a>
+        <a href="admin_destinations.php" class="nav-item <?php echo ($currentPage == 'admin_destinations.php') ? 'active' : ''; ?>"><i class="fas fa-map-marker-alt"></i> Destinations</a>
+        <a href="admin_stories.php" class="nav-item <?php echo ($currentPage == 'admin_stories.php') ? 'active' : ''; ?>"><i class="far fa-images"></i> Stories</a>
+        <a href="admin_gallery_images.php" class="nav-item <?php echo ($currentPage == 'admin_gallery_images.php') ? 'active' : ''; ?>"><i class="far fa-image"></i> Gallery Images</a>
+        <a href="admin_experiences.php" class="nav-item <?php echo ($currentPage == 'admin_experiences.php') ? 'active' : ''; ?>"><i class="far fa-star"></i> Experiences</a>
+        <a href="admin_reports.php" class="nav-item <?php echo ($currentPage == 'admin_reports.php') ? 'active' : ''; ?>"><i class="fas fa-chart-bar"></i> Reports</a>
+        <a href="admin_contact_messages.php" class="nav-item <?php echo ($currentPage == 'admin_contact_messages.php') ? 'active' : ''; ?>"><i class="far fa-envelope"></i> Contact Messages</a>
+    </div>
+</aside>
+
+<div class="sidebar-overlay"></div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const toggleBtn = document.querySelector('.menu-toggle');
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.querySelector('.sidebar-overlay');
+
+    if (toggleBtn && sidebar && overlay) {
+        toggleBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+        });
+        
+        overlay.addEventListener('click', function() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+        });
+    }
+});
+</script>
+<script src="assets/js/dashboard-responsive.js?v=<?php echo time(); ?>"></script>
