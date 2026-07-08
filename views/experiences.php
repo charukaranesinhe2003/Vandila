@@ -188,7 +188,7 @@ include_once __DIR__ . '/partials/header.php';
                 <label class="upload-box">
                     <span>Upload Photos</span>
                     <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple data-experience-photo>
-                    <div class="upload-prompt" data-upload-prompt><i class="fas fa-cloud-arrow-up"></i> Drag &amp; drop your photos here<br><small>or browse files (up to 5 photos)</small></div>
+                    <div class="upload-prompt" data-upload-prompt><i class="fas fa-cloud-arrow-up"></i> <span>Drag &amp; drop your photos here<br>or browse files (up to 5 photos)</span></div>
                     <div class="upload-preview" data-upload-preview hidden>
                         <div class="upload-preview-grid" data-upload-preview-grid></div>
                         <strong data-upload-file-name></strong>

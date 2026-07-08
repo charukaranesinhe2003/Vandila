@@ -129,6 +129,10 @@ table {
   transform: translateZ(0);
 }
 
+.vandila-bottom-nav {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
