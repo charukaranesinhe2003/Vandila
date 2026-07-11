@@ -1,10 +1,13 @@
 <?php
 require_once __DIR__ . '/config/db.php';
-$stmt = $pdo->query("DESCRIBE testimonials");
-$res = $stmt->fetchAll();
-print_r($res);
-echo "=== TOUR REVIEWS ===\n";
-$stmt2 = $pdo->query("DESCRIBE tour_reviews");
-$res2 = $stmt2->fetchAll();
-print_r($res2);
-?>
+global $pdo;
+$stmt = $pdo->query("SELECT id, place_name, place_type, destination_id FROM tour_places WHERE tour_id = 8");
+$places = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$stmt2 = $pdo->query("SELECT hotel_id, tour_place_id FROM tour_hotel_options WHERE tour_id = 8");
+$hotels = $stmt2->fetchAll(PDO::FETCH_ASSOC);
+
+echo "Places:\n";
+print_r($places);
+echo "Hotels:\n";
+print_r($hotels);

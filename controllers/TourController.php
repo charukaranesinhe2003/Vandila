@@ -183,9 +183,21 @@ class TourController {
         $tour = $this->tourBLL->getTourById($id);
 
         if (!$tour) {
-            // If tour not found, maybe redirect to tours page or show a 404
             header("Location: tours.php");
             exit;
+        }
+
+        // Fetch new interactive map and hotel data
+        $tourPlaces = $this->tourBLL->getTourPlaces($id);
+        $tourHotels = $this->tourBLL->getTourHotelOptions($id);
+
+        // Group hotels by tier and day
+        $hotelTiers = ['premium' => [], 'gold' => [], 'silver' => [], 'standard' => []];
+        foreach ($tourHotels as $hotel) {
+            $tier = strtolower($hotel['room_tier']);
+            if (isset($hotelTiers[$tier])) {
+                $hotelTiers[$tier][] = $hotel;
+            }
         }
 
         require_once __DIR__ . '/../views/tour-details.php';

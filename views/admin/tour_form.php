@@ -3,6 +3,14 @@ $current_page = 'admin_tours.php';
 $adminName = $_SESSION['user_name'] ?? 'Administrator';
 $isEdit = isset($tour) && $tour !== null;
 $pageTitle = $isEdit ? 'Edit Tour' : 'Create New Tour';
+
+global $pdo;
+$allDestinations = $pdo->query("SELECT id, name FROM destinations ORDER BY name")->fetchAll(PDO::FETCH_ASSOC);
+$allHotels = $pdo->query("SELECT id, name, location_name FROM hotels ORDER BY name")->fetchAll(PDO::FETCH_ASSOC);
+
+if (!isset($tour_destination_ids)) $tour_destination_ids = [];
+if (!isset($tour_places)) $tour_places = [];
+if (!isset($tour_hotel_options)) $tour_hotel_options = [];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -147,6 +155,132 @@ $pageTitle = $isEdit ? 'Edit Tour' : 'Create New Tour';
                                         <label class="form-check-label text-dark">Mark as Best Seller</label>
                                     </div>
                                 </div>
+                            </div>
+                            
+                            <h5 class="mt-5 mb-3 border-bottom pb-3" style="color:var(--primary-blue); font-weight:600;">Destinations & Routing</h5>
+                            <div class="row g-4 mb-4">
+                                <div class="col-12">
+                                    <label class="form-label">Linked Destinations (Check all that apply)</label>
+                                    <div class="d-flex flex-wrap gap-3">
+                                        <?php foreach($allDestinations as $dest): ?>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="destination_ids[]" value="<?= $dest['id'] ?>" id="dest_<?= $dest['id'] ?>" <?= in_array($dest['id'], $tour_destination_ids) ? 'checked' : '' ?>>
+                                                <label class="form-check-label" for="dest_<?= $dest['id'] ?>">
+                                                    <?= htmlspecialchars($dest['name']) ?>
+                                                </label>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h5 class="mt-4 mb-3 border-bottom pb-3" style="color:var(--primary-blue); font-weight:600;">Map Route Locations</h5>
+                            <div class="mb-4">
+                                <div id="placesContainer">
+                                    <?php foreach ($tour_places as $index => $place): ?>
+                                        <div class="place-row border rounded p-3 mb-2 bg-light position-relative">
+                                            <button type="button" class="btn-close position-absolute top-0 end-0 m-2" onclick="this.closest('.place-row').remove()"></button>
+                                            <div class="row place-inputs-row">
+                                                <div class="col-md-3 mb-2">
+                                                    <label>Place Name</label>
+                                                    <input type="text" name="places[<?= $index ?>][place_name]" class="form-control form-control-sm" value="<?= htmlspecialchars($place['place_name']) ?>" required>
+                                                </div>
+                                                <div class="col-md-3 mb-2">
+                                                    <label>Item Type</label>
+                                                    <select name="places[<?= $index ?>][place_type]" class="form-select form-select-sm" onchange="togglePlaceTypeFields(this)">
+                                                        <option value="visit" <?= ($place['place_type'] ?? '') == 'visit' ? 'selected' : '' ?>>Destination / Visit</option>
+                                                        <option value="activity" <?= ($place['place_type'] ?? '') == 'activity' ? 'selected' : '' ?>>Activity</option>
+                                                        <option value="viewpoint" <?= ($place['place_type'] ?? '') == 'viewpoint' ? 'selected' : '' ?>>Viewpoint</option>
+                                                        <option value="hotel" <?= ($place['place_type'] ?? '') == 'hotel' ? 'selected' : '' ?>>Hotel / Stay</option>
+                                                        <option value="other" <?= ($place['place_type'] ?? '') == 'other' ? 'selected' : '' ?>>Other</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-2 mb-2">
+                                                    <label>Dest Link (Opt)</label>
+                                                    <select name="places[<?= $index ?>][destination_id]" class="form-select form-select-sm">
+                                                        <option value="">None</option>
+                                                        <?php foreach($allDestinations as $dest): ?>
+                                                            <option value="<?= $dest['id'] ?>" <?= $place['destination_id'] == $dest['id'] ? 'selected' : '' ?>><?= htmlspecialchars($dest['name']) ?></option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-2 mb-2 lat-lng-col" style="display: <?= ($place['place_type'] ?? '') == 'hotel' ? 'none' : 'block' ?>;">
+                                                    <label>Latitude (Opt)</label>
+                                                    <input type="text" name="places[<?= $index ?>][lat]" class="form-control form-control-sm" value="<?= htmlspecialchars($place['latitude'] ?? '') ?>">
+                                                </div>
+                                                <div class="col-md-2 mb-2 lat-lng-col" style="display: <?= ($place['place_type'] ?? '') == 'hotel' ? 'none' : 'block' ?>;">
+                                                    <label>Longitude (Opt)</label>
+                                                    <input type="text" name="places[<?= $index ?>][lng]" class="form-control form-control-sm" value="<?= htmlspecialchars($place['longitude'] ?? '') ?>">
+                                                </div>
+                                            </div>
+                                            
+                                            <?php 
+                                            // Pre-load selected rooms for this place
+                                            $place_rooms = [];
+                                            $default_room = null;
+                                            if (isset($tour_hotel_options)) {
+                                                foreach ($tour_hotel_options as $opt) {
+                                                    if ($opt['tour_place_id'] == $place['id'] && !empty($opt['room_id'])) {
+                                                        $place_rooms[] = $opt['room_id'];
+                                                        if ($opt['is_default']) $default_room = $opt['room_id'];
+                                                    }
+                                                }
+                                            }
+                                            ?>
+                                            <div class="row mt-2 hotel-options-row bg-white p-2 border rounded" style="display: <?= ($place['place_type'] ?? '') == 'hotel' ? 'flex' : 'none' ?>;">
+                                                <div class="col-md-2 mb-2">
+                                                    <label class="fw-bold">Nights Stay</label>
+                                                    <input type="number" name="places[<?= $index ?>][nights]" class="form-control form-control-sm" value="<?= htmlspecialchars($place['nights'] ?? 1) ?>" min="1">
+                                                </div>
+                                                <div class="col-md-10 mb-2">
+                                                    <label class="text-primary fw-bold">Select Hotel Rooms</label>
+                                                    
+                                                    <div class="selected-rooms-container" id="selected-rooms-<?= $index ?>">
+                                                        <!-- Render previously selected rooms -->
+                                                        <?php foreach ($place_rooms as $rId): ?>
+                                                            <?php 
+                                                                $rData = array_filter($allRooms, fn($r) => $r['id'] == $rId);
+                                                                $rData = array_shift($rData);
+                                                                if (!$rData) continue;
+                                                            ?>
+                                                            <div class="selected-room-item d-flex align-items-center justify-content-between p-2 mb-1 bg-light border rounded">
+                                                                <div>
+                                                                    <strong><?= htmlspecialchars($rData['hotel_name'] . ' - ' . $rData['room_name']) ?></strong> <span class="text-muted">($<?= $rData['price_per_night'] ?>)</span>
+                                                                    <input type="hidden" name="places[<?= $index ?>][room_ids][]" value="<?= $rId ?>">
+                                                                </div>
+                                                                <div class="d-flex align-items-center gap-3">
+                                                                    <div class="form-check mb-0">
+                                                                        <input class="form-check-input" type="radio" name="places[<?= $index ?>][default_room_id]" value="<?= $rId ?>" <?= $default_room == $rId ? 'checked' : '' ?> required>
+                                                                        <label class="form-check-label small text-muted">Default</label>
+                                                                    </div>
+                                                                    <button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="this.closest('.selected-room-item').remove()"><i class="fas fa-trash"></i></button>
+                                                                </div>
+                                                            </div>
+                                                        <?php endforeach; ?>
+                                                    </div>
+                                                    
+                                                    <div class="dropdown mt-2">
+                                                        <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                                                            <i class="fas fa-plus"></i> Add Room
+                                                        </button>
+                                                        <div class="dropdown-menu p-2 shadow-lg" style="width: 350px;">
+                                                            <input type="text" class="form-control form-control-sm mb-2" placeholder="Search rooms..." onkeyup="filterRooms(this)">
+                                                            <div class="room-options-list" style="max-height: 250px; overflow-y: auto;">
+                                                                <?php foreach($allRooms as $r): ?>
+                                                                    <div class="room-option p-2 border-bottom text-dark" style="cursor: pointer;" onclick="addRoomToPlace(<?= $index ?>, <?= $r['id'] ?>, '<?= htmlspecialchars(addslashes($r['hotel_name'] . ' - ' . $r['room_name'])) ?>', <?= $r['price_per_night'] ?>)">
+                                                                        <strong><?= htmlspecialchars($r['hotel_name']) ?></strong><br>
+                                                                        <span class="text-muted small"><?= htmlspecialchars($r['room_name']) ?> - $<?= $r['price_per_night'] ?></span>
+                                                                    </div>
+                                                                <?php endforeach; ?>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="addPlaceRow()"><i class="fas fa-map-marker-alt"></i> Add Map Location</button>
                             </div>
 
                             <h5 class="mt-5 mb-3 border-bottom pb-3" style="color:var(--primary-blue); font-weight:600;">Images</h5>
@@ -380,6 +514,144 @@ $pageTitle = $isEdit ? 'Edit Tour' : 'Create New Tour';
         spans.forEach((span, index) => {
             span.textContent = index + 1;
         });
+    }
+
+    let placeIndex = <?= isset($tour_places) ? count($tour_places) : 0 ?>;
+    function addPlaceRow() {
+        const container = document.getElementById('placesContainer');
+        const html = `
+            <div class="place-row border rounded p-3 mb-2 bg-light position-relative">
+                <button type="button" class="btn-close position-absolute top-0 end-0 m-2" onclick="this.closest('.place-row').remove()"></button>
+                <div class="row place-inputs-row">
+                    <div class="col-md-3 mb-2">
+                        <label>Place Name</label>
+                        <input type="text" name="places[${placeIndex}][place_name]" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <label>Item Type</label>
+                        <select name="places[${placeIndex}][place_type]" class="form-select form-select-sm" onchange="togglePlaceTypeFields(this)">
+                            <option value="visit">Destination / Visit</option>
+                            <option value="activity">Activity</option>
+                            <option value="viewpoint">Viewpoint</option>
+                            <option value="hotel">Hotel / Stay</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label>Dest Link (Opt)</label>
+                        <select name="places[${placeIndex}][destination_id]" class="form-select form-select-sm">
+                            <option value="">None</option>
+                            <?php foreach($allDestinations as $dest): ?>
+                                <option value="<?= $dest['id'] ?>"><?= htmlspecialchars(addslashes($dest['name'])) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2 lat-lng-col">
+                        <label>Latitude (Opt)</label>
+                        <input type="text" name="places[${placeIndex}][lat]" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2 mb-2 lat-lng-col">
+                        <label>Longitude (Opt)</label>
+                        <input type="text" name="places[${placeIndex}][lng]" class="form-control form-control-sm">
+                    </div>
+                </div>
+                <div class="row mt-2 hotel-options-row bg-white p-2 border rounded" style="display: none;">
+                    <div class="col-md-2 mb-2">
+                        <label class="fw-bold">Nights Stay</label>
+                        <input type="number" name="places[${placeIndex}][nights]" class="form-control form-control-sm" value="1" min="1">
+                    </div>
+                    <div class="col-md-10 mb-2">
+                        <label class="text-primary fw-bold">Select Hotel Rooms</label>
+                        
+                        <div class="selected-rooms-container" id="selected-rooms-${placeIndex}"></div>
+                        
+                        <div class="dropdown mt-2">
+                            <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                                <i class="fas fa-plus"></i> Add Room
+                            </button>
+                            <div class="dropdown-menu p-2 shadow-lg" style="width: 350px;">
+                                <input type="text" class="form-control form-control-sm mb-2" placeholder="Search rooms..." onkeyup="filterRooms(this)">
+                                <div class="room-options-list" style="max-height: 250px; overflow-y: auto;">
+                                    <?php foreach($allRooms as $r): ?>
+                                        <div class="room-option p-2 border-bottom text-dark" style="cursor: pointer;" onclick="addRoomToPlace(${placeIndex}, <?= $r['id'] ?>, '<?= htmlspecialchars(addslashes($r['hotel_name'] . ' - ' . $r['room_name'])) ?>', <?= $r['price_per_night'] ?>)">
+                                            <strong><?= htmlspecialchars(addslashes($r['hotel_name'])) ?></strong><br>
+                                            <span class="text-muted small"><?= htmlspecialchars(addslashes($r['room_name'])) ?> - $<?= $r['price_per_night'] ?></span>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
+        placeIndex++;
+    }
+
+    function toggleChildPrice() {
+        const checkbox = document.getElementById('childSameAsAdult');
+        const childPriceInput = document.getElementById('childPriceInput');
+        if(checkbox.checked) {
+            childPriceInput.disabled = true;
+            childPriceInput.style.backgroundColor = '#e9ecef';
+        } else {
+            childPriceInput.disabled = false;
+            childPriceInput.style.backgroundColor = '#fff';
+            childPriceInput.focus();
+        }
+    }
+
+    function togglePlaceTypeFields(selectElem) {
+        const row = selectElem.closest('.place-row');
+        const hotelRow = row.querySelector('.hotel-options-row');
+        const latLngCols = row.querySelectorAll('.lat-lng-col');
+        
+        if (selectElem.value === 'hotel') {
+            hotelRow.style.display = 'flex';
+            latLngCols.forEach(col => col.style.display = 'none');
+        } else {
+            hotelRow.style.display = 'none';
+            latLngCols.forEach(col => col.style.display = 'block');
+        }
+    }
+
+    function filterRooms(input) {
+        const filter = input.value.toLowerCase();
+        const options = input.closest('.dropdown-menu').querySelectorAll('.room-option');
+        options.forEach(opt => {
+            const text = opt.innerText.toLowerCase();
+            opt.style.display = text.indexOf(filter) > -1 ? 'block' : 'none';
+        });
+    }
+
+    function addRoomToPlace(placeIndex, roomId, roomName, price) {
+        const container = document.getElementById('selected-rooms-' + placeIndex);
+        
+        // Check if already added
+        if(container.querySelector(`input[value="${roomId}"]`)) {
+            alert('Room already added to this place!');
+            return;
+        }
+
+        const isFirst = container.children.length === 0;
+
+        const html = `
+            <div class="selected-room-item d-flex align-items-center justify-content-between p-2 mb-1 bg-light border rounded">
+                <div>
+                    <strong>${roomName}</strong> <span class="text-muted">($${price})</span>
+                    <input type="hidden" name="places[${placeIndex}][room_ids][]" value="${roomId}">
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="form-check mb-0">
+                        <input class="form-check-input" type="radio" name="places[${placeIndex}][default_room_id]" value="${roomId}" ${isFirst ? 'checked' : ''} required>
+                        <label class="form-check-label small text-muted">Default</label>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="this.closest('.selected-room-item').remove()"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
     }
 </script>
 </body>

@@ -26,6 +26,10 @@ class AdminTourController {
             exit;
         }
         $tour = null; // null means new
+        $tour_destination_ids = [];
+        $tour_places = [];
+        $tour_hotel_options = [];
+        $allRooms = $this->tourBLL->getAllHotelRooms();
         require_once __DIR__ . '/../views/admin/tour_form.php';
     }
 
@@ -40,6 +44,21 @@ class AdminTourController {
             header("Location: admin_tours.php?error=notfound");
             exit;
         }
+        
+        global $pdo;
+        // Fetch selected destinations
+        $stmt = $pdo->prepare("SELECT destination_id FROM tour_destinations_link WHERE tour_id = ? ORDER BY sort_order ASC");
+        $stmt->execute([$id]);
+        $tour_destination_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        // Fetch tour places
+        $tour_places = $this->tourBLL->getTourPlaces($id);
+
+        // Fetch tour hotel options
+        $tour_hotel_options = $this->tourBLL->getTourHotelOptions($id);
+        
+        $allRooms = $this->tourBLL->getAllHotelRooms();
+        
         require_once __DIR__ . '/../views/admin/tour_form.php';
     }
 
@@ -176,6 +195,7 @@ class AdminTourController {
                 $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates,
                 $id
             ]);
+            $tour_id = $id;
         } else {
             // Insert
             $sql = "INSERT INTO tours (
@@ -189,6 +209,56 @@ class AdminTourController {
                 $overview, $category, $is_popular, $is_best_seller,
                 $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates
             ]);
+            $tour_id = $pdo->lastInsertId();
+        }
+
+        // Process Destinations Link
+        $pdo->prepare("DELETE FROM tour_destinations_link WHERE tour_id = ?")->execute([$tour_id]);
+        if (isset($_POST['destination_ids']) && is_array($_POST['destination_ids'])) {
+            $stmt = $pdo->prepare("INSERT INTO tour_destinations_link (tour_id, destination_id, sort_order) VALUES (?, ?, ?)");
+            foreach ($_POST['destination_ids'] as $index => $dest_id) {
+                if (!empty($dest_id)) {
+                    $stmt->execute([$tour_id, $dest_id, $index]);
+                }
+            }
+        }
+
+        // Process Tour Places & associated Hotels
+        $pdo->prepare("DELETE FROM tour_places WHERE tour_id = ?")->execute([$tour_id]);
+        $pdo->prepare("DELETE FROM tour_hotel_options WHERE tour_id = ?")->execute([$tour_id]);
+        
+        if (isset($_POST['places']) && is_array($_POST['places'])) {
+            $stmt = $pdo->prepare("INSERT INTO tour_places (tour_id, destination_id, place_name, latitude, longitude, sort_order, place_type, nights) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            $hotelStmt = $pdo->prepare("INSERT INTO tour_hotel_options (tour_id, tour_place_id, hotel_id, room_id, is_default) VALUES (?, ?, ?, ?, ?)");
+            
+            foreach ($_POST['places'] as $index => $place) {
+                if (!empty(trim($place['place_name'] ?? ''))) {
+                    $stmt->execute([
+                        $tour_id,
+                        empty($place['destination_id']) ? null : $place['destination_id'],
+                        trim($place['place_name']),
+                        $place['lat'] ?: null,
+                        $place['lng'] ?: null,
+                        $index,
+                        $place['place_type'] ?? 'visit',
+                        (int)($place['nights'] ?? 1)
+                    ]);
+                    $place_id = $pdo->lastInsertId();
+                    
+                    if (($place['place_type'] ?? '') == 'hotel' && !empty($place['room_ids']) && is_array($place['room_ids'])) {
+                        $defaultRoomId = $place['default_room_id'] ?? null;
+                        foreach ($place['room_ids'] as $rId) {
+                            if (!empty($rId)) {
+                                $is_default = ($rId == $defaultRoomId) ? 1 : 0;
+                                // We don't have hotel_id easily accessible, but we can set it to null or fetch it.
+                                // It's better to fetch it, or just pass it as null since room_id handles it.
+                                // Actually, let's keep it null.
+                                $hotelStmt->execute([$tour_id, $place_id, null, $rId, $is_default]);
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

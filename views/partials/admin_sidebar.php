@@ -9,6 +9,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
     <div class="sidebar-nav">
         <a href="admin_dashboard.php" class="nav-item <?php echo ($currentPage == 'admin_dashboard.php') ? 'active' : ''; ?>"><i class="fas fa-home"></i> Dashboard</a>
         <a href="admin_tours.php" class="nav-item <?php echo ($currentPage == 'admin_tours.php') ? 'active' : ''; ?>"><i class="fas fa-map"></i> Tours</a>
+        <a href="admin_hotels.php" class="nav-item <?php echo ($currentPage == 'admin_hotels.php') ? 'active' : ''; ?>"><i class="fas fa-bed"></i> Hotels</a>
         <a href="admin_bookings.php" class="nav-item <?php echo ($currentPage == 'admin_bookings.php') ? 'active' : ''; ?>"><i class="far fa-calendar-check"></i> Bookings</a>
         <a href="admin_destinations.php" class="nav-item <?php echo ($currentPage == 'admin_destinations.php') ? 'active' : ''; ?>"><i class="fas fa-map-marker-alt"></i> Destinations</a>
         <a href="admin_stories.php" class="nav-item <?php echo ($currentPage == 'admin_stories.php') ? 'active' : ''; ?>"><i class="far fa-images"></i> Stories</a>

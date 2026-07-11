@@ -55,4 +55,54 @@ class TourBLL {
     public function getUserWishlistTourIds($userId) {
         return $this->tourDAL->getUserWishlistTourIds($userId);
     }
+
+    // Wrappers for new DAL methods
+    public function getTourPlaces($tourId) {
+        $places = $this->tourDAL->getTourPlaces($tourId);
+        foreach ($places as &$place) {
+            $place['gallery_images'] = json_decode($place['gallery_images'] ?? '[]', true) ?: [];
+            $place['activities'] = json_decode($place['activities'] ?? '[]', true) ?: [];
+        }
+        return $places;
+    }
+
+    public function getTourHotelOptions($tourId) {
+        $options = $this->tourDAL->getTourHotelOptions($tourId);
+        foreach ($options as &$opt) {
+            $opt['amenities'] = json_decode($opt['amenities'] ?? '[]', true) ?: [];
+        }
+        return $options;
+    }
+
+    public function getHotelById($id) {
+        $hotel = $this->tourDAL->getHotelById($id);
+        if ($hotel) {
+            $hotel['gallery_images'] = json_decode($hotel['gallery_images'] ?? '[]', true) ?: [];
+            $hotel['amenities'] = json_decode($hotel['amenities'] ?? '[]', true) ?: [];
+        }
+        return $hotel;
+    }
+
+    public function getHotelRooms($hotelId) {
+        $rooms = $this->tourDAL->getHotelRooms($hotelId);
+        foreach ($rooms as &$room) {
+            $room['gallery_images'] = json_decode($room['gallery_images'] ?? '[]', true) ?: [];
+            $room['amenities'] = json_decode($room['amenities'] ?? '[]', true) ?: [];
+        }
+        return $rooms;
+    }
+
+    public function getAllHotels($filters = []) {
+        $hotels = $this->tourDAL->getAllHotels($filters);
+        foreach ($hotels as &$hotel) {
+            $hotel['gallery_images'] = json_decode($hotel['gallery_images'] ?? '[]', true) ?: [];
+            $hotel['amenities'] = json_decode($hotel['amenities'] ?? '[]', true) ?: [];
+        }
+        return $hotels;
+    }
+
+    public function getAllHotelRooms() {
+        return $this->tourDAL->getAllHotelRooms();
+    }
 }
+
