@@ -2,7 +2,7 @@
 class FileUploadService {
     public function uploadPublicImage($file, $subFolder = 'general') {
         if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK) {
-            return ['success' => false, 'error' => 'No file uploaded or upload error.'];
+            return ['success' => false, 'error' => 'The selected image could not be uploaded.'];
         }
 
         $uploadDir = dirname(__DIR__) . '/assets/uploads/' . $subFolder . '/';
@@ -10,16 +10,16 @@ class FileUploadService {
             mkdir($uploadDir, 0755, true);
         }
 
-        $extension = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
-        $allowedTypes = ['jpg', 'jpeg', 'png', 'webp'];
-
-        if (!in_array($extension, $allowedTypes, true)) {
+        if ((int)($file['size'] ?? 0) <= 0 || (int)$file['size'] > 5242880) {
+            return ['success' => false, 'error' => 'Each image must be 5 MB or less.'];
+        }
+        $originalExtension = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
+        $mime = function_exists('mime_content_type') ? @mime_content_type((string)$file['tmp_name']) : '';
+        $mimeMap = ['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
+        if (!isset($mimeMap[$mime]) || !in_array($originalExtension, ['jpg','jpeg','png','webp'], true) || @getimagesize((string)$file['tmp_name']) === false) {
             return ['success' => false, 'error' => 'Only JPG, PNG, and WEBP images are allowed.'];
         }
-
-        if ((int)$file['size'] > 5242880) {
-            return ['success' => false, 'error' => 'Image size must be 5MB or less.'];
-        }
+        $extension = $mimeMap[$mime];
 
         $baseName = preg_replace('/[^a-zA-Z0-9_-]+/', '-', pathinfo((string)$file['name'], PATHINFO_FILENAME));
         $baseName = trim((string)$baseName, '-');
@@ -27,7 +27,7 @@ class FileUploadService {
             $baseName = 'image';
         }
 
-        $fileName = time() . '_' . $baseName . '.' . $extension;
+        $fileName = date('YmdHis') . '_' . bin2hex(random_bytes(6)) . '_' . $baseName . '.' . $extension;
         $targetFile = $uploadDir . $fileName;
 
         if (!move_uploaded_file($file['tmp_name'], $targetFile)) {
@@ -41,7 +41,7 @@ class FileUploadService {
         ];
     }
 
-    public function uploadPublicImages($files, $subFolder = 'general') {
+    public function uploadPublicImages($files, $subFolder = 'general', int $maxFiles = 8) {
         if (!isset($files['name']) || !is_array($files['name'])) {
             $single = $this->uploadPublicImage($files, $subFolder);
             return empty($single['success']) ? $single : ['success' => true, 'paths' => [$single['path']]];
@@ -49,6 +49,10 @@ class FileUploadService {
 
         $paths = [];
         $count = count($files['name']);
+        $selected = count(array_filter((array)$files['error'], static fn($error) => (int)$error !== UPLOAD_ERR_NO_FILE));
+        if ($selected > $maxFiles) {
+            return ['success' => false, 'error' => 'You can upload up to ' . $maxFiles . ' images.'];
+        }
         for ($i = 0; $i < $count; $i++) {
             if (($files['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
                 continue;
@@ -63,6 +67,10 @@ class FileUploadService {
             ];
             $upload = $this->uploadPublicImage($file, $subFolder);
             if (empty($upload['success'])) {
+                foreach ($paths as $path) {
+                    $fullPath = dirname(__DIR__) . '/' . ltrim($path, '/');
+                    if (is_file($fullPath)) @unlink($fullPath);
+                }
                 return $upload;
             }
             $paths[] = $upload['path'];

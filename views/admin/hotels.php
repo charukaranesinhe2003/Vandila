@@ -2,6 +2,7 @@
 $current_page = 'admin_hotels.php';
 $adminName = $_SESSION['user_name'] ?? 'Administrator';
 $pageTitle = 'Manage Hotels';
+if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -137,6 +138,7 @@ $pageTitle = 'Manage Hotels';
                                                 <td data-label="Actions" class="text-end pe-4">
                                                     <a href="admin_hotels.php?action=edit&id=<?= $h['id'] ?>" class="btn btn-sm btn-outline-primary" style="border-radius:6px;"><i class="fas fa-edit"></i></a>
                                                     <form action="admin_hotels.php?action=delete&id=<?= $h['id'] ?>" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure?');">
+                                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                                                         <button type="submit" class="btn btn-sm btn-outline-danger" style="border-radius:6px;"><i class="fas fa-trash"></i></button>
                                                     </form>
                                                 </td>

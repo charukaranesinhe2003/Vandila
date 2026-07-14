@@ -1,0 +1,43 @@
+<?php
+require_once __DIR__ . '/config/db.php';
+// $pdo is provided by db.php
+
+$seedData = [
+    [
+        'ids' => [1, 5],
+        'place_label' => 'City Tour',
+        'highlight_label' => 'Commercial Capital',
+        'short_description' => 'Explore the vibrant commercial capital of Sri Lanka, a mix of modern life and colonial heritage.',
+        'full_description' => "Colombo is the commercial capital and largest city of Sri Lanka by population. It is a busy and vibrant place with a mixture of modern life and colonial buildings and ruins.\n\nEnjoy the seaside promenade of Galle Face Green, visit the bustling Pettah market, and see historic temples.",
+        'estimated_duration' => '3 Hours',
+        'main_image' => 'assets/images/about.jpg',
+        'gallery_images' => json_encode(['assets/images/tour-sigiriya.jpg', 'assets/images/tour-ella.jpg']),
+        'activities' => json_encode(['Galle Face Green Walk', 'Pettah Floating Market', 'Gangaramaya Temple Visit', 'Lotus Tower Viewpoint'])
+    ],
+    [
+        'ids' => [2, 6],
+        'place_label' => 'Historic Fort',
+        'highlight_label' => 'Sunset Views',
+        'short_description' => 'A UNESCO World Heritage site featuring Dutch colonial architecture, boutique shops, and stunning ocean views.',
+        'full_description' => "Galle Fort, in the Bay of Galle on the south west coast of Sri Lanka, was built first in 1588 by the Portuguese, then extensively fortified by the Dutch during the 17th century.\n\nIt is a historical, archaeological and architectural heritage monument, which even after more than 432 years maintains a polished appearance.",
+        'estimated_duration' => '2 Hours',
+        'main_image' => 'assets/images/tour-sigiriya.jpg',
+        'gallery_images' => json_encode(['assets/images/about.jpg']),
+        'activities' => json_encode(['Walk the Fort Ramparts', 'Visit the Dutch Reformed Church', 'Explore Boutique Shops', 'Watch the Sunset at the Lighthouse'])
+    ],
+    [
+        'ids' => [3, 7],
+        'place_label' => 'Beach Destination',
+        'highlight_label' => 'Whale Watching',
+        'short_description' => 'Relax on golden sands, surf the waves, or embark on a thrilling whale watching expedition.',
+        'full_description' => "Mirissa is a small town on the south coast of Sri Lanka, located in the Matara District of the Southern Province. Mirissa's beach and nightlife make it a popular tourist destination. It is also a fishing port and one of the island's main whale and dolphin watching locations.",
+        'estimated_duration' => '4 Hours',
+        'main_image' => 'assets/images/tour-ella.jpg',
+        'gallery_images' => json_encode(['assets/images/about.jpg']),
+        'activities' => json_encode(['Whale & Dolphin Watching', 'Surfing', 'Coconut Tree Hill Photography', 'Beachside Dining'])
+    ]
+];
+
+$stmt = $pdo->query("UPDATE places SET short_description = 'TEST UPDATE' WHERE id = 5");
+echo "Rows updated: " . $stmt->rowCount();
+

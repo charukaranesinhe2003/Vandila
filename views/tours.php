@@ -18,15 +18,14 @@ function tour_badge_class($badge) {
 
 $currentSort = $_GET['sort'] ?? 'Recommended';
 $sortOptions = ['Recommended', 'Price: Low to High', 'Price: High to Low'];
-$filterChips = [
-    '' => ['All Tours', 'fa-grip'],
-    'Adventure' => ['Adventure', 'fa-mountain-sun'],
-    'Wildlife' => ['Wildlife', 'fa-paw'],
-    'Culture' => ['Culture', 'fa-landmark'],
-    'Luxury' => ['Luxury', 'fa-gem'],
-    'Family' => ['Family', 'fa-users'],
-    'Beach' => ['Beach', 'fa-umbrella-beach'],
-];
+$filterChips = [['value' => '', 'label' => 'All Tours', 'icon_class' => 'fas fa-th']];
+foreach (($tourCategories ?? []) as $category) {
+    $filterChips[] = [
+        'value' => $category['slug'],
+        'label' => $category['name'],
+        'icon_class' => $category['icon_class'] ?: 'fas fa-map-marked-alt',
+    ];
+}
 
 include_once __DIR__ . '/partials/header.php';
 ?>
@@ -70,7 +69,7 @@ include_once __DIR__ . '/partials/header.php';
                 <option value="5">5+ Travelers</option>
             </select>
         </label>
-        <input type="hidden" name="type" value="<?php echo tour_h($_GET['type'] ?? ''); ?>">
+        <input type="hidden" name="type" value="<?php echo tour_h($currentCategoryFilter ?? ($_GET['type'] ?? '')); ?>">
         <button type="submit">Search Tours <i class="fas fa-magnifying-glass"></i></button>
         <div class="vt-currency">
             <i class="fas fa-coins"></i>
@@ -89,9 +88,10 @@ include_once __DIR__ . '/partials/header.php';
 <main class="vt-wrap vt-main">
     <div class="vt-tools">
         <div class="vt-chips">
-            <?php foreach ($filterChips as $value => [$label, $icon]): ?>
-                <a class="<?php echo ($_GET['type'] ?? '') === $value ? 'active' : (($value === '' && empty($_GET['type'])) ? 'active' : ''); ?>" href="tours.php<?php echo $value !== '' ? '?type=' . urlencode($value) : ''; ?>">
-                    <i class="fas <?php echo tour_h($icon); ?>"></i><?php echo tour_h($label); ?>
+            <?php foreach ($filterChips as $chip): ?>
+                <?php $value = $chip['value']; $chipQuery = $_GET; unset($chipQuery['page']); if ($value === '') unset($chipQuery['type']); else $chipQuery['type'] = $value; ?>
+                <a class="<?php echo ($currentCategoryFilter ?? ($_GET['type'] ?? '')) === $value ? 'active' : (($value === '' && empty($_GET['type'])) ? 'active' : ''); ?>" href="tours.php<?php echo $chipQuery ? '?' . tour_h(http_build_query($chipQuery)) : ''; ?>">
+                    <i class="<?php echo tour_h($chip['icon_class']); ?>"></i><?php echo tour_h($chip['label']); ?>
                 </a>
             <?php endforeach; ?>
         </div>

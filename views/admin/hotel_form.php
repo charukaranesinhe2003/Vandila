@@ -1,214 +1,203 @@
 <?php
 $current_page = 'admin_hotels.php';
-$adminName = $_SESSION['user_name'] ?? 'Administrator';
-$isEdit = isset($hotel) && $hotel;
+$isEdit = !empty($hotel['id']);
 $pageTitle = $isEdit ? 'Edit Hotel' : 'Create Hotel';
+if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+$errors = $errors ?? [];
+$hotel = is_array($hotel ?? null) ? $hotel : [];
+$hotel_rooms = is_array($hotel_rooms ?? null) ? $hotel_rooms : [];
+$e = function ($value) { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); };
+$fieldError = function ($name) use (&$errors, $e) { return isset($errors[$name]) ? '<div class="field-error" id="error-' . $e(str_replace('.', '-', $name)) . '">' . $e($errors[$name]) . '</div>' : ''; };
+$invalid = function ($name) use (&$errors) { return isset($errors[$name]) ? ' is-invalid' : ''; };
+$list = function ($value) {
+    if (is_array($value)) return array_values(array_filter(array_map('strval', $value), function ($v) { return trim($v) !== ''; }));
+    return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n|,/', (string)$value)), function ($v) { return $v !== ''; }));
+};
+$rows = function ($value) { return is_array($value) ? $value : []; };
+$bestFor = $list($hotel['best_for'] ?? []);
+$sections = [
+    'basic' => ['icon' => 'fa-hotel', 'label' => 'Basic Information'],
+    'location' => ['icon' => 'fa-map-marker-alt', 'label' => 'Location'],
+    'descriptions' => ['icon' => 'fa-align-left', 'label' => 'Descriptions'],
+    'amenities' => ['icon' => 'fa-concierge-bell', 'label' => 'Amenities & Policies'],
+    'dining' => ['icon' => 'fa-utensils', 'label' => 'Dining & Highlights'],
+    'rooms' => ['icon' => 'fa-bed', 'label' => 'Rooms'],
+    'media' => ['icon' => 'fa-images', 'label' => 'Media Library'],
+    'publishing' => ['icon' => 'fa-globe', 'label' => 'SEO & Publishing'],
+];
+$actionUrl = 'admin_hotels.php?action=' . ($isEdit ? 'edit&id=' . (int)$hotel['id'] : 'create');
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $pageTitle ?> - Admin Dashboard</title>
+    <title><?= $e($pageTitle) ?> - Vandila Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/dashboard.css?v=<?php echo time(); ?>">
-    <style>
-        .dashboard-content { padding: 20px; }
-        .topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 30px; height: 70px; background: white; border-bottom: 1px solid var(--border-color); }
-        .breadcrumb { margin-bottom: 0; background: transparent; padding: 0; }
-        a { text-decoration: none; }
-        @media (max-width: 768px) {
-            .topbar { padding: 0 15px; }
-            .user-info, .breadcrumb { display: none !important; }
-            .dashboard-content { padding: 15px; }
-        }
-    </style>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css?v=<?= filemtime(__DIR__ . '/../../assets/css/dashboard.css') ?>">
+    <link rel="stylesheet" href="assets/css/admin-form-modern.css?v=<?= filemtime(__DIR__ . '/../../assets/css/admin-form-modern.css') ?>">
 </head>
-<body>
+<body class="admin-form-page">
 <div class="dashboard-layout">
     <?php include __DIR__ . '/../partials/admin_sidebar.php'; ?>
     <div class="main-area">
-        <header class="topbar">
-            <div class="topbar-left">
-                <button class="menu-toggle"><i class="fas fa-bars"></i></button>
-                <div class="breadcrumb">
-                    <i class="fas fa-home"></i>&nbsp; <a href="admin_hotels.php" style="color:inherit">Admin Dashboard</a> / <span><?= $pageTitle ?></span>
+        <header class="editor-header">
+            <div class="editor-header__identity">
+                <button class="menu-toggle" type="button" aria-label="Open navigation"><i class="fas fa-bars"></i></button>
+                <a class="back-button" href="admin_hotels.php" aria-label="Back to hotels"><i class="fas fa-arrow-left"></i></a>
+                <div>
+                    <div class="editor-eyebrow"><span class="status-dot status-dot--<?= $e($hotel['publication_status'] ?? 'draft') ?>"></span><?= $e(ucfirst($hotel['publication_status'] ?? 'draft')) ?></div>
+                    <h1><?= $e($pageTitle) ?></h1>
+                    <?php if ($isEdit): ?><p><?= $e($hotel['name'] ?? '') ?></p><?php endif; ?>
                 </div>
             </div>
-        </header>
-        <main class="dashboard-content">
-            <div class="content-wrapper">
-                <h2 class="mb-4 fs-3" style="font-weight:600; color:var(--text-dark);"><?= $pageTitle ?></h2>
-                <form action="admin_hotels.php?action=<?= $isEdit ? 'edit&id='.$hotel['id'] : 'create' ?>" method="POST" enctype="multipart/form-data">
-                    <div class="row">
-                        <div class="col-md-8">
-                            <div class="card mb-4">
-                                <div class="card-body">
-                                    <div class="mb-3">
-                                        <label>Name</label>
-                                        <input type="text" name="name" class="form-control" value="<?= htmlspecialchars($hotel['name'] ?? '') ?>" required>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-6 mb-3">
-                                            <label>Tier</label>
-                                            <select name="tier" class="form-select">
-                                                <option value="premium" <?= ($hotel['tier']??'')=='premium'?'selected':'' ?>>Premium</option>
-                                                <option value="gold" <?= ($hotel['tier']??'gold')=='gold'?'selected':'' ?>>Gold</option>
-                                                <option value="silver" <?= ($hotel['tier']??'')=='silver'?'selected':'' ?>>Silver</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-6 mb-3">
-                                            <label>Type</label>
-                                            <select name="type" class="form-select">
-                                                <option value="hotel" <?= ($hotel['type']??'hotel')=='hotel'?'selected':'' ?>>Hotel</option>
-                                                <option value="villa" <?= ($hotel['type']??'')=='villa'?'selected':'' ?>>Villa</option>
-                                                <option value="lodge" <?= ($hotel['type']??'')=='lodge'?'selected':'' ?>>Lodge</option>
-                                                <option value="restaurant" <?= ($hotel['type']??'')=='restaurant'?'selected':'' ?>>Restaurant</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label>Location Name</label>
-                                        <input type="text" name="location_name" class="form-control" value="<?= htmlspecialchars($hotel['location_name'] ?? '') ?>">
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-6 mb-3"><label>Latitude</label><input type="text" name="latitude" class="form-control" value="<?= htmlspecialchars($hotel['latitude'] ?? '') ?>"></div>
-                                        <div class="col-md-6 mb-3"><label>Longitude</label><input type="text" name="longitude" class="form-control" value="<?= htmlspecialchars($hotel['longitude'] ?? '') ?>"></div>
-                                    </div>
-                                    <div class="mb-3"><label>Short Description</label><textarea name="short_description" class="form-control" rows="2"><?= htmlspecialchars($hotel['short_description'] ?? '') ?></textarea></div>
-                                    <div class="mb-3"><label>Full Description</label><textarea name="full_description" class="form-control" rows="4"><?= htmlspecialchars($hotel['full_description'] ?? '') ?></textarea></div>
-                                    <div class="mb-3">
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" name="is_active" id="isActive" <?= (!isset($hotel) || $hotel['is_active']) ? 'checked' : '' ?>>
-                                            <label class="form-check-label" for="isActive">Is Active</label>
-                                        </div>
-                                    </div>
-                            </div>
-                            
-                            <!-- Rooms Section -->
-                            <div class="card mb-4">
-                                <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                                    <h5 class="mb-0">Manage Rooms</h5>
-                                    <button type="button" class="btn btn-sm btn-outline-primary" id="addRoomBtn"><i class="fas fa-plus"></i> Add Room</button>
-                                </div>
-                                <div class="card-body" id="roomsContainer">
-                                    <?php if (isset($hotel_rooms) && is_array($hotel_rooms)): ?>
-                                        <?php foreach ($hotel_rooms as $index => $room): ?>
-                                            <div class="room-row border rounded p-3 mb-3 position-relative">
-                                                <button type="button" class="btn-close position-absolute top-0 end-0 m-2 remove-room" aria-label="Close"></button>
-                                                <div class="row">
-                                                    <div class="col-md-4 mb-2">
-                                                        <label>Room Name</label>
-                                                        <input type="text" name="rooms[<?= $index ?>][room_name]" class="form-control form-control-sm" value="<?= htmlspecialchars($room['room_name']) ?>" required>
-                                                    </div>
-                                                    <div class="col-md-4 mb-2">
-                                                        <label>Room Type</label>
-                                                        <input type="text" name="rooms[<?= $index ?>][room_type]" class="form-control form-control-sm" value="<?= htmlspecialchars($room['room_type']??'') ?>">
-                                                    </div>
-                                                    <div class="col-md-4 mb-2">
-                                                        <label>Tier</label>
-                                                        <select name="rooms[<?= $index ?>][tier]" class="form-select form-select-sm">
-                                                            <option value="premium" <?= ($room['tier']??'')=='premium'?'selected':'' ?>>Premium</option>
-                                                            <option value="gold" <?= ($room['tier']??'')=='gold'?'selected':'' ?>>Gold</option>
-                                                            <option value="silver" <?= ($room['tier']??'')=='silver'?'selected':'' ?>>Silver</option>
-                                                            <option value="standard" <?= ($room['tier']??'standard')=='standard'?'selected':'' ?>>Standard</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-md-4 mb-2"><label>Adults</label><input type="number" name="rooms[<?= $index ?>][capacity_adults]" class="form-control form-control-sm" value="<?= $room['capacity_adults']??2 ?>"></div>
-                                                    <div class="col-md-4 mb-2"><label>Children</label><input type="number" name="rooms[<?= $index ?>][capacity_children]" class="form-control form-control-sm" value="<?= $room['capacity_children']??0 ?>"></div>
-                                                    <div class="col-md-4 mb-2"><label>Price / Night</label><input type="number" step="0.01" name="rooms[<?= $index ?>][price_per_night]" class="form-control form-control-sm" value="<?= $room['price_per_night']??0.0 ?>"></div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-12"><label>Short Description</label><input type="text" name="rooms[<?= $index ?>][short_description]" class="form-control form-control-sm" value="<?= htmlspecialchars($room['short_description']??'') ?>"></div>
-                                                </div>
-                                            </div>
-                                        <?php endforeach; ?>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="card mb-4">
-                                <div class="card-body">
-                                    <h5 class="card-title">Images</h5>
-                                    <div class="mb-3">
-                                        <label>Main Image</label>
-                                        <input type="file" name="main_image_file" class="form-control" accept="image/*">
-                                        <?php if (!empty($hotel['main_image'])): ?>
-                                            <input type="hidden" name="existing_main_image" value="<?= htmlspecialchars($hotel['main_image']) ?>">
-                                            <img src="<?= htmlspecialchars($hotel['main_image']) ?>" class="img-thumbnail mt-2" style="max-height:150px;">
-                                        <?php endif; ?>
-                                    </div>
-                                    <button type="submit" class="btn btn-primary w-100">Save Hotel</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </form>
+            <div class="editor-header__actions">
+                <span class="save-state" data-save-state><i class="fas fa-check-circle"></i> Last saved <?= $e(!empty($hotel['updated_at']) ? date('M j, g:i A', strtotime($hotel['updated_at'])) : 'not yet') ?></span>
+                <?php if ($isEdit): ?><a class="btn btn-light" href="hotel-details.php?id=<?= (int)$hotel['id'] ?>" target="_blank" rel="noopener"><i class="far fa-eye"></i><span> Preview</span></a><?php endif; ?>
+                <button class="btn btn-outline-primary" type="submit" form="hotelEditor" name="submit_action" value="draft"><i class="far fa-save"></i><span> Save Draft</span></button>
+                <button class="btn btn-primary" type="submit" form="hotelEditor" name="submit_action" value="<?= ($hotel['publication_status'] ?? '') === 'published' ? 'update' : 'publish' ?>"><i class="fas fa-check"></i><span> <?= $isEdit ? 'Update Hotel' : 'Publish Hotel' ?></span></button>
             </div>
+        </header>
+
+        <main class="hotel-editor">
+            <?php if (isset($_GET['msg'])): ?><div class="toast-banner toast-banner--success" role="status"><i class="fas fa-check-circle"></i> Hotel saved successfully.</div><?php endif; ?>
+            <?php if ($errors): ?>
+                <div class="validation-summary" role="alert" tabindex="-1" data-validation-summary>
+                    <i class="fas fa-exclamation-circle"></i><div><strong>Please review the highlighted fields.</strong><p><?= $e($errors['_form'] ?? 'Some information needs your attention before this hotel can be saved.') ?></p></div>
+                </div>
+            <?php endif; ?>
+
+            <div class="editor-progress">
+                <div><strong data-progress-label>Checking section progress...</strong><span>Complete the required information in each section.</span></div>
+                <div class="progress-track" aria-hidden="true"><span data-progress-bar></span></div>
+            </div>
+
+            <div class="section-select-wrap">
+                <label for="mobileSectionSelect">Editor section</label>
+                <select id="mobileSectionSelect" class="form-select" data-mobile-nav>
+                    <?php foreach ($sections as $key => $section): ?><option value="<?= $e($key) ?>"><?= $e($section['label']) ?></option><?php endforeach; ?>
+                </select>
+            </div>
+            <nav class="section-tabs" aria-label="Hotel editor sections" role="tablist">
+                <?php $first = true; foreach ($sections as $key => $section): ?>
+                    <button type="button" class="section-tab<?= $first ? ' is-active' : '' ?>" data-section-target="<?= $e($key) ?>" role="tab" aria-selected="<?= $first ? 'true' : 'false' ?>">
+                        <i class="fas <?= $e($section['icon']) ?>"></i><span><?= $e($section['label']) ?></span><b class="section-state" aria-label="Section status"></b>
+                    </button>
+                <?php $first = false; endforeach; ?>
+            </nav>
+
+            <form id="hotelEditor" action="<?= $e($actionUrl) ?>" method="POST" enctype="multipart/form-data" novalidate data-editor-form>
+                <input type="hidden" name="csrf_token" value="<?= $e($_SESSION['csrf_token']) ?>">
+
+                <section class="editor-section is-active" id="section-basic" data-section="basic" data-required="name,type,tier">
+                    <div class="section-heading"><div><span class="section-kicker">01</span><h2>Basic Information</h2><p>The essentials guests and the booking team use to identify this property.</p></div></div>
+                    <div class="form-card form-grid">
+                        <div class="field field--wide"><label for="hotelName">Hotel name <em>Required</em></label><input id="hotelName" class="form-control<?= $invalid('name') ?>" type="text" name="name" value="<?= $e($hotel['name'] ?? '') ?>" required maxlength="255" aria-describedby="error-name"><small>Use the official property name.</small><?= $fieldError('name') ?></div>
+                        <div class="field"><label for="hotelType">Hotel type <em>Required</em></label><select id="hotelType" class="form-select<?= $invalid('type') ?>" name="type" required><?php foreach (['hotel'=>'Hotel','villa'=>'Villa','lodge'=>'Lodge','resort'=>'Resort','guesthouse'=>'Guesthouse','restaurant'=>'Restaurant','other'=>'Other'] as $value=>$label): ?><option value="<?= $value ?>" <?= ($hotel['type'] ?? 'hotel') === $value ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?></select><?= $fieldError('type') ?></div>
+                        <div class="field"><label>Tier <em>Required</em></label><div class="segmented-control"><?php foreach (['silver'=>'Silver','gold'=>'Gold','premium'=>'Premium'] as $value=>$label): ?><label><input type="radio" name="tier" value="<?= $value ?>" <?= ($hotel['tier'] ?? 'gold') === $value ? 'checked' : '' ?>><span><?= $label ?></span></label><?php endforeach; ?></div><?= $fieldError('tier') ?></div>
+                        <div class="field"><label for="badgeLabel">Display badge <span>Optional</span></label><input id="badgeLabel" class="form-control" type="text" name="badge_label" value="<?= $e($hotel['badge_label'] ?? '') ?>" maxlength="120"><small>For example, &quot;Premium Safari Lodge&quot;.</small></div>
+                        <div class="field"><label for="mealPlan">Default meal plan <span>Optional</span></label><select id="mealPlan" class="form-select" name="meal_plan"><?php $meal=$hotel['meal_plan']??''; foreach ([''=>'Not specified','Room Only'=>'Room only','Breakfast Included'=>'Breakfast included','Half Board'=>'Half board','Full Board'=>'Full board','All Inclusive'=>'All inclusive'] as $value=>$label): ?><option value="<?= $e($value) ?>" <?= $meal===$value?'selected':'' ?>><?= $e($label) ?></option><?php endforeach; ?></select></div>
+                        <div class="field field--wide"><label>Recommended for <span>Optional</span></label><div class="chip-input" data-chip-input data-name="best_for[]" data-suggestions="Couples,Families,Solo Travellers,Wildlife Lovers,Honeymooners,Business Travellers"><?php foreach ($bestFor as $item): ?><span class="chip"><input type="hidden" name="best_for[]" value="<?= $e($item) ?>"><span><?= $e($item) ?></span><button type="button" aria-label="Remove <?= $e($item) ?>">&times;</button></span><?php endforeach; ?><input type="text" aria-label="Add recommended audience" placeholder="Type and press Enter"></div><small>Add one or more guest groups.</small></div>
+                        <div class="field"><label for="checkIn">Check-in</label><input id="checkIn" class="form-control<?= $invalid('check_in_time') ?>" type="time" name="check_in_time" value="<?= $e($hotel['check_in_time'] ?? '') ?>"><?= $fieldError('check_in_time') ?></div>
+                        <div class="field"><label for="checkOut">Check-out</label><input id="checkOut" class="form-control<?= $invalid('check_out_time') ?>" type="time" name="check_out_time" value="<?= $e($hotel['check_out_time'] ?? '') ?>"><?= $fieldError('check_out_time') ?></div>
+                        <div class="field field--wide"><label for="cancellationPolicy">Cancellation policy</label><input id="cancellationPolicy" class="form-control" type="text" name="cancellation_policy" value="<?= $e($hotel['cancellation_policy'] ?? '') ?>" maxlength="255"><small>Keep this short; detailed rules can be added under Policies.</small></div>
+                    </div>
+                </section>
+
+                <section class="editor-section" id="section-location" data-section="location" data-required="location_name">
+                    <div class="section-heading"><div><span class="section-kicker">02</span><h2>Location</h2><p>Help guests understand where the property is and choose the exact map position.</p></div><button class="btn btn-outline-primary" type="button" data-open-map><i class="fas fa-map-marked-alt"></i> Choose on map</button></div>
+                    <div class="form-card form-grid">
+                        <div class="field field--wide"><label for="locationName">Location name <em>Required</em></label><input id="locationName" class="form-control<?= $invalid('location_name') ?>" type="text" name="location_name" value="<?= $e($hotel['location_name'] ?? '') ?>" required placeholder="Yala National Park, Sri Lanka"><?= $fieldError('location_name') ?></div>
+                        <div class="field field--wide"><label for="address">Street address <span>Optional</span></label><input id="address" class="form-control" type="text" name="address" value="<?= $e($hotel['address'] ?? '') ?>" autocomplete="street-address"></div>
+                        <div class="field"><label for="city">City or district</label><input id="city" class="form-control" type="text" name="city" value="<?= $e($hotel['city'] ?? '') ?>" autocomplete="address-level2"></div>
+                        <div class="field"><label for="country">Country</label><input id="country" class="form-control" type="text" name="country" value="<?= $e($hotel['country'] ?? 'Sri Lanka') ?>" autocomplete="country-name"></div>
+                        <div class="field field--wide"><label for="distanceNote">Nearby landmark or distance note</label><input id="distanceNote" class="form-control" type="text" name="distance_note" value="<?= $e($hotel['distance_note'] ?? '') ?>" placeholder="5.5 km to Yala National Park"></div>
+                        <div class="map-preview" data-map-preview><div id="locationPreviewMap"></div><div><i class="fas fa-map-marker-alt"></i><strong data-map-label><?= $e($hotel['location_name'] ?? 'No map location selected') ?></strong><span data-map-coordinates><?= $e(($hotel['latitude'] ?? '') && ($hotel['longitude'] ?? '') ? $hotel['latitude'] . ', ' . $hotel['longitude'] : 'Choose a point on the map') ?></span></div></div>
+                        <details class="advanced-fields field--wide"><summary>Advanced coordinates</summary><div class="form-grid"><div class="field"><label for="latitude">Latitude</label><input id="latitude" class="form-control<?= $invalid('latitude') ?>" type="number" step="0.00000001" min="-90" max="90" name="latitude" value="<?= $e($hotel['latitude'] ?? '') ?>"><?= $fieldError('latitude') ?></div><div class="field"><label for="longitude">Longitude</label><input id="longitude" class="form-control<?= $invalid('longitude') ?>" type="number" step="0.00000001" min="-180" max="180" name="longitude" value="<?= $e($hotel['longitude'] ?? '') ?>"><?= $fieldError('longitude') ?></div></div></details>
+                    </div>
+                </section>
+
+                <section class="editor-section" id="section-descriptions" data-section="descriptions" data-required="short_description,full_description">
+                    <div class="section-heading"><div><span class="section-kicker">03</span><h2>Descriptions</h2><p>Write clear, useful content that sets the right guest expectations.</p></div></div>
+                    <div class="form-card">
+                        <div class="field"><label for="shortDescription">Short description <em>Required</em></label><textarea id="shortDescription" class="form-control<?= $invalid('short_description') ?>" name="short_description" rows="3" maxlength="320" required data-counter><?= $e($hotel['short_description'] ?? '') ?></textarea><div class="field-meta"><small>Used on hotel cards and search results.</small><span data-count>0 / 320</span></div><?= $fieldError('short_description') ?></div>
+                        <div class="field rich-field"><label for="fullDescription">Full description <em>Required</em></label><div class="rich-toolbar" aria-label="Description formatting"><button type="button" data-format="bold" aria-label="Bold"><b>B</b></button><button type="button" data-format="italic" aria-label="Italic"><i>I</i></button><button type="button" data-format="insertUnorderedList" aria-label="Bullet list"><i class="fas fa-list-ul"></i></button><button type="button" data-format="insertOrderedList" aria-label="Numbered list"><i class="fas fa-list-ol"></i></button></div><textarea id="fullDescription" class="form-control<?= $invalid('full_description') ?>" name="full_description" rows="9" required><?= $e($hotel['full_description'] ?? '') ?></textarea><small>Simple paragraphs and lists work best.</small><?= $fieldError('full_description') ?></div>
+                    </div>
+                </section>
+
+                <section class="editor-section" id="section-amenities" data-section="amenities">
+                    <div class="section-heading"><div><span class="section-kicker">04</span><h2>Amenities & Policies</h2><p>Select facilities and build clear guest policies without technical formatting.</p></div></div>
+                    <div class="form-card">
+                        <div class="field"><label>Hotel amenities</label><div class="chip-input" data-chip-input data-name="amenities[]" data-suggestions="Wi-Fi,Air Conditioning,Pool,Restaurant,Parking,Private Bathroom,Room Service,Airport Transfer,Spa & Wellness,Laundry Service,24/7 Front Desk"><?php foreach ($list($hotel['amenities'] ?? []) as $item): ?><span class="chip"><input type="hidden" name="amenities[]" value="<?= $e($item) ?>"><span><?= $e($item) ?></span><button type="button" aria-label="Remove <?= $e($item) ?>">&times;</button></span><?php endforeach; ?><input type="text" aria-label="Add amenity" placeholder="Search or add an amenity"></div></div>
+                    </div>
+                    <div class="builder-block" data-repeater="policies">
+                        <div class="builder-heading"><div><h3>Guest policies</h3><p>Children, pets, extra beds, and other useful rules.</p></div><button class="btn btn-outline-primary" type="button" data-add-row><i class="fas fa-plus"></i> Add policy</button></div>
+                        <div class="repeater-list" data-repeater-list>
+                            <?php foreach ($rows($hotel['policies_json'] ?? []) as $i=>$row): ?><article class="repeat-card"><div class="drag-handle" aria-hidden="true"><i class="fas fa-grip-vertical"></i></div><div class="repeat-card__fields"><div class="field"><label>Policy</label><input class="form-control" name="policies[<?= $i ?>][label]" value="<?= $e($row['label'] ?? '') ?>"></div><div class="field field--wide"><label>Guest-friendly explanation</label><textarea class="form-control" rows="2" name="policies[<?= $i ?>][description]" ><?= $e($row['description'] ?? '') ?></textarea></div></div><div class="card-actions"><button type="button" data-move-up aria-label="Move up"><i class="fas fa-arrow-up"></i></button><button type="button" data-duplicate aria-label="Duplicate"><i class="far fa-copy"></i></button><button type="button" data-remove-row aria-label="Delete"><i class="far fa-trash-alt"></i></button></div></article><?php endforeach; ?>
+                        </div>
+                        <template><article class="repeat-card"><div class="drag-handle"><i class="fas fa-grip-vertical"></i></div><div class="repeat-card__fields"><div class="field"><label>Policy</label><input class="form-control" name="policies[__INDEX__][label]"></div><div class="field field--wide"><label>Guest-friendly explanation</label><textarea class="form-control" rows="2" name="policies[__INDEX__][description]"></textarea></div></div><div class="card-actions"><button type="button" data-move-up aria-label="Move up"><i class="fas fa-arrow-up"></i></button><button type="button" data-duplicate aria-label="Duplicate"><i class="far fa-copy"></i></button><button type="button" data-remove-row aria-label="Delete"><i class="far fa-trash-alt"></i></button></div></article></template>
+                    </div>
+                </section>
+
+                <section class="editor-section" id="section-dining" data-section="dining">
+                    <div class="section-heading"><div><span class="section-kicker">05</span><h2>Dining & Hotel Highlights</h2><p>Show what makes the stay memorable with structured, reorderable content.</p></div></div>
+                    <div class="builder-block" data-repeater="highlights"><div class="builder-heading"><div><h3>Hotel highlights</h3><p>Short benefits shown prominently on the hotel page.</p></div><button class="btn btn-outline-primary" type="button" data-add-row><i class="fas fa-plus"></i> Add highlight</button></div><div class="repeater-list compact-list" data-repeater-list><?php foreach ($list($hotel['detail_highlights'] ?? []) as $i=>$item): ?><div class="inline-repeat"><i class="fas fa-grip-vertical"></i><input class="form-control" name="detail_highlights[]" value="<?= $e($item) ?>"><button type="button" data-remove-row aria-label="Delete highlight"><i class="far fa-trash-alt"></i></button></div><?php endforeach; ?></div><template><div class="inline-repeat"><i class="fas fa-grip-vertical"></i><input class="form-control" name="detail_highlights[]"><button type="button" data-remove-row aria-label="Delete highlight"><i class="far fa-trash-alt"></i></button></div></template></div>
+                    <div class="builder-block" data-repeater="quick_facts"><div class="builder-heading"><div><h3>Quick facts</h3><p>Scannable label and value details.</p></div><button class="btn btn-outline-primary" type="button" data-add-row><i class="fas fa-plus"></i> Add detail</button></div><div class="repeater-list" data-repeater-list><?php foreach ($rows($hotel['quick_facts'] ?? []) as $i=>$row): ?><article class="repeat-card"><div class="drag-handle"><i class="fas fa-grip-vertical"></i></div><div class="repeat-card__fields repeat-card__fields--three"><div class="field"><label>Icon</label><select class="form-select" name="quick_facts[<?= $i ?>][icon]"><?php foreach (['fa-hotel'=>'Hotel','fa-crown'=>'Tier','fa-users'=>'Guests','fa-location-dot'=>'Location','fa-clock'=>'Time','fa-utensils'=>'Dining'] as $value=>$label): ?><option value="<?= $value ?>" <?= ($row['icon']??'')===$value?'selected':'' ?>><?= $label ?></option><?php endforeach; ?></select></div><div class="field"><label>Label</label><input class="form-control" name="quick_facts[<?= $i ?>][label]" value="<?= $e($row['label']??'') ?>"></div><div class="field"><label>Value</label><input class="form-control" name="quick_facts[<?= $i ?>][value]" value="<?= $e($row['value']??'') ?>"></div></div><div class="card-actions"><button type="button" data-move-up><i class="fas fa-arrow-up"></i></button><button type="button" data-duplicate><i class="far fa-copy"></i></button><button type="button" data-remove-row><i class="far fa-trash-alt"></i></button></div></article><?php endforeach; ?></div><template><article class="repeat-card"><div class="drag-handle"><i class="fas fa-grip-vertical"></i></div><div class="repeat-card__fields repeat-card__fields--three"><div class="field"><label>Icon</label><select class="form-select" name="quick_facts[__INDEX__][icon]"><option value="fa-hotel">Hotel</option><option value="fa-crown">Tier</option><option value="fa-users">Guests</option><option value="fa-location-dot">Location</option><option value="fa-clock">Time</option><option value="fa-utensils">Dining</option></select></div><div class="field"><label>Label</label><input class="form-control" name="quick_facts[__INDEX__][label]"></div><div class="field"><label>Value</label><input class="form-control" name="quick_facts[__INDEX__][value]"></div></div><div class="card-actions"><button type="button" data-move-up><i class="fas fa-arrow-up"></i></button><button type="button" data-duplicate><i class="far fa-copy"></i></button><button type="button" data-remove-row><i class="far fa-trash-alt"></i></button></div></article></template></div>
+                    <div class="builder-block" data-repeater="dining"><div class="builder-heading"><div><h3>Dining options</h3><p>Restaurants, bars, and other food experiences.</p></div><button class="btn btn-outline-primary" type="button" data-add-row><i class="fas fa-plus"></i> Add dining option</button></div><div class="repeater-list" data-repeater-list><?php foreach ($rows($hotel['dining_json'] ?? []) as $i=>$row): ?><article class="repeat-card repeat-card--feature"><div class="drag-handle"><i class="fas fa-grip-vertical"></i></div><div class="repeat-card__fields"><div class="field"><label>Name</label><input class="form-control" name="dining[<?= $i ?>][title]" value="<?= $e($row['title']??'') ?>"></div><div class="field"><label>Dining type</label><select class="form-select" name="dining[<?= $i ?>][type]"><?php foreach (['Restaurant','Bar','Cafe','Private Dining','Room Service'] as $value): ?><option <?= ($row['type']??'')===$value?'selected':'' ?>><?= $value ?></option><?php endforeach; ?></select></div><div class="field field--wide"><label>Description</label><textarea class="form-control" rows="3" name="dining[<?= $i ?>][description]" ><?= $e($row['description']??'') ?></textarea></div><div class="field"><label>Cuisine</label><input class="form-control" name="dining[<?= $i ?>][cuisine]" value="<?= $e($row['cuisine']??($row['points']??'')) ?>"></div><div class="field"><label>Opening hours</label><input class="form-control" name="dining[<?= $i ?>][hours]" value="<?= $e($row['hours']??'') ?>"></div><input type="hidden" name="dining[<?= $i ?>][image]" value="<?= $e($row['image']??'') ?>"><input type="hidden" name="dining[<?= $i ?>][points]" value="<?= $e($row['points']??'') ?>"></div><div class="card-actions"><button type="button" data-move-up><i class="fas fa-arrow-up"></i></button><button type="button" data-duplicate><i class="far fa-copy"></i></button><button type="button" data-remove-row><i class="far fa-trash-alt"></i></button></div></article><?php endforeach; ?></div><template><article class="repeat-card repeat-card--feature"><div class="drag-handle"><i class="fas fa-grip-vertical"></i></div><div class="repeat-card__fields"><div class="field"><label>Name</label><input class="form-control" name="dining[__INDEX__][title]"></div><div class="field"><label>Dining type</label><select class="form-select" name="dining[__INDEX__][type]"><option>Restaurant</option><option>Bar</option><option>Cafe</option><option>Private Dining</option><option>Room Service</option></select></div><div class="field field--wide"><label>Description</label><textarea class="form-control" rows="3" name="dining[__INDEX__][description]"></textarea></div><div class="field"><label>Cuisine</label><input class="form-control" name="dining[__INDEX__][cuisine]"></div><div class="field"><label>Opening hours</label><input class="form-control" name="dining[__INDEX__][hours]"></div><input type="hidden" name="dining[__INDEX__][image]"><input type="hidden" name="dining[__INDEX__][points]"></div><div class="card-actions"><button type="button" data-move-up><i class="fas fa-arrow-up"></i></button><button type="button" data-duplicate><i class="far fa-copy"></i></button><button type="button" data-remove-row><i class="far fa-trash-alt"></i></button></div></article></template></div>
+                </section>
+
+                <section class="editor-section" id="section-rooms" data-section="rooms">
+                    <div class="section-heading"><div><span class="section-kicker">06</span><h2>Rooms</h2><p>Manage room types without opening every editor at once.</p></div><button class="btn btn-primary" type="button" data-add-room><i class="fas fa-plus"></i> Add room</button></div>
+                    <div class="room-toolbar"><label class="search-control"><i class="fas fa-search"></i><input type="search" placeholder="Search rooms" data-room-search aria-label="Search rooms"></label><select class="form-select" data-room-filter aria-label="Filter rooms"><option value="">All rooms</option><option value="active">Active</option><option value="inactive">Inactive</option></select><button type="button" class="btn btn-light" data-collapse-rooms>Collapse all</button></div>
+                    <div class="room-list" data-room-list>
+                        <?php foreach ($hotel_rooms as $i=>$room): ?>
+                            <article class="room-card<?= $i===0?' is-open':'' ?>" data-room-card>
+                                <input type="hidden" name="rooms[<?= $i ?>][id]" value="<?= $e($room['id']??'') ?>">
+                                <?php foreach ($list($room['gallery_images'] ?? []) as $roomGalleryImage): ?><input type="hidden" name="rooms[<?= $i ?>][gallery_images][]" value="<?= $e($roomGalleryImage) ?>"><?php endforeach; ?>
+                                <div class="room-summary" data-room-toggle tabindex="0" role="button" aria-expanded="<?= $i===0?'true':'false' ?>"><div class="room-thumb"><?php if (!empty($room['main_image'])): ?><img src="<?= $e($room['main_image']) ?>" alt="" loading="lazy"><?php else: ?><i class="far fa-image"></i><?php endif; ?></div><div><h3 data-room-title><?= $e($room['room_name']??'Untitled room') ?></h3><p><span><?= $e($room['room_type']??'Room') ?></span><span>USD <?= $e($room['price_per_night']??'0') ?></span><span><?= (int)($room['max_occupancy']??(($room['capacity_adults']??2)+($room['capacity_children']??0))) ?> guests</span></p></div><span class="room-status <?= !empty($room['is_active'])?'is-active':'' ?>"><?= !empty($room['is_active'])?'Active':'Inactive' ?></span><i class="fas fa-chevron-down room-chevron"></i></div>
+                                <div class="room-editor"><div class="room-actions"><button type="button" data-move-room-up><i class="fas fa-arrow-up"></i> Move up</button><button type="button" data-duplicate-room><i class="far fa-copy"></i> Duplicate</button><button type="button" class="danger" data-remove-room><i class="far fa-trash-alt"></i> Delete</button></div>
+                                    <h4>Room basics</h4><div class="form-grid"><div class="field"><label>Room name <em>Required</em></label><input class="form-control<?= $invalid("rooms.$i.room_name") ?>" name="rooms[<?= $i ?>][room_name]" value="<?= $e($room['room_name']??'') ?>" required><?= $fieldError("rooms.$i.room_name") ?></div><div class="field"><label>Room type</label><input class="form-control" name="rooms[<?= $i ?>][room_type]" value="<?= $e($room['room_type']??'') ?>"></div><div class="field"><label>Tier</label><select class="form-select" name="rooms[<?= $i ?>][tier]"><?php foreach (['standard','silver','gold','premium'] as $value): ?><option value="<?= $value ?>" <?= ($room['tier']??'standard')===$value?'selected':'' ?>><?= ucfirst($value) ?></option><?php endforeach; ?></select></div><div class="field"><label>Price per night (USD)</label><input class="form-control" type="number" min="0" step="0.01" name="rooms[<?= $i ?>][price_per_night]" value="<?= $e($room['price_per_night']??0) ?>"></div><div class="field"><label>Adults</label><input class="form-control" type="number" min="0" name="rooms[<?= $i ?>][capacity_adults]" value="<?= (int)($room['capacity_adults']??2) ?>"></div><div class="field"><label>Children</label><input class="form-control" type="number" min="0" name="rooms[<?= $i ?>][capacity_children]" value="<?= (int)($room['capacity_children']??0) ?>"></div><div class="field"><label>Maximum occupancy</label><input class="form-control" type="number" min="1" name="rooms[<?= $i ?>][max_occupancy]" value="<?= (int)($room['max_occupancy']??(($room['capacity_adults']??2)+($room['capacity_children']??0))) ?>"></div><div class="field"><label>Available rooms</label><input class="form-control" type="number" min="0" name="rooms[<?= $i ?>][rooms_available]" value="<?= (int)($room['rooms_available']??1) ?>"></div><div class="field"><label>Number of beds</label><input class="form-control" type="number" min="0" name="rooms[<?= $i ?>][bed_count]" value="<?= (int)($room['bed_count']??1) ?>"></div><div class="field"><label>Bed types</label><input class="form-control" name="rooms[<?= $i ?>][bed_types]" value="<?= $e($room['bed_types']??'') ?>" placeholder="1 king bed, 1 single bed"></div><label class="toggle-field"><input type="checkbox" name="rooms[<?= $i ?>][is_active]" <?= !isset($room['is_active'])||$room['is_active']?'checked':'' ?>><span></span> Room is active</label></div>
+                                    <h4>Description</h4><div class="form-grid"><div class="field field--wide"><label>Short description</label><input class="form-control" name="rooms[<?= $i ?>][short_description]" value="<?= $e($room['short_description']??'') ?>"></div><div class="field field--wide"><label>Full description</label><textarea class="form-control" rows="4" name="rooms[<?= $i ?>][full_description]" ><?= $e($room['full_description']??'') ?></textarea></div></div>
+                                    <h4>Room amenities</h4><div class="chip-input" data-chip-input data-name="rooms[<?= $i ?>][amenities][]" data-suggestions="Wi-Fi,Air Conditioning,Private Bathroom,Private Balcony,Mini Bar,Breakfast Included"><?php foreach ($list($room['amenities']??[]) as $amenity): ?><span class="chip"><input type="hidden" name="rooms[<?= $i ?>][amenities][]" value="<?= $e($amenity) ?>"><span><?= $e($amenity) ?></span><button type="button">&times;</button></span><?php endforeach; ?><input type="text" placeholder="Add amenity" aria-label="Add room amenity"></div>
+                                    <h4>Room media</h4><div class="room-media"><input type="hidden" name="rooms[<?= $i ?>][main_image]" value="<?= $e($room['main_image']??'') ?>"><label class="mini-dropzone"><i class="fas fa-cloud-upload-alt"></i><span>Replace room image</span><input type="file" name="room_files[<?= $i ?>]" accept="image/jpeg,image/png,image/webp" data-image-input></label></div>
+                                    <h4>Additional room details</h4><div class="room-detail-list" data-room-details><?php foreach ($rows($room['details_json']??[]) as $j=>$detail): ?><div class="inline-repeat"><i class="fas fa-grip-vertical"></i><input class="form-control" name="rooms[<?= $i ?>][details][<?= $j ?>][label]" value="<?= $e($detail['label']??'') ?>" placeholder="Label"><input class="form-control" name="rooms[<?= $i ?>][details][<?= $j ?>][value]" value="<?= $e($detail['value']??'') ?>" placeholder="Value"><button type="button" data-remove-detail><i class="far fa-trash-alt"></i></button></div><?php endforeach; ?></div><button class="btn btn-light mt-2" type="button" data-add-detail><i class="fas fa-plus"></i> Add detail</button>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="empty-state<?= $hotel_rooms?' d-none':'' ?>" data-room-empty><i class="fas fa-bed"></i><h3>No rooms yet</h3><p>Add the first room type for this hotel.</p><button class="btn btn-primary" type="button" data-add-room><i class="fas fa-plus"></i> Add room</button></div>
+                </section>
+
+                <section class="editor-section" id="section-media" data-section="media" data-required="main_image_file">
+                    <div class="section-heading"><div><span class="section-kicker">07</span><h2>Media Library</h2><p>Use clear, high-quality images. JPG, PNG, or WEBP up to 8 MB each.</p></div></div>
+                    <div class="media-layout">
+                        <div class="form-card"><h3>Hotel cover</h3><p class="card-intro">Recommended size: 1600 x 1000 px.</p><input type="hidden" name="existing_main_image" value="<?= $e($hotel['main_image']??'') ?>" data-existing-cover><?php if (!empty($hotel['main_image'])): ?><div class="cover-preview" data-cover-preview><img src="<?= $e($hotel['main_image']) ?>" alt="Current hotel cover"><span>Current cover</span><button type="button" data-remove-cover><i class="far fa-trash-alt"></i> Remove</button></div><?php endif; ?><label class="upload-zone"><i class="fas fa-cloud-upload-alt"></i><strong>Drop a cover image or click to browse</strong><span>JPG, PNG, WEBP - maximum 8 MB</span><input type="file" name="main_image_file" accept="image/jpeg,image/png,image/webp" data-image-input></label><?= $fieldError('main_image_file') ?></div>
+                        <div class="form-card gallery-card"><div class="builder-heading"><div><h3>Hotel gallery</h3><p>Add multiple images, edit alt text, and reorder before saving.</p></div></div><label class="upload-zone upload-zone--compact"><i class="fas fa-images"></i><strong>Add gallery images</strong><span>Choose multiple files or drag them here</span><input type="file" name="gallery_files[]" accept="image/jpeg,image/png,image/webp" multiple data-image-input></label><?= $fieldError('gallery_files') ?><div class="gallery-grid" data-gallery-grid><?php foreach ($list($hotel['gallery_images']??[]) as $image): ?><article class="gallery-item" draggable="true"><input type="hidden" name="existing_gallery_images[]" value="<?= $e($image) ?>"><img src="<?= $e($image) ?>" alt="" loading="lazy"><div class="gallery-item__body"><span class="image-state">Existing</span><label>Alt text<input class="form-control" name="gallery_alt[<?= $e($image) ?>]" value="<?= $e($hotel['gallery_alt_json'][$image]??'') ?>" placeholder="Describe this image"></label></div><div class="gallery-actions"><button type="button" data-set-cover title="Set as cover"><i class="far fa-star"></i></button><button type="button" data-gallery-up title="Move left"><i class="fas fa-arrow-left"></i></button><button type="button" data-remove-gallery title="Remove"><i class="far fa-trash-alt"></i></button></div></article><?php endforeach; ?></div></div>
+                    </div>
+                </section>
+
+                <section class="editor-section" id="section-publishing" data-section="publishing" data-required="publication_status">
+                    <div class="section-heading"><div><span class="section-kicker">08</span><h2>SEO & Publishing</h2><p>Control the public URL, visibility, contact details, and certifications.</p></div></div>
+                    <div class="form-card form-grid"><div class="field"><label for="slug">URL slug</label><div class="input-prefix"><span>/hotels/</span><input id="slug" class="form-control" name="slug" value="<?= $e($hotel['slug']??'') ?>" placeholder="generated-from-name"></div><small>Leave blank to generate it from the hotel name.</small></div><div class="field"><label for="websiteUrl">Official website</label><div class="input-action"><input id="websiteUrl" class="form-control<?= $invalid('website_url') ?>" type="url" name="website_url" value="<?= $e($hotel['website_url']??'') ?>" placeholder="https://example.com"><button type="button" data-open-url aria-label="Open website"><i class="fas fa-external-link-alt"></i></button></div><?= $fieldError('website_url') ?></div><div class="field"><label for="contactEmail">Contact email</label><input id="contactEmail" class="form-control" type="email" name="contact_email" value="<?= $e($hotel['contact_email']??'') ?>"></div><div class="field"><label for="contactPhone">Contact phone</label><input id="contactPhone" class="form-control" type="tel" name="contact_phone" value="<?= $e($hotel['contact_phone']??'') ?>"></div><div class="field"><label for="publicationStatus">Publication status</label><select id="publicationStatus" class="form-select" name="publication_status"><?php foreach (['draft'=>'Draft','published'=>'Published','archived'=>'Archived'] as $value=>$label): ?><option value="<?= $value ?>" <?= ($hotel['publication_status']??'draft')===$value?'selected':'' ?>><?= $label ?></option><?php endforeach; ?></select><?= $fieldError('publication_status') ?></div><div class="field toggle-group"><label class="toggle-field"><input type="checkbox" name="is_active" <?= !isset($hotel['is_active'])||$hotel['is_active']?'checked':'' ?>><span></span> Hotel is active</label><small>Inactive hotels are hidden from selection lists.</small></div></div>
+                    <div class="builder-block" data-repeater="reviews"><div class="builder-heading"><div><h3>Guest reviews</h3><p>Curated testimonials shown on the hotel page.</p></div><button class="btn btn-outline-primary" type="button" data-add-row><i class="fas fa-plus"></i> Add review</button></div><div class="repeater-list" data-repeater-list><?php foreach ($rows($hotel['reviews_json']??[]) as $i=>$row): ?><article class="repeat-card"><div class="drag-handle"><i class="fas fa-grip-vertical"></i></div><div class="repeat-card__fields repeat-card__fields--three"><div class="field"><label>Guest name</label><input class="form-control" name="reviews[<?= $i ?>][name]" value="<?= $e($row['name']??'') ?>"></div><div class="field"><label>Country</label><input class="form-control" name="reviews[<?= $i ?>][country]" value="<?= $e($row['country']??'') ?>"></div><div class="field"><label>Rating</label><select class="form-select" name="reviews[<?= $i ?>][rating]"><?php for($rating=5;$rating>=1;$rating--): ?><option value="<?= $rating ?>" <?= (string)($row['rating']??5)===(string)$rating?'selected':'' ?>><?= $rating ?> stars</option><?php endfor; ?></select></div><div class="field field--wide"><label>Review</label><textarea class="form-control" rows="3" name="reviews[<?= $i ?>][comment]" ><?= $e($row['comment']??'') ?></textarea></div></div><div class="card-actions"><button type="button" data-duplicate><i class="far fa-copy"></i></button><button type="button" data-remove-row><i class="far fa-trash-alt"></i></button></div></article><?php endforeach; ?></div><template><article class="repeat-card"><div class="drag-handle"><i class="fas fa-grip-vertical"></i></div><div class="repeat-card__fields repeat-card__fields--three"><div class="field"><label>Guest name</label><input class="form-control" name="reviews[__INDEX__][name]"></div><div class="field"><label>Country</label><input class="form-control" name="reviews[__INDEX__][country]"></div><div class="field"><label>Rating</label><select class="form-select" name="reviews[__INDEX__][rating]"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></div><div class="field field--wide"><label>Review</label><textarea class="form-control" rows="3" name="reviews[__INDEX__][comment]"></textarea></div></div><div class="card-actions"><button type="button" data-duplicate><i class="far fa-copy"></i></button><button type="button" data-remove-row><i class="far fa-trash-alt"></i></button></div></article></template></div>
+                    <div class="builder-block" data-repeater="certifications"><div class="builder-heading"><div><h3>Certifications</h3><p>Accreditations, memberships, and verified standards.</p></div><button class="btn btn-outline-primary" type="button" data-add-row><i class="fas fa-plus"></i> Add certification</button></div><div class="repeater-list" data-repeater-list><?php foreach ($rows($hotel['certifications_json']??[]) as $i=>$row): if(!is_array($row)) $row=['name'=>$row]; ?><article class="repeat-card"><div class="drag-handle"><i class="fas fa-grip-vertical"></i></div><div class="repeat-card__fields repeat-card__fields--three"><div class="field"><label>Certification</label><input class="form-control" name="certifications[<?= $i ?>][name]" value="<?= $e($row['name']??'') ?>"></div><div class="field"><label>Issuing organization</label><input class="form-control" name="certifications[<?= $i ?>][organization]" value="<?= $e($row['organization']??'') ?>"></div><div class="field"><label>Certificate number</label><input class="form-control" name="certifications[<?= $i ?>][number]" value="<?= $e($row['number']??'') ?>"></div><div class="field"><label>Issue date</label><input class="form-control" type="date" name="certifications[<?= $i ?>][issue_date]" value="<?= $e($row['issue_date']??'') ?>"></div><div class="field"><label>Expiry date</label><input class="form-control" type="date" name="certifications[<?= $i ?>][expiry_date]" value="<?= $e($row['expiry_date']??'') ?>"></div><div class="field"><label>Verification URL</label><input class="form-control" type="url" name="certifications[<?= $i ?>][url]" value="<?= $e($row['url']??'') ?>"></div></div><div class="card-actions"><button type="button" data-duplicate><i class="far fa-copy"></i></button><button type="button" data-remove-row><i class="far fa-trash-alt"></i></button></div></article><?php endforeach; ?></div><template><article class="repeat-card"><div class="drag-handle"><i class="fas fa-grip-vertical"></i></div><div class="repeat-card__fields repeat-card__fields--three"><div class="field"><label>Certification</label><input class="form-control" name="certifications[__INDEX__][name]"></div><div class="field"><label>Issuing organization</label><input class="form-control" name="certifications[__INDEX__][organization]"></div><div class="field"><label>Certificate number</label><input class="form-control" name="certifications[__INDEX__][number]"></div><div class="field"><label>Issue date</label><input class="form-control" type="date" name="certifications[__INDEX__][issue_date]"></div><div class="field"><label>Expiry date</label><input class="form-control" type="date" name="certifications[__INDEX__][expiry_date]"></div><div class="field"><label>Verification URL</label><input class="form-control" type="url" name="certifications[__INDEX__][url]"></div></div><div class="card-actions"><button type="button" data-duplicate><i class="far fa-copy"></i></button><button type="button" data-remove-row><i class="far fa-trash-alt"></i></button></div></article></template></div>
+                    <div class="danger-zone"><?php if($isEdit): ?><div><strong>Delete hotel</strong><p>Permanently removes this hotel and its rooms.</p></div><button class="btn btn-outline-danger" type="button" data-delete-hotel>Delete Hotel</button><?php endif; ?></div>
+                </section>
+            </form>
         </main>
     </div>
 </div>
 
-<template id="roomTemplate">
-    <div class="room-row border rounded p-3 mb-3 position-relative">
-        <button type="button" class="btn-close position-absolute top-0 end-0 m-2 remove-room" aria-label="Close"></button>
-        <div class="row">
-            <div class="col-md-4 mb-2">
-                <label>Room Name</label>
-                <input type="text" name="rooms[{INDEX}][room_name]" class="form-control form-control-sm" required>
-            </div>
-            <div class="col-md-4 mb-2">
-                <label>Room Type</label>
-                <input type="text" name="rooms[{INDEX}][room_type]" class="form-control form-control-sm">
-            </div>
-            <div class="col-md-4 mb-2">
-                <label>Tier</label>
-                <select name="rooms[{INDEX}][tier]" class="form-select form-select-sm">
-                    <option value="premium">Premium</option>
-                    <option value="gold">Gold</option>
-                    <option value="silver">Silver</option>
-                    <option value="standard" selected>Standard</option>
-                </select>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-4 mb-2"><label>Adults</label><input type="number" name="rooms[{INDEX}][capacity_adults]" class="form-control form-control-sm" value="2"></div>
-            <div class="col-md-4 mb-2"><label>Children</label><input type="number" name="rooms[{INDEX}][capacity_children]" class="form-control form-control-sm" value="0"></div>
-            <div class="col-md-4 mb-2"><label>Price / Night</label><input type="number" step="0.01" name="rooms[{INDEX}][price_per_night]" class="form-control form-control-sm" value="0"></div>
-        </div>
-        <div class="row">
-            <div class="col-12"><label>Short Description</label><input type="text" name="rooms[{INDEX}][short_description]" class="form-control form-control-sm"></div>
-        </div>
-    </div>
-</template>
+<div class="map-modal" id="mapPicker" aria-hidden="true"><div class="map-dialog" role="dialog" aria-modal="true" aria-labelledby="mapTitle"><header><div><h2 id="mapTitle">Choose hotel location</h2><p>Search, click the map, or drag the marker.</p></div><button type="button" data-close-map aria-label="Close map"><i class="fas fa-times"></i></button></header><div class="map-search"><input class="form-control" data-map-search placeholder="Search for a place in Sri Lanka"><button class="btn btn-outline-primary" type="button" data-map-search-button><i class="fas fa-search"></i> Search</button></div><div id="mapPickerCanvas"></div><footer><span data-modal-coordinates>Choose a location</span><div><button class="btn btn-light" type="button" data-current-location><i class="fas fa-crosshairs"></i> Current location</button><button class="btn btn-light" type="button" data-close-map>Cancel</button><button class="btn btn-primary map-save-place" type="button" data-confirm-map><i class="fas fa-map-marker-alt"></i> Select &amp; Save Place</button></div></footer></div></div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    let roomIndex = <?= isset($hotel_rooms) ? count($hotel_rooms) : 0 ?>;
-    const addRoomBtn = document.getElementById('addRoomBtn');
-    const roomsContainer = document.getElementById('roomsContainer');
-    const roomTemplate = document.getElementById('roomTemplate').innerHTML;
+<template id="roomTemplate"><article class="room-card is-open" data-room-card><div class="room-summary" data-room-toggle tabindex="0" role="button" aria-expanded="true"><div class="room-thumb"><i class="far fa-image"></i></div><div><h3 data-room-title>New room</h3><p><span>Room</span><span>USD 0</span><span>2 guests</span></p></div><span class="room-status is-active">Active</span><i class="fas fa-chevron-down room-chevron"></i></div><div class="room-editor"><div class="room-actions"><button type="button" data-move-room-up><i class="fas fa-arrow-up"></i> Move up</button><button type="button" data-duplicate-room><i class="far fa-copy"></i> Duplicate</button><button type="button" class="danger" data-remove-room><i class="far fa-trash-alt"></i> Delete</button></div><h4>Room basics</h4><div class="form-grid"><div class="field"><label>Room name <em>Required</em></label><input class="form-control" name="rooms[__INDEX__][room_name]" required></div><div class="field"><label>Room type</label><input class="form-control" name="rooms[__INDEX__][room_type]"></div><div class="field"><label>Tier</label><select class="form-select" name="rooms[__INDEX__][tier]"><option value="standard">Standard</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="premium">Premium</option></select></div><div class="field"><label>Price per night (USD)</label><input class="form-control" type="number" min="0" step="0.01" name="rooms[__INDEX__][price_per_night]" value="0"></div><div class="field"><label>Adults</label><input class="form-control" type="number" min="0" name="rooms[__INDEX__][capacity_adults]" value="2"></div><div class="field"><label>Children</label><input class="form-control" type="number" min="0" name="rooms[__INDEX__][capacity_children]" value="0"></div><div class="field"><label>Maximum occupancy</label><input class="form-control" type="number" min="1" name="rooms[__INDEX__][max_occupancy]" value="2"></div><div class="field"><label>Available rooms</label><input class="form-control" type="number" min="0" name="rooms[__INDEX__][rooms_available]" value="1"></div><div class="field"><label>Number of beds</label><input class="form-control" type="number" min="0" name="rooms[__INDEX__][bed_count]" value="1"></div><div class="field"><label>Bed types</label><input class="form-control" name="rooms[__INDEX__][bed_types]"></div><label class="toggle-field"><input type="checkbox" name="rooms[__INDEX__][is_active]" checked><span></span> Room is active</label></div><h4>Description</h4><div class="form-grid"><div class="field field--wide"><label>Short description</label><input class="form-control" name="rooms[__INDEX__][short_description]"></div><div class="field field--wide"><label>Full description</label><textarea class="form-control" rows="4" name="rooms[__INDEX__][full_description]"></textarea></div></div><h4>Room amenities</h4><div class="chip-input" data-chip-input data-name="rooms[__INDEX__][amenities][]" data-suggestions="Wi-Fi,Air Conditioning,Private Bathroom,Private Balcony,Mini Bar,Breakfast Included"><input type="text" placeholder="Add amenity"></div><h4>Room media</h4><input type="hidden" name="rooms[__INDEX__][main_image]"><label class="mini-dropzone"><i class="fas fa-cloud-upload-alt"></i><span>Upload room image</span><input type="file" name="room_files[__INDEX__]" accept="image/jpeg,image/png,image/webp" data-image-input></label><h4>Additional room details</h4><div class="room-detail-list" data-room-details></div><button class="btn btn-light mt-2" type="button" data-add-detail><i class="fas fa-plus"></i> Add detail</button></div></article></template>
 
-    if(addRoomBtn) {
-        addRoomBtn.addEventListener('click', () => {
-            const html = roomTemplate.replace(/{INDEX}/g, roomIndex++);
-            roomsContainer.insertAdjacentHTML('beforeend', html);
-        });
-    }
-
-    if(roomsContainer) {
-        roomsContainer.addEventListener('click', (e) => {
-            if(e.target.classList.contains('remove-room')) {
-                e.target.closest('.room-row').remove();
-            }
-        });
-    }
-});
-</script>
+<?php if ($isEdit): ?><form id="deleteHotelForm" action="admin_hotels.php?action=delete&id=<?= (int)$hotel['id'] ?>" method="POST"><input type="hidden" name="csrf_token" value="<?= $e($_SESSION['csrf_token']) ?>"></form><?php endif; ?>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/js/admin-form-modern.js?v=<?= filemtime(__DIR__ . '/../../assets/js/admin-form-modern.js') ?>"></script>
 </body>
 </html>

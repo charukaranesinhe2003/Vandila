@@ -1,15 +1,18 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../dal/TourDAL.php';
+require_once __DIR__ . '/../dal/TourCategoryDAL.php';
 require_once __DIR__ . '/../bll/TourBLL.php';
 
 class AdminTourController {
     private $tourBLL;
     private $tourDAL;
+    private $categoryDAL;
 
     public function __construct() {
         global $pdo;
         $this->tourDAL = new TourDAL($pdo);
+        $this->categoryDAL = new TourCategoryDAL($pdo);
         $this->tourBLL = new TourBLL($this->tourDAL);
     }
 
@@ -30,6 +33,9 @@ class AdminTourController {
         $tour_places = [];
         $tour_hotel_options = [];
         $allRooms = $this->tourBLL->getAllHotelRooms();
+        global $pdo;
+        $allGlobalPlaces = $pdo->query("SELECT id, name, type FROM places WHERE is_active = 1 ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
+        $tourCategories = $this->categoryDAL->getAll();
         require_once __DIR__ . '/../views/admin/tour_form.php';
     }
 
@@ -58,6 +64,8 @@ class AdminTourController {
         $tour_hotel_options = $this->tourBLL->getTourHotelOptions($id);
         
         $allRooms = $this->tourBLL->getAllHotelRooms();
+        $allGlobalPlaces = $pdo->query("SELECT id, name, type FROM places WHERE is_active = 1 ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
+        $tourCategories = $this->categoryDAL->getAll();
         
         require_once __DIR__ . '/../views/admin/tour_form.php';
     }
@@ -86,7 +94,9 @@ class AdminTourController {
         $group_size = $_POST['group_size'] ?? '';
         $duration = $_POST['duration'] ?? '';
         $overview = $_POST['overview'] ?? '';
-        $category = $_POST['category'] ?? '';
+        $category_id = (int)($_POST['category_id'] ?? 0);
+        $selectedCategory = $category_id > 0 ? $this->categoryDAL->getById($category_id) : null;
+        $category = $selectedCategory['name'] ?? '';
         $is_popular = isset($_POST['is_popular']) ? 1 : 0;
         $is_best_seller = isset($_POST['is_best_seller']) ? 1 : 0;
 
@@ -185,13 +195,13 @@ class AdminTourController {
             // Update
             $sql = "UPDATE tours SET 
                 title=?, subtitle=?, location=?, default_pickup_location=?, price=?, child_price=?, child_price_same_as_adult=?, special_offer=?, group_size=?, duration=?, 
-                overview=?, category=?, is_popular=?, is_best_seller=?, 
+                overview=?, category=?, category_id=?, is_popular=?, is_best_seller=?, 
                 cover_image=?, gallery_images=?, highlights=?, itinerary=?, inclusions=?, exclusions=?, important_info=?, fixed_dates=?
                 WHERE id=?";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
                 $title, $subtitle, $location, $default_pickup_location, $price, $child_price, $child_price_same_as_adult, $special_offer, $group_size, $duration,
-                $overview, $category, $is_popular, $is_best_seller,
+                $overview, $category, $category_id ?: null, $is_popular, $is_best_seller,
                 $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates,
                 $id
             ]);
@@ -200,13 +210,13 @@ class AdminTourController {
             // Insert
             $sql = "INSERT INTO tours (
                 title, subtitle, location, default_pickup_location, price, child_price, child_price_same_as_adult, special_offer, group_size, duration, 
-                overview, category, is_popular, is_best_seller, 
+                overview, category, category_id, is_popular, is_best_seller, 
                 cover_image, gallery_images, highlights, itinerary, inclusions, exclusions, important_info, fixed_dates
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
                 $title, $subtitle, $location, $default_pickup_location, $price, $child_price, $child_price_same_as_adult, $special_offer, $group_size, $duration,
-                $overview, $category, $is_popular, $is_best_seller,
+                $overview, $category, $category_id ?: null, $is_popular, $is_best_seller,
                 $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates
             ]);
             $tour_id = $pdo->lastInsertId();
@@ -228,20 +238,24 @@ class AdminTourController {
         $pdo->prepare("DELETE FROM tour_hotel_options WHERE tour_id = ?")->execute([$tour_id]);
         
         if (isset($_POST['places']) && is_array($_POST['places'])) {
-            $stmt = $pdo->prepare("INSERT INTO tour_places (tour_id, destination_id, place_name, latitude, longitude, sort_order, place_type, nights) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt = $pdo->prepare("INSERT INTO tour_places (tour_id, destination_id, place_name, latitude, longitude, sort_order, place_type, nights, place_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
             $hotelStmt = $pdo->prepare("INSERT INTO tour_hotel_options (tour_id, tour_place_id, hotel_id, room_id, is_default) VALUES (?, ?, ?, ?, ?)");
             
             foreach ($_POST['places'] as $index => $place) {
-                if (!empty(trim($place['place_name'] ?? ''))) {
+                if (!empty(trim($place['place_name'] ?? '')) || !empty($place['place_id'])) {
+                    $ptype = $place['place_type'] ?? 'visit';
+                    if ($ptype === 'global') $ptype = 'visit';
+                    
                     $stmt->execute([
                         $tour_id,
                         empty($place['destination_id']) ? null : $place['destination_id'],
-                        trim($place['place_name']),
+                        trim($place['place_name'] ?? ''),
                         $place['lat'] ?: null,
                         $place['lng'] ?: null,
                         $index,
-                        $place['place_type'] ?? 'visit',
-                        (int)($place['nights'] ?? 1)
+                        $ptype,
+                        (int)($place['nights'] ?? 1),
+                        !empty($place['place_id']) ? (int)$place['place_id'] : null
                     ]);
                     $place_id = $pdo->lastInsertId();
                     

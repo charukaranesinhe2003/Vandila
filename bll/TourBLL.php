@@ -79,6 +79,17 @@ class TourBLL {
         if ($hotel) {
             $hotel['gallery_images'] = json_decode($hotel['gallery_images'] ?? '[]', true) ?: [];
             $hotel['amenities'] = json_decode($hotel['amenities'] ?? '[]', true) ?: [];
+            foreach (['detail_highlights','quick_facts','dining_json','map_points_json','policies_json','reviews_json','certifications_json'] as $field) {
+                $hotel[$field] = json_decode($hotel[$field] ?? '[]', true) ?: [];
+            }
+            $hotel['gallery_alt_json'] = json_decode($hotel['gallery_alt_json'] ?? '{}', true) ?: [];
+            $hotel['cancellation_policy'] = $hotel['cancellation_policy'] ?? '';
+            $hotel['meal_plan'] = $hotel['meal_plan'] ?? '';
+            $hotel['check_in_time'] = $hotel['check_in_time'] ?? '';
+            $hotel['check_out_time'] = $hotel['check_out_time'] ?? '';
+            $hotel['distance_note'] = $hotel['distance_note'] ?? '';
+            $hotel['best_for'] = $hotel['best_for'] ?? '';
+            $hotel['badge_label'] = $hotel['badge_label'] ?? '';
         }
         return $hotel;
     }
@@ -88,6 +99,8 @@ class TourBLL {
         foreach ($rooms as &$room) {
             $room['gallery_images'] = json_decode($room['gallery_images'] ?? '[]', true) ?: [];
             $room['amenities'] = json_decode($room['amenities'] ?? '[]', true) ?: [];
+            $room['facilities_json'] = json_decode($room['facilities_json'] ?? '[]', true) ?: [];
+            $room['details_json'] = json_decode($room['details_json'] ?? '[]', true) ?: [];
         }
         return $rooms;
     }
@@ -104,5 +117,8 @@ class TourBLL {
     public function getAllHotelRooms() {
         return $this->tourDAL->getAllHotelRooms();
     }
-}
 
+    public function addReviewJson($tourId, $name, $rating, $comment) {
+        return $this->tourDAL->addReviewJson($tourId, $name, $rating, $comment);
+    }
+}

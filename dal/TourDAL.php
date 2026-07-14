@@ -1,10 +1,14 @@
 <?php
 
+require_once __DIR__ . '/TourCategoryDAL.php';
+
 class TourDAL {
     private $pdo;
 
     public function __construct($pdo) {
         $this->pdo = $pdo;
+
+        $this->ensureHotelDetailSchema();
 
         // Self-healing: create tours table if not exists
         try {
@@ -40,6 +44,7 @@ class TourDAL {
 
         $this->ensureTourColumns();
         $this->seedDefaultTours();
+        new TourCategoryDAL($this->pdo);
         
         // Self-healing: create wishlists table if not exists
         try {
@@ -98,6 +103,11 @@ class TourDAL {
             $stmt->execute([$tour['title']]);
             $id = $stmt->fetchColumn();
 
+            if ($id) {
+                // Tour already exists, do not overwrite user data like reviews.
+                continue;
+            }
+
             $params = [
                 ':title' => $tour['title'],
                 ':subtitle' => $tour['subtitle'],
@@ -128,33 +138,13 @@ class TourDAL {
                 ':transport' => $tour['transport'],
                 ':best_time_to_visit' => $tour['best_time_to_visit'],
                 ':feature_points' => json_encode($tour['feature_points']),
-                ':reviews_json' => json_encode($tour['reviews_json']),
-                ':legal_notes' => json_encode($tour['legal_notes']),
-                ':whatsapp_number' => $tour['whatsapp_number'],
-                ':wechat_id' => $tour['wechat_id'],
-                ':whatsapp_qr' => $tour['whatsapp_qr'],
-                ':wechat_qr' => $tour['wechat_qr'],
+                ':reviews_json' => json_encode($tour['reviews_json'] ?? []),
+                ':legal_notes' => json_encode($tour['legal_notes'] ?? []),
+                ':whatsapp_number' => $tour['whatsapp_number'] ?? '94776288279',
+                ':wechat_id' => $tour['wechat_id'] ?? 'Vandila Tours',
+                ':whatsapp_qr' => $tour['whatsapp_qr'] ?? '',
+                ':wechat_qr' => $tour['wechat_qr'] ?? '',
             ];
-
-            if ($id) {
-                $params[':id'] = $id;
-                $sql = "UPDATE tours SET
-                    title=:title, subtitle=:subtitle, location=:location, price=:price, child_price=:child_price,
-                    child_price_same_as_adult=:child_price_same_as_adult, special_offer=:special_offer,
-                    group_size=:group_size, duration=:duration, nights=:nights, overview=:overview,
-                    cover_image=:cover_image, gallery_images=:gallery_images, highlights=:highlights,
-                    itinerary=:itinerary, inclusions=:inclusions, exclusions=:exclusions,
-                    important_info=:important_info, category=:category, tour_type=:tour_type,
-                    badge_label=:badge_label, is_popular=:is_popular, is_best_seller=:is_best_seller,
-                    default_pickup_location=:default_pickup_location, fixed_dates=:fixed_dates,
-                    start_end_location=:start_end_location, transport=:transport,
-                    best_time_to_visit=:best_time_to_visit, feature_points=:feature_points,
-                    reviews_json=:reviews_json, legal_notes=:legal_notes, whatsapp_number=:whatsapp_number,
-                    wechat_id=:wechat_id, whatsapp_qr=:whatsapp_qr, wechat_qr=:wechat_qr
-                    WHERE id=:id";
-                $this->pdo->prepare($sql)->execute($params);
-                continue;
-            }
 
             $sql = "INSERT INTO tours
                 (title, subtitle, location, price, child_price, child_price_same_as_adult, special_offer,
@@ -276,6 +266,34 @@ class TourDAL {
         ];
     }
 
+    private function ensureHotelDetailSchema() {
+        $hotelChanges = [
+            "ADD COLUMN badge_label VARCHAR(120) NULL AFTER tier",
+            "ADD COLUMN best_for VARCHAR(255) NULL AFTER location_name",
+            "ADD COLUMN distance_note VARCHAR(255) NULL AFTER best_for",
+            "ADD COLUMN check_in_time VARCHAR(40) NULL AFTER distance_note",
+            "ADD COLUMN check_out_time VARCHAR(40) NULL AFTER check_in_time",
+            "ADD COLUMN meal_plan VARCHAR(120) NULL AFTER check_out_time",
+            "ADD COLUMN cancellation_policy VARCHAR(255) NULL AFTER meal_plan",
+            "ADD COLUMN detail_highlights LONGTEXT NULL AFTER amenities",
+            "ADD COLUMN quick_facts LONGTEXT NULL AFTER detail_highlights",
+            "ADD COLUMN dining_json LONGTEXT NULL AFTER quick_facts",
+            "ADD COLUMN map_points_json LONGTEXT NULL AFTER dining_json",
+            "ADD COLUMN policies_json LONGTEXT NULL AFTER map_points_json",
+            "ADD COLUMN reviews_json LONGTEXT NULL AFTER policies_json",
+            "ADD COLUMN certifications_json LONGTEXT NULL AFTER reviews_json"
+        ];
+        foreach ($hotelChanges as $change) {
+            try { $this->pdo->exec("ALTER TABLE hotels $change"); } catch (PDOException $e) {}
+        }
+        foreach ([
+            "ADD COLUMN facilities_json LONGTEXT NULL AFTER amenities",
+            "ADD COLUMN details_json LONGTEXT NULL AFTER facilities_json"
+        ] as $change) {
+            try { $this->pdo->exec("ALTER TABLE hotel_rooms $change"); } catch (PDOException $e) {}
+        }
+    }
+
     public function getAllTours($search = '', $destination = '', $type = '', $duration = '', $sortBy = '', $wishlistUserId = null, $limit = 6, $offset = 0) {
         $query = "SELECT tours.*, COALESCE(r.avg_rating, 0) as avg_rating, COALESCE(r.review_count, 0) as review_count 
                   FROM tours 
@@ -303,8 +321,9 @@ class TourDAL {
         }
 
         if (!empty($type)) {
-            $query .= " AND category LIKE :type";
-            $params[':type'] = '%' . $type . '%';
+            $query .= " AND (category = :type_name OR category_id IN (SELECT id FROM tour_categories WHERE slug = :type_slug))";
+            $params[':type_name'] = $type;
+            $params[':type_slug'] = $type;
         }
 
         if (!empty($duration)) {
@@ -397,8 +416,9 @@ class TourDAL {
             $params[':destination'] = $destination;
         }
         if (!empty($type)) {
-            $query .= " AND category LIKE :type";
-            $params[':type'] = '%' . $type . '%';
+            $query .= " AND (category = :type_name OR category_id IN (SELECT id FROM tour_categories WHERE slug = :type_slug))";
+            $params[':type_name'] = $type;
+            $params[':type_slug'] = $type;
         }
         if (!empty($duration)) {
             if ($duration === 'short') {
@@ -462,26 +482,28 @@ class TourDAL {
     }
     
     public function getAllTourCategories() {
-        $stmt = $this->pdo->prepare("SELECT DISTINCT category FROM tours WHERE category IS NOT NULL AND category != ''");
-        $stmt->execute();
-        $categories = [];
-        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            $cat = trim((string)$row['category']);
-            if ($cat !== '') {
-                $categories[] = $cat;
-            }
-        }
-        $categories = array_values(array_unique($categories));
-        sort($categories, SORT_NATURAL | SORT_FLAG_CASE);
-        return $categories;
+        $stmt = $this->pdo->query("SELECT name FROM tour_categories WHERE is_active = 1 ORDER BY sort_order ASC, name ASC");
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
     }
 
     // New methods for Tour Places, Hotels, etc.
     public function getTourPlaces($tourId) {
         $stmt = $this->pdo->prepare("
-            SELECT tp.*, d.name as destination_name 
+            SELECT tp.*, d.name as destination_name,
+                   COALESCE(p.name, tp.place_name) as place_name,
+                   p.place_label as place_label,
+                   COALESCE(p.short_description, tp.short_description) as short_description,
+                   COALESCE(p.full_description, tp.full_description) as full_description,
+                   COALESCE(p.latitude, tp.latitude) as latitude,
+                   COALESCE(p.longitude, tp.longitude) as longitude,
+                   COALESCE(p.estimated_duration, tp.estimated_duration) as estimated_duration,
+                   p.highlight_label as highlight_label,
+                   COALESCE(p.main_image, tp.main_image) as main_image,
+                   COALESCE(p.gallery_images, tp.gallery_images) as gallery_images,
+                   COALESCE(p.activities, tp.activities) as activities
             FROM tour_places tp
             LEFT JOIN destinations d ON tp.destination_id = d.id
+            LEFT JOIN places p ON tp.place_id = p.id
             WHERE tp.tour_id = :tour_id AND tp.is_active = 1
             ORDER BY tp.day_number ASC, tp.sort_order ASC
         ");
@@ -494,9 +516,9 @@ class TourDAL {
             SELECT tho.*, h.name as hotel_name, h.type, h.tier as hotel_tier, 
                    h.location_name, h.short_description as hotel_short_description, 
                    h.full_description as hotel_full_description, h.main_image as hotel_main_image, 
-                   h.amenities as hotel_amenities, h.slug, h.website_url, h.latitude, h.longitude,
+                   h.amenities as hotel_amenities, h.gallery_images as hotel_gallery_images, h.slug, h.website_url, h.latitude, h.longitude,
                    r.room_name, r.room_type, r.tier as room_tier, r.capacity_adults, r.capacity_children,
-                   r.price_per_night, r.short_description as room_short_description
+                   r.price_per_night, r.short_description as room_short_description, r.gallery_images as room_gallery_images, r.amenities as room_amenities
             FROM tour_hotel_options tho
             INNER JOIN hotel_rooms r ON tho.room_id = r.id
             INNER JOIN hotels h ON r.hotel_id = h.id
@@ -514,7 +536,7 @@ class TourDAL {
     }
 
     public function getHotelRooms($hotelId) {
-        $stmt = $this->pdo->prepare("SELECT * FROM hotel_rooms WHERE hotel_id = :hotel_id AND is_active = 1");
+        $stmt = $this->pdo->prepare("SELECT * FROM hotel_rooms WHERE hotel_id = :hotel_id ORDER BY sort_order ASC, id ASC");
         $stmt->execute(['hotel_id' => $hotelId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -544,5 +566,26 @@ class TourDAL {
         $stmt = $this->pdo->query($sql);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-}
 
+    public function addReviewJson($tourId, $name, $rating, $comment) {
+        $tour = $this->getTourById($tourId);
+        if (!$tour) return false;
+        
+        $reviews = json_decode($tour['reviews_json'] ?? '[]', true);
+        if (!is_array($reviews)) $reviews = [];
+        
+        // Add new review at the beginning
+        array_unshift($reviews, [
+            'name' => $name,
+            'rating' => (int)$rating,
+            'comment' => $comment,
+            'date' => date('Y-m-d')
+        ]);
+        
+        $stmt = $this->pdo->prepare("UPDATE tours SET reviews_json = :reviews WHERE id = :id");
+        return $stmt->execute([
+            'reviews' => json_encode($reviews),
+            'id' => $tourId
+        ]);
+    }
+}

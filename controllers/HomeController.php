@@ -36,7 +36,7 @@ class HomeController {
         $homeGalleryImages = array_slice($galleryData['images'], 0, 12);
 
         $experienceBLL = new ExperienceBLL(new ExperienceDAL($pdo));
-        $homeExperiences = $experienceBLL->getExperiences(3);
+        $homeExperiences = $experienceBLL->getFeaturedExperiences(5);
 
         require_once __DIR__ . '/../views/home.php';
     }

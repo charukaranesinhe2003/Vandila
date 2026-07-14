@@ -186,7 +186,7 @@ table {
     top: calc(100% + 8px);
     left: 16px;
     right: 16px;
-    z-index: 20;
+    z-index: 9999;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
@@ -215,14 +215,14 @@ table {
     padding: 0 12px;
     border-radius: 10px;
     background: #f8fafc;
-    color: var(--vr-ink);
+    color: var(--vr-ink) !important;
     font-weight: 700;
     text-decoration: none;
   }
 
   .main-header .nav-links a.active {
-    background: linear-gradient(135deg, #f1cf82, #c88c2f);
-    color: #211709;
+    background: linear-gradient(135deg, #f1cf82, #c88c2f) !important;
+    color: #211709 !important;
   }
 
   .main-header .header-action {

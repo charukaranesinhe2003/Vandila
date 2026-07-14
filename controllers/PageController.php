@@ -30,29 +30,57 @@ class PageController {
 
         global $pdo;
         $bll = new ExperienceBLL(new ExperienceDAL($pdo));
-        $success = '';
+        if (empty($_SESSION['experience_csrf'])) $_SESSION['experience_csrf'] = bin2hex(random_bytes(32));
+        $success = (string)($_SESSION['experience_success'] ?? '');
+        unset($_SESSION['experience_success']);
         $error = '';
+        $formValues = [];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_experience'])) {
-            $result = $bll->submitExperience($_POST, $_FILES['photos'] ?? ($_FILES['photo'] ?? null));
-            if ($result['success']) {
-                $success = !empty($result['requires_approval'])
-                    ? 'Thank you! Your experience has been submitted and is waiting for admin approval.'
-                    : 'Thank you! Your experience has been added.';
+            $formValues = $_POST;
+            $contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+            if (empty($_POST) && $contentLength > 0) {
+                $error = 'Your upload is too large. Choose up to five images of 5 MB each.';
+            } elseif (!hash_equals((string)$_SESSION['experience_csrf'], (string)($_POST['csrf_token'] ?? ''))) {
+                $error = 'Your form session expired. Refresh the page and try again.';
+            } elseif (time() - (int)($_SESSION['last_experience_submission'] ?? 0) < 30) {
+                $error = 'Please wait a moment before submitting another experience.';
             } else {
-                $error = $result['error'] ?? 'An error occurred. Please try again.';
+                $_POST['_ip_hash'] = hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown') . '|vandila-experience');
+                $result = $bll->submitExperience($_POST, $_FILES['photos'] ?? ($_FILES['photo'] ?? null));
+                if (!empty($result['success'])) {
+                    $_SESSION['last_experience_submission'] = time();
+                    $_SESSION['experience_csrf'] = bin2hex(random_bytes(32));
+                    $_SESSION['experience_success'] = 'Your experience was submitted successfully and is awaiting review.';
+                    header('Location: experiences.php?submitted=1#share-experience');
+                    exit();
+                }
+                $error = $result['error'] ?? 'Your experience could not be submitted. Please try again.';
             }
         }
 
+        $filters = [
+            'q' => mb_substr(trim((string)($_GET['q'] ?? '')), 0, 100),
+            'destination' => mb_substr(trim((string)($_GET['destination'] ?? '')), 0, 180),
+            'trip_type' => mb_substr(trim((string)($_GET['trip_type'] ?? '')), 0, 80),
+            'rating' => max(0, min(5, (int)($_GET['rating'] ?? 0))),
+            'sort' => in_array($_GET['sort'] ?? '', ['featured','newest','rating'], true) ? $_GET['sort'] : 'featured',
+        ];
+        $featuredExperiences = $bll->getFeaturedExperiences(5);
+        if ($featuredExperiences) {
+            $filters['exclude_ids'] = array_column($featuredExperiences, 'id');
+        }
         $experienceLimit = 6;
         $experiencePage = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
-        $totalExperiences = $bll->getApprovedExperiencesCount();
+        $totalExperiences = $bll->countExperiences($filters);
         $totalExperiencePages = max(1, (int)ceil($totalExperiences / $experienceLimit));
         if ($experiencePage > $totalExperiencePages) {
             $experiencePage = $totalExperiencePages;
         }
         $experienceOffset = ($experiencePage - 1) * $experienceLimit;
-        $experiences = $bll->getExperiences($experienceLimit, $experienceOffset);
+        $experiences = $bll->searchExperiences($filters, $experienceLimit, $experienceOffset);
+        $experienceStats = $bll->getPublicStats();
+        $experienceFilterOptions = $bll->getFilterOptions();
         require_once __DIR__ . '/../views/experiences.php';
     }
     public function handleGallery() {

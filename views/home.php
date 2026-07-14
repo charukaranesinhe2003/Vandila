@@ -396,31 +396,112 @@ include_once __DIR__ . '/partials/header.php';
             <a href="experiences.php" class="btn btn-outline-dark" style="margin-top: 15px;">View All Reviews</a>
         </div>
         
-        <div class="stories-carousel">
-            <?php foreach (($homeExperiences ?? []) as $experience): ?>
-                <?php
-                    $avatar = !empty($experience['photo_path'])
-                        ? $experience['photo_path']
-                        : 'https://ui-avatars.com/api/?name=' . urlencode($experience['full_name']) . '&background=c9922f&color=fff';
-                    $rating = max(1, min(5, (int)($experience['rating'] ?? 5)));
+        <div class="stories-carousel" style="display: block; min-width: 0; flex: 1;">
+            <?php
+            if (!isset($e)) {
+                $e = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+            }
+            if (!isset($initials)) {
+                $initials = static function($name) {
+                    $parts = preg_split('/\s+/', trim((string)$name));
+                    return strtoupper(substr($parts[0] ?? 'T', 0, 1) . substr($parts[1] ?? '', 0, 1));
+                };
+            }
+            if (!isset($storyPayload)) {
+                $storyPayload = static function(array $item): array {
+                    return ['title'=>$item['title']??'','full_name'=>$item['full_name']??'','country'=>$item['country']??'','destination'=>$item['destination']??'','trip_date'=>$item['trip_date']??'','published_date'=>$item['published_at']??$item['created_at']??'','rating'=>(int)($item['rating']??5),'story'=>$item['story']??'','highlight'=>$item['highlight']??'','trip_type'=>$item['trip_type']??'Traveler','photos'=>$item['photos']??[]];
+                };
+            }
+            if (!isset($getValidExperiencePhotos)) {
+                $getValidExperiencePhotos = static function(array $item): array {
+                    $photos = array_values(array_filter($item['photos'] ?? []));
+                    if (empty($photos) && !empty($item['photo_path'])) {
+                        $photos = [$item['photo_path']];
+                    }
+                    return array_values(array_unique(array_filter($photos)));
+                };
+            }
+            ?>
+            <link rel="stylesheet" href="assets/css/experiences.css?v=<?= time() ?>">
+            <div class="featured-slider" data-featured-slider>
+                <?php foreach (($homeExperiences ?? []) as $featuredExperience): 
+                    $featurePhotos = $getValidExperiencePhotos($featuredExperience);
+                    $featureCover = $featurePhotos[0] ?? '';
+                    $payload = $storyPayload($featuredExperience);
+                    $date = $featuredExperience['trip_date'] ?: ($featuredExperience['published_at'] ?? $featuredExperience['created_at'] ?? '');
                 ?>
-                <a href="experiences.php" class="story-card home-experience-card">
-                    <div class="story-header">
-                        <img src="<?= htmlspecialchars($avatar) ?>" alt="<?= htmlspecialchars($experience['full_name']) ?>" class="story-avatar">
-                        <div class="story-meta">
-                            <h4><?= htmlspecialchars($experience['full_name']) ?></h4>
-                            <div class="story-country"><i class="fas fa-map-marker-alt"></i> <?= htmlspecialchars($experience['country']) ?></div>
+                <article class="featured-story home-featured-story" data-experience-card data-experience='<?= $e(json_encode($payload, JSON_HEX_APOS | JSON_HEX_QUOT)) ?>'>
+                    <button type="button" class="story-card__open" data-open-story aria-label="Read full story: <?= $e($featuredExperience['title']) ?>"></button>
+                    <div class="featured-story__media">
+                        <?php if ($featureCover): ?>
+                            <img src="<?= $e($featureCover) ?>" alt="<?= $e($featuredExperience['title']) ?>" loading="lazy" decoding="async">
+                        <?php else: ?>
+                            <div class="featured-fallback"><i class="fas fa-compass"></i><span><?= $e($featuredExperience['destination'] ?? 'Sri Lanka') ?></span></div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="featured-story__copy">
+                        <span class="story-category"><?= $e($featuredExperience['destination'] ?? 'Sri Lanka') ?> · <?= $e($featuredExperience['trip_type'] ?? 'Traveler') ?></span>
+                        <div class="featured-rating">
+                            <span><?= str_repeat('★', (int)$featuredExperience['rating']) ?></span> <?= number_format((float)$featuredExperience['rating'], 1) ?>
                         </div>
+                        <h3><?= $e($featuredExperience['title']) ?></h3>
+                        <blockquote style="margin: 15px 0; font-size: 0.95rem; line-height: 1.6;">“<?= $e($featuredExperience['highlight'] ?: mb_substr($featuredExperience['story'], 0, 180)) ?><?= mb_strlen($featuredExperience['story']) > 180 ? '…' : '' ?>”</blockquote>
+                        <div class="featured-traveler">
+                            <span class="traveler-avatar"><?= $e($initials($featuredExperience['full_name'])) ?></span>
+                            <span>
+                                <strong><?= $e($featuredExperience['full_name']) ?></strong>
+                                <small><?= $e($featuredExperience['country']) ?><?= $date ? ' · ' . $e(date('M Y', strtotime($date))) : '' ?></small>
+                            </span>
+                        </div>
+                        <button class="story-text-link" type="button" data-open-story>Read Full Story <i class="fas fa-arrow-right"></i></button>
                     </div>
-                    <div class="story-stars">
-                        <?php for ($i = 1; $i <= 5; $i++): ?>
-                            <i class="fas fa-star<?= $i <= $rating ? '' : ' muted' ?>"></i>
-                        <?php endfor; ?>
-                    </div>
-                    <?php $storyText = (string)($experience['story'] ?? ''); ?>
-                    <p class="story-text">"<?= htmlspecialchars(strlen($storyText) > 155 ? substr($storyText, 0, 152) . '...' : $storyText) ?>"</p>
-                </a>
-            <?php endforeach; ?>
+                </article>
+                <?php endforeach; ?>
+            </div>
+            
+            <?php if (count($homeExperiences ?? []) > 1): ?>
+            <div class="featured-slider-nav">
+                <div class="featured-dots" style="justify-content: flex-start; padding-left: 20px;">
+                    <?php foreach (($homeExperiences ?? []) as $index => $exp): ?>
+                    <span class="featured-dot <?= $index === 0 ? 'is-active' : '' ?>" data-featured-dot aria-label="Go to story <?= $index + 1 ?>"></span>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php endif; ?>
+            
+            <style>
+                .home-featured-story {
+                    grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr);
+                    min-height: 380px;
+                    border-radius: 16px;
+                }
+                .home-featured-story .featured-story__media {
+                    min-height: 100%;
+                    height: 100%;
+                }
+                .home-featured-story .featured-story__copy {
+                    padding: 30px;
+                }
+                .home-featured-story h3 {
+                    font-size: 1.8rem;
+                }
+                .home-featured-story blockquote {
+                    color: #55534d;
+                }
+                
+                @media (max-width: 992px) {
+                    .home-featured-story {
+                        grid-template-columns: 1fr;
+                        min-height: auto;
+                    }
+                    .home-featured-story .featured-story__media {
+                        min-height: 250px;
+                        height: 250px;
+                    }
+                }
+            </style>
+            
+            <script src="assets/js/experiences.js?v=<?= time() ?>"></script>
         </div>
     </div>
 </section>

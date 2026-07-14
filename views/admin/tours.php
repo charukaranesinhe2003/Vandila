@@ -109,7 +109,7 @@ $pageTitle = 'Manage Tours';
 
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
                     <h2 class="mb-0 fs-3" style="font-weight:600; color:var(--text-dark);"><?= $pageTitle ?></h2>
-                    <a href="admin_tours.php?action=create" class="btn btn-primary align-self-start align-self-sm-auto" style="background:var(--primary-blue); border:none; padding:10px 20px; border-radius:8px;"><i class="fas fa-plus"></i> Create New Tour</a>
+                    <div class="d-flex flex-wrap gap-2"><a href="admin_tour_categories.php" class="btn btn-outline-secondary" style="padding:10px 18px; border-radius:8px;"><i class="fas fa-tags"></i> Manage Categories</a><a href="admin_tours.php?action=create" class="btn btn-primary" style="background:var(--primary-blue); border:none; padding:10px 20px; border-radius:8px;"><i class="fas fa-plus"></i> Create New Tour</a></div>
                 </div>
 
                 <?php if (isset($_GET['msg'])): ?>
@@ -151,7 +151,7 @@ $pageTitle = 'Manage Tours';
                                                     </div>
                                                 </td>
                                                 <td data-label="Location"><?= htmlspecialchars($t['location']) ?></td>
-                                                <td data-label="Price">$<?= number_format($t['price'], 2) ?></td>
+                                                <td data-label="Price">LKR <?= number_format($t['price'], 2) ?></td>
                                                 <td data-label="Duration"><?= htmlspecialchars($t['duration']) ?></td>
                                                 <td data-label="Actions" class="text-end pe-4" style="display:flex; justify-content:flex-end; gap:5px;">
                                                     <a href="admin_tours.php?action=edit&id=<?= $t['id'] ?>" class="btn btn-sm btn-outline-primary" style="border-radius:6px;"><i class="fas fa-edit"></i></a>

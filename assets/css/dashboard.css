@@ -407,7 +407,7 @@ table {
 body {
   margin: 0;
   font-family: 'Outfit', sans-serif;
-  background: #ffffff;
+  background: var(--dash-bg);
   color: var(--text-dark);
 }
 

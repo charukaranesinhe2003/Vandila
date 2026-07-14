@@ -53,12 +53,14 @@ class AdminExperienceController {
             exit();
         }
 
-        if ($action === 'approve') {
+        $statusActions = ['approve'=>'APPROVED','reject'=>'REJECTED','feature'=>'FEATURED','archive'=>'ARCHIVED','pending'=>'PENDING'];
+        if (isset($statusActions[$action])) {
             $id = (int)($_POST['id'] ?? 0);
-            $ok = $id > 0 && $this->dal->updateExperienceStatus($id, 'APPROVED');
+            $status = $statusActions[$action];
+            $ok = $id > 0 && $this->dal->updateExperienceStatus($id, $status);
             $_SESSION[$ok ? 'admin_experience_success' : 'admin_experience_error'] = $ok
-                ? 'Experience approved.'
-                : 'Unable to approve experience.';
+                ? 'Experience status changed to ' . ucfirst(strtolower($status)) . '.'
+                : 'Unable to update experience status.';
             header('Location: admin_experiences.php');
             exit();
         }
@@ -129,22 +131,26 @@ class AdminExperienceController {
         }
 
         $status = strtoupper(trim((string)($input['status'] ?? 'PENDING')));
-        if (!in_array($status, ['APPROVED', 'PENDING'], true)) {
+        if (!in_array($status, ['PENDING','APPROVED','REJECTED','FEATURED','ARCHIVED'], true)) {
             $status = 'PENDING';
         }
 
         return [
             'full_name' => trim((string)($input['full_name'] ?? '')),
             'email' => trim((string)($input['email'] ?? '')),
+            'phone' => trim((string)($input['phone'] ?? '')),
             'country' => trim((string)($input['country'] ?? '')),
             'destination' => trim((string)($input['destination'] ?? '')),
             'trip_date' => trim((string)($input['trip_date'] ?? '')),
             'rating' => max(1, min(5, (int)($input['rating'] ?? 5))),
             'title' => trim((string)($input['title'] ?? '')),
             'story' => trim((string)($input['story'] ?? '')),
+            'highlight' => trim((string)($input['highlight'] ?? '')),
             'trip_type' => trim((string)($input['trip_type'] ?? 'Solo Trip')),
             'photo_path' => $photoPath,
             'status' => $status,
+            'is_featured' => $status === 'FEATURED' || !empty($input['is_featured']),
+            'moderation_note' => trim((string)($input['moderation_note'] ?? '')),
         ];
     }
 

@@ -1,15 +1,18 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../dal/TourDAL.php';
+require_once __DIR__ . '/../dal/TourCategoryDAL.php';
 require_once __DIR__ . '/../bll/TourBLL.php';
 
 class TourController {
     private $tourBLL;
+    private $categoryDAL;
 
     public function __construct() {
         global $pdo;
         $tourDAL = new TourDAL($pdo);
         $this->tourBLL = new TourBLL($tourDAL);
+        $this->categoryDAL = new TourCategoryDAL($pdo);
     }
 
     public function handleTours() {
@@ -44,6 +47,14 @@ class TourController {
         sort($destinationOptions, SORT_NATURAL | SORT_FLAG_CASE);
 
         $tourTypes = $this->tourBLL->getAllTourCategories();
+        $tourCategories = $this->categoryDAL->getAll(true);
+        $currentCategoryFilter = $type;
+        foreach ($tourCategories as $category) {
+            if (strcasecmp($type, (string)$category['name']) === 0 || strcasecmp($type, (string)$category['slug']) === 0) {
+                $currentCategoryFilter = $category['slug'];
+                break;
+            }
+        }
 
         require_once __DIR__ . '/../views/tours.php';
     }
@@ -180,6 +191,22 @@ class TourController {
     
     public function handleTourDetails() {
         $id = $_GET['id'] ?? 0;
+        
+        // Handle review submission
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'submit_review') {
+            $name = trim($_POST['review_name'] ?? '');
+            if (empty($name)) $name = 'Guest';
+            $rating = (int)($_POST['review_rating'] ?? 5);
+            $comment = trim($_POST['review_comment'] ?? '');
+            
+            if ($rating >= 1 && $rating <= 5 && !empty($comment)) {
+                $this->tourBLL->addReviewJson($id, $name, $rating, $comment);
+                // PRG pattern to avoid duplicate submission on refresh
+                header("Location: tour-details.php?id=$id#tab-reviews");
+                exit;
+            }
+        }
+
         $tour = $this->tourBLL->getTourById($id);
 
         if (!$tour) {

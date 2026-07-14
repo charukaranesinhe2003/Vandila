@@ -4,15 +4,18 @@ $experience = $editingExperience ?? [
     'id' => '',
     'full_name' => '',
     'email' => '',
+    'phone' => '',
     'country' => '',
     'destination' => '',
     'trip_date' => '',
     'rating' => 5,
     'title' => '',
     'story' => '',
+    'highlight' => '',
     'trip_type' => 'Solo Trip',
     'photo_path' => '',
     'status' => 'PENDING',
+    'moderation_note' => '',
 ];
 $isEdit = !empty($experience['id']);
 $pendingCount = count(array_filter($experiences, fn($item) => ($item['status'] ?? '') === 'PENDING'));
@@ -53,6 +56,9 @@ $pendingCount = count(array_filter($experiences, fn($item) => ($item['status'] ?
         .badge-status { display: inline-flex; padding: 5px 9px; border-radius: 999px; font-weight: 800; font-size: .72rem; }
         .badge-status.APPROVED { color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; }
         .badge-status.PENDING { color: #b45309; background: #fffbeb; border: 1px solid #fde68a; }
+        .badge-status.FEATURED { color: #7c4a03; background: #fff1c7; border: 1px solid #e5b957; }
+        .badge-status.REJECTED { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
+        .badge-status.ARCHIVED { color: #596273; background: #eef1f5; border: 1px solid #d7dce4; }
         .exp-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
         .icon-action { min-width: 36px; height: 36px; border: 1px solid var(--border-color); border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: var(--primary-blue); text-decoration: none; cursor: pointer; padding: 0 10px; font-weight: 700; }
         .icon-action.approve { color: #047857; }
@@ -126,22 +132,9 @@ $pendingCount = count(array_filter($experiences, fn($item) => ($item['status'] ?
             <section class="setting-panel">
                 <div>
                     <h3>Approval Process</h3>
-                    <p><?php echo $approvalRequired ? 'New public submissions wait for admin approval.' : 'New public submissions publish immediately.'; ?> Pending: <?php echo (int)$pendingCount; ?></p>
+                    <p>All public submissions wait for admin review before publishing. Pending: <?php echo (int)$pendingCount; ?></p>
                 </div>
-                <form method="POST" class="toggle-form">
-                    <input type="hidden" name="action" value="toggle_approval">
-                    <div class="toggle-pill" role="group" aria-label="Experience approval setting">
-                        <label>
-                            <input type="radio" name="approval_required" value="1" <?php echo $approvalRequired ? 'checked' : ''; ?>>
-                            <span>Approval On</span>
-                        </label>
-                        <label>
-                            <input type="radio" name="approval_required" value="0" <?php echo !$approvalRequired ? 'checked' : ''; ?>>
-                            <span>Approval Off</span>
-                        </label>
-                    </div>
-                    <button type="submit" class="btn-primary-admin"><i class="fas fa-save"></i> Save</button>
-                </form>
+                <span class="badge-status APPROVED"><i class="fas fa-shield-alt"></i>&nbsp; Moderation required</span>
             </section>
 
             <?php if ($success): ?>
@@ -190,7 +183,10 @@ $pendingCount = count(array_filter($experiences, fn($item) => ($item['status'] ?
                                                 <input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>">
                                                 <button class="icon-action approve" type="submit" title="Approve"><i class="fas fa-check"></i></button>
                                             </form>
+                                            <form method="POST"><input type="hidden" name="action" value="reject"><input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>"><button class="icon-action delete" type="submit" title="Reject"><i class="fas fa-times"></i></button></form>
                                         <?php endif; ?>
+                                        <?php if (in_array(($row['status'] ?? ''), ['APPROVED','FEATURED'], true)): ?><form method="POST"><input type="hidden" name="action" value="<?php echo ($row['status'] ?? '') === 'FEATURED' ? 'approve' : 'feature'; ?>"><input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>"><button class="icon-action" type="submit" title="<?php echo ($row['status'] ?? '') === 'FEATURED' ? 'Remove featured status' : 'Mark featured'; ?>"><i class="fas fa-star"></i></button></form><?php endif; ?>
+                                        <?php if (($row['status'] ?? '') !== 'ARCHIVED'): ?><form method="POST"><input type="hidden" name="action" value="archive"><input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>"><button class="icon-action" type="submit" title="Archive"><i class="fas fa-archive"></i></button></form><?php endif; ?>
                                         <a class="icon-action" href="admin_experiences.php?edit=<?php echo (int)$row['id']; ?>#experience-form" title="Edit"><i class="fas fa-edit"></i></a>
                                         <form method="POST" onsubmit="return confirm('Delete this experience?');">
                                             <input type="hidden" name="action" value="delete">
@@ -247,6 +243,7 @@ $pendingCount = count(array_filter($experiences, fn($item) => ($item['status'] ?
                             <label for="email">Email *</label>
                             <input id="email" name="email" type="email" required value="<?php echo htmlspecialchars($experience['email']); ?>">
                         </div>
+                        <div class="form-group"><label for="phone">Phone</label><input id="phone" name="phone" type="text" value="<?php echo htmlspecialchars((string)($experience['phone'] ?? '')); ?>"></div>
                         <div class="form-group">
                             <label for="country">Country *</label>
                             <input id="country" name="country" type="text" required value="<?php echo htmlspecialchars($experience['country']); ?>">
@@ -276,6 +273,9 @@ $pendingCount = count(array_filter($experiences, fn($item) => ($item['status'] ?
                             <select id="status" name="status" required>
                                 <option value="PENDING" <?php echo ($experience['status'] ?? '') === 'PENDING' ? 'selected' : ''; ?>>Pending</option>
                                 <option value="APPROVED" <?php echo ($experience['status'] ?? '') === 'APPROVED' ? 'selected' : ''; ?>>Approved</option>
+                                <option value="FEATURED" <?php echo ($experience['status'] ?? '') === 'FEATURED' ? 'selected' : ''; ?>>Featured</option>
+                                <option value="REJECTED" <?php echo ($experience['status'] ?? '') === 'REJECTED' ? 'selected' : ''; ?>>Rejected</option>
+                                <option value="ARCHIVED" <?php echo ($experience['status'] ?? '') === 'ARCHIVED' ? 'selected' : ''; ?>>Archived</option>
                             </select>
                         </div>
                         <div class="form-group full">
@@ -283,9 +283,14 @@ $pendingCount = count(array_filter($experiences, fn($item) => ($item['status'] ?
                             <input id="title" name="title" type="text" required value="<?php echo htmlspecialchars($experience['title']); ?>">
                         </div>
                         <div class="form-group full">
+                            <label for="highlight">Short Highlight</label>
+                            <input id="highlight" name="highlight" type="text" value="<?php echo htmlspecialchars((string)($experience['highlight'] ?? '')); ?>">
+                        </div>
+                        <div class="form-group full">
                             <label for="story">Story *</label>
                             <textarea id="story" name="story" required><?php echo htmlspecialchars($experience['story']); ?></textarea>
                         </div>
+                        <div class="form-group full"><label for="moderation_note">Internal Moderation Note</label><textarea id="moderation_note" name="moderation_note"><?php echo htmlspecialchars((string)($experience['moderation_note'] ?? '')); ?></textarea><div class="form-help">Visible only to administrators.</div></div>
                         <div class="form-group">
                             <label for="photo_file">Upload Photos</label>
                             <input id="photo_file" name="photo_file[]" type="file" accept="image/jpeg,image/png,image/webp" multiple>
