@@ -76,7 +76,21 @@ $roomById = function ($id) use ($allRooms) { foreach ($allRooms as $room) if ((i
                         <div class="field"><label for="tourSubtitle">Subtitle</label><input id="tourSubtitle" class="form-control" name="subtitle" value="<?= $e($tour['subtitle'] ?? '') ?>" maxlength="255"></div>
                         <div class="field"><label for="tourLocation">Main destination <em>Required</em></label><input id="tourLocation" class="form-control" name="location" value="<?= $e($tour['location'] ?? '') ?>" required></div>
                         <div class="field"><label for="tourCategory">Category <a href="admin_tour_categories.php" class="field-manage-link"><i class="fas fa-cog"></i> Manage</a></label><select id="tourCategory" class="form-select" name="category_id"><option value="">Select category</option><?php foreach (($tourCategories ?? []) as $category): ?><option value="<?= (int)$category['id'] ?>" <?= (int)($tour['category_id'] ?? 0) === (int)$category['id'] ? 'selected' : '' ?> <?= empty($category['is_active']) ? 'class="text-muted"' : '' ?>><?= $e($category['name']) ?><?= empty($category['is_active']) ? ' (hidden)' : '' ?></option><?php endforeach; ?></select><small>Categories and website filter icons are managed centrally.</small></div>
-                        <div class="field"><label for="tourDuration">Duration <em>Required</em></label><input id="tourDuration" class="form-control" name="duration" value="<?= $e($tour['duration'] ?? '') ?>" required placeholder="5 Days / 4 Nights"></div>
+                        <div class="field"><label for="tourDuration">Duration <em>Required</em></label>
+                            <input id="tourDuration" class="form-control" name="duration" value="<?= $e($tour['duration'] ?? '') ?>" required placeholder="5 Days / 4 Nights" list="durationOptions" autocomplete="off">
+                            <datalist id="durationOptions">
+                                <option value="1 Day"></option>
+                                <option value="2 Days / 1 Night"></option>
+                                <option value="3 Days / 2 Nights"></option>
+                                <option value="4 Days / 3 Nights"></option>
+                                <option value="5 Days / 4 Nights"></option>
+                                <option value="6 Days / 5 Nights"></option>
+                                <option value="7 Days / 6 Nights"></option>
+                                <option value="8 Days / 7 Nights"></option>
+                                <option value="9 Days / 8 Nights"></option>
+                                <option value="10 Days / 9 Nights"></option>
+                            </datalist>
+                        </div>
                         <div class="field"><label for="tourPickup">Default pickup location</label><input id="tourPickup" class="form-control" name="default_pickup_location" value="<?= $e($tour['default_pickup_location'] ?? '') ?>" placeholder="Hotel lobby or airport"></div>
                         <div class="field field--wide"><label for="tourOverview">Overview description</label><textarea id="tourOverview" class="form-control" name="overview" rows="7" maxlength="3000" data-tour-counter><?= $e($tour['overview'] ?? '') ?></textarea><div class="field-meta"><small>Explain the experience and what makes it special.</small><span data-tour-count>0 / 3000</span></div></div>
                     </div>
