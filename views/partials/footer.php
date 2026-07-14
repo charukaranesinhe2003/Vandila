@@ -50,6 +50,10 @@
             <div class="footer-col">
                 <h4>NEWSLETTER</h4>
                 <p style="font-size: 0.85rem; color: #999; margin-bottom: 10px;">Subscribe for travel inspiration, special offers & updates.</p>
+                <form class="newsletter-form" id="footerNewsletterForm">
+                    <input type="email" name="email" id="newsletterEmail" placeholder="Enter your email" required>
+                    <button type="submit" aria-label="Subscribe"><i class="fas fa-paper-plane"></i></button>
+                </form>
                 <label class="footer-currency">
                     <span>Currency</span>
                     <select data-currency-select aria-label="Currency">
@@ -60,10 +64,6 @@
                         <?php endforeach; ?>
                     </select>
                 </label>
-                <form class="newsletter-form" id="footerNewsletterForm">
-                    <input type="email" id="newsletterEmail" placeholder="Enter your email" required>
-                    <button type="submit" aria-label="Subscribe"><i class="fas fa-paper-plane"></i></button>
-                </form>
             </div>
         </div>
 
@@ -90,11 +90,69 @@ window.VandilaTripContactConfig = <?php echo json_encode(vt_trip_contact_config(
     if (!form) return;
     form.addEventListener('submit', function(e) {
         e.preventDefault();
-        var email = document.getElementById('newsletterEmail').value;
-        if (email) {
-            alert('Thank you for subscribing, ' + email + '!');
-            this.reset();
+        var emailInput = document.getElementById('newsletterEmail');
+        var btn = form.querySelector('button');
+        var originalBtnHtml = btn.innerHTML;
+        
+        if (emailInput.value) {
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+            
+            fetch('api_newsletter.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: emailInput.value })
+            })
+            .then(res => res.json())
+            .then(data => {
+                showNewsletterToast(data.message || 'Subscribed successfully!');
+                if (data.success) {
+                    form.reset();
+                    btn.innerHTML = '<i class="fas fa-check"></i>';
+                    setTimeout(function() { btn.innerHTML = originalBtnHtml; btn.disabled = false; }, 3000);
+                } else {
+                    btn.innerHTML = originalBtnHtml; btn.disabled = false;
+                }
+            })
+            .catch(err => {
+                showNewsletterToast('An error occurred. Please try again.');
+                btn.innerHTML = originalBtnHtml; btn.disabled = false;
+            });
         }
     });
+
+    function showNewsletterToast(message) {
+        var container = document.getElementById('toastContainer');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toastContainer';
+            container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            container.style.zIndex = '1055';
+            document.body.appendChild(container);
+        }
+        
+        var toastEl = document.createElement('div');
+        toastEl.className = 'toast align-items-center text-bg-dark border-0 show';
+        toastEl.setAttribute('role', 'alert');
+        toastEl.setAttribute('aria-live', 'assertive');
+        toastEl.setAttribute('aria-atomic', 'true');
+        
+        toastEl.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="fas fa-info-circle me-2"></i> ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+        `;
+        
+        container.appendChild(toastEl);
+        
+        // Automatically disappear after 3 seconds
+        setTimeout(function() {
+            toastEl.classList.remove('show');
+            setTimeout(function() { toastEl.remove(); }, 300);
+        }, 3000);
+    }
 })();
 </script>

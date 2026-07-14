@@ -184,4 +184,34 @@ class DashboardDAL {
         
         return $data;
     }
+
+    public function getTotalDestinations() {
+        return (int)$this->pdo->query("SELECT COUNT(*) FROM destinations")->fetchColumn();
+    }
+    public function getTotalPlaces() {
+        return (int)$this->pdo->query("SELECT COUNT(*) FROM places")->fetchColumn();
+    }
+    public function getTotalHotels() {
+        return (int)$this->pdo->query("SELECT COUNT(*) FROM hotels")->fetchColumn();
+    }
+    public function getTotalSubscribers() {
+        try {
+            return (int)$this->pdo->query("SELECT COUNT(*) FROM newsletter_subscribers")->fetchColumn();
+        } catch(PDOException $e) { return 0; }
+    }
+    public function getTotalContactMessages() {
+        return (int)$this->pdo->query("SELECT COUNT(*) FROM contact_messages")->fetchColumn();
+    }
+    public function getRecentSubscribers($limit = 5) {
+        try {
+            $stmt = $this->pdo->prepare("SELECT * FROM newsletter_subscribers ORDER BY subscribed_at DESC LIMIT " . (int)$limit);
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch(PDOException $e) { return []; }
+    }
+    public function getRecentContactMessages($limit = 5) {
+        $stmt = $this->pdo->prepare("SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT " . (int)$limit);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

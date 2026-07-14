@@ -1,6 +1,6 @@
 <?php
 // Ensure session is started and user is admin (this is usually handled in the controller)
-$adminName = $_SESSION['user_name'] ?? 'Jaliya Weerasinghe';
+$adminName = $_SESSION['user_name'] ?? 'Administrator';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -8,35 +8,97 @@ $adminName = $_SESSION['user_name'] ?? 'Jaliya Weerasinghe';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vandila Admin Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="assets/css/dashboard.css?v=<?php echo time(); ?>">
     <style>
-        /* Mobile Responsiveness for Tables */
-        @media (max-width: 768px) {
-            .table-responsive { overflow-x: hidden; }
-            .mobile-card-table, .mobile-card-table thead, .mobile-card-table tbody, .mobile-card-table th, .mobile-card-table td, .mobile-card-table tr { display: block; box-sizing: border-box; }
-            .mobile-card-table { width: 100%; border: none; background: transparent; }
-            .mobile-card-table thead tr { display: none; }
-            .mobile-card-table tbody tr { margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: 8px; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
-            .mobile-card-table tbody tr td { 
-                display: flex; justify-content: space-between; align-items: center; text-align: right; 
-                border: none; border-bottom: 1px solid #f1f5f9; padding: 12px 15px !important; gap: 10px;
-            }
-            .mobile-card-table tbody tr td > * { max-width: 100%; word-break: break-word; }
-            .mobile-card-table tbody tr td:last-child { border-bottom: none; }
-            .mobile-card-table tbody tr td::before { 
-                content: attr(data-label); font-weight: 600; color: var(--text-gray); text-align: left; font-size: 0.85rem; flex-shrink: 0;
-            }
-            .client-avatar { display: none; }
-            .client-cell { justify-content: flex-end; text-align: right; }
-            .client-info { text-align: right; }
-            .dest-cell { justify-content: flex-end; text-align: right; }
-            .mobile-card-table tbody tr.empty-row td { display: block; text-align: center !important; }
-            
-            /* Limit to two rows for dashboard lists */
-            .mobile-card-table tbody tr:nth-child(n+3) { display: none !important; }
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+        
+        body { font-family: 'Outfit', sans-serif; background-color: #f4f7f6; }
+        
+        .main-area { background-color: #f4f7f6; }
+        
+        /* Premium Glassmorphism Cards */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            border-radius: 16px;
+            padding: 24px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.1); }
+        
+        .card-header-glass {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+        }
+        .card-title-glass { font-size: 1.25rem; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 10px; }
+        .card-title-glass i { color: #3b82f6; }
+        
+        /* New KPI Grid */
+        .kpi-grid-premium {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 30px;
+        }
+        
+        .kpi-item {
+            display: flex; align-items: flex-start; justify-content: space-between;
+        }
+        .kpi-details h4 { margin: 0; font-size: 0.9rem; color: #64748b; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi-details h2 { margin: 10px 0 0; font-size: 2.2rem; color: #0f172a; font-weight: 700; line-height: 1; }
+        .kpi-icon-wrap {
+            width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+        }
+        
+        .bg-blue { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .bg-green { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .bg-purple { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
+        .bg-orange { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .bg-pink { background: rgba(236, 72, 153, 0.1); color: #ec4899; }
+        
+        /* Secondary Metrics */
+        .secondary-metrics {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 30px;
+        }
+        .sec-metric-card {
+            background: #fff; border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); border: 1px solid #e2e8f0;
+        }
+        .sec-metric-card .icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+        .sec-metric-card .info p { margin: 0; font-size: 0.8rem; color: #64748b; font-weight: 500; }
+        .sec-metric-card .info h3 { margin: 4px 0 0; font-size: 1.4rem; color: #0f172a; font-weight: 700; }
+
+        /* Tables & Lists */
+        .premium-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        .premium-table th { padding: 0 15px 10px; font-size: 0.8rem; font-weight: 600; color: #64748b; text-transform: uppercase; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        .premium-table td { padding: 15px; background: #fff; vertical-align: middle; }
+        .premium-table tr td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+        .premium-table tr td:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+        .premium-table tbody tr { box-shadow: 0 2px 5px rgba(0,0,0,0.02); transition: transform 0.2s; }
+        .premium-table tbody tr:hover { transform: scale(1.01); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+        .status-badge { padding: 5px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .status-badge.confirmed { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .status-badge.pending { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .status-badge.cancelled { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+        .msg-list { display: flex; flex-direction: column; gap: 12px; }
+        .msg-item { display: flex; align-items: flex-start; gap: 15px; padding: 12px; background: #fff; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .msg-avatar { width: 40px; height: 40px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #475569; flex-shrink: 0; }
+        .msg-content h5 { margin: 0 0 4px; font-size: 0.95rem; color: #1e293b; }
+        .msg-content p { margin: 0; font-size: 0.85rem; color: #64748b; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+        .msg-meta { font-size: 0.7rem; color: #94a3b8; margin-top: 5px; display: block; }
+        
+        .main-grid-new { display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px; margin-bottom: 40px; }
+        
+        @media (max-width: 992px) {
+            .main-grid-new { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -54,35 +116,24 @@ $adminName = $_SESSION['user_name'] ?? 'Jaliya Weerasinghe';
         <header class="topbar">
             <div class="topbar-left">
                 <button class="menu-toggle" aria-label="Toggle Menu"><i class="fas fa-bars"></i></button>
-                <div class="breadcrumb">
+                <div class="breadcrumb" style="font-family: 'Outfit'; font-weight: 500;">
                     <i class="fas fa-home"></i> Admin Dashboard
                 </div>
             </div>
             
-            <div class="topbar-center">
-                <div class="search-bar">
-                    <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Search bookings, clients, tours...">
-                </div>
-            </div>
-            
             <div class="topbar-right">
-
-                
                 <a href="profile.php" class="user-profile" style="text-decoration: none; color: inherit; cursor: pointer;">
                     <div class="user-avatar">
                         <?php 
-                        $adminName = $_SESSION['user_name'] ?? 'Administrator';
                         $profilePhoto = $_SESSION['profile_photo'] ?? '';
                         $avatarUrl = $profilePhoto ? $profilePhoto : 'https://ui-avatars.com/api/?name=' . urlencode($adminName) . '&background=0b2559&color=fff';
                         ?>
                         <img src="<?php echo htmlspecialchars($avatarUrl); ?>" alt="Avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
                     </div>
                     <div class="user-info">
-                        <span class="user-name"><?php echo htmlspecialchars($adminName); ?></span>
+                        <span class="user-name" style="font-family: 'Outfit';"><?php echo htmlspecialchars($adminName); ?></span>
                         <span class="user-id">Administrator</span>
                     </div>
-                    <i class="fas fa-chevron-down" style="font-size: 0.8rem; color: var(--text-gray); margin-left: 5px;"></i>
                 </a>
                 <a href="logout.php" class="icon-btn" title="Logout" style="color: #ef4444; border: 1px solid #fee2e2; background: #fef2f2; margin-left: 15px; text-decoration: none; display: flex; align-items: center; justify-content: center;">
                     <i class="fas fa-sign-out-alt"></i>
@@ -92,391 +143,207 @@ $adminName = $_SESSION['user_name'] ?? 'Jaliya Weerasinghe';
         
         <!-- Dashboard Content -->
         <main class="dashboard-content">
-            <div class="content-wrapper">
+            <div class="content-wrapper" style="max-width: 1400px; margin: 0 auto;">
                 
-                <!-- Page Header -->
-                <div class="page-header">
+                <div class="page-header" style="margin-bottom: 30px;">
                     <div class="page-title">
-                        <h2>Vandila Admin Dashboard</h2>
-                        <p>Manage tours, quotes, reservations, and customer requests from one place.</p>
+                        <h2 style="font-family: 'Outfit'; font-weight: 700; color: #0f172a;">Overview</h2>
+                        <p style="color: #64748b; margin-top: 5px;">Here is what's happening with your platform today.</p>
                     </div>
                     <form id="dateFilterForm" method="GET" action="admin_dashboard.php">
-                        <div class="date-picker" id="datePickerWrapper" style="cursor: pointer;">
-                            <i class="far fa-calendar-alt" style="color: var(--text-gray);" data-toggle></i>
+                        <div class="date-picker glass-card" id="datePickerWrapper" style="padding: 10px 20px; border-radius: 30px; cursor: pointer; display: flex; align-items: center; gap: 10px; box-shadow: none;">
+                            <i class="far fa-calendar-alt" style="color: #3b82f6;"></i>
                             <input type="text" name="daterange" placeholder="Select Date Range" 
-                                   style="border:none; background:transparent; font-family:inherit; font-size:inherit; font-weight:500; color:var(--text-dark); outline:none; width:230px; cursor:pointer;" 
+                                   style="border:none; background:transparent; font-family:'Outfit'; font-size:0.9rem; font-weight:600; color:#1e293b; outline:none; width:220px; cursor:pointer;" 
                                    value="<?php echo htmlspecialchars(date('d M Y', strtotime($startDate)) . ' to ' . date('d M Y', strtotime($endDate))); ?>" data-input readonly>
                             <input type="hidden" id="startDate" name="start" value="<?php echo htmlspecialchars($startDate); ?>">
                             <input type="hidden" id="endDate" name="end" value="<?php echo htmlspecialchars($endDate); ?>">
-                            <i class="fas fa-chevron-down" style="color: var(--text-gray); font-size: 0.8rem;" data-toggle></i>
+                            <i class="fas fa-chevron-down" style="color: #94a3b8; font-size: 0.8rem;"></i>
                         </div>
                     </form>
                 </div>
 
-                <!-- KPI Cards -->
-                <div class="kpi-grid">
-                    <div class="kpi-card">
-                        <div class="kpi-header">
-                            <div class="kpi-icon blue"><i class="far fa-calendar-check"></i></div>
-                            <span class="kpi-title">Total Bookings</span>
+                <!-- Primary KPI Grid -->
+                <div class="kpi-grid-premium">
+                    <div class="glass-card kpi-item">
+                        <div class="kpi-details">
+                            <h4>Total Bookings</h4>
+                            <h2><?php echo number_format($total_bookings ?? 0); ?></h2>
                         </div>
-                        <div class="kpi-value"><?php echo number_format($total_bookings); ?></div>
-                        <div class="kpi-delta"><i class="fas fa-info-circle"></i> For selected dates</div>
-                        <div class="kpi-chart"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0,25 C20,20 40,30 60,10 C80,-10 100,20 100,20" stroke="#3498db" stroke-width="2" fill="none"/></svg></div>
+                        <div class="kpi-icon-wrap bg-blue"><i class="fas fa-suitcase-rolling"></i></div>
                     </div>
                     
-                    <div class="kpi-card">
-                        <div class="kpi-header">
-                            <div class="kpi-icon orange"><i class="far fa-clipboard"></i></div>
-                            <span class="kpi-title">Pending Custom Requests</span>
+                    <div class="glass-card kpi-item">
+                        <div class="kpi-details">
+                            <h4>Active Tours</h4>
+                            <h2><?php echo number_format($active_tours ?? 0); ?></h2>
                         </div>
-                        <div class="kpi-value"><?php echo number_format($pending_requests); ?></div>
-                        <div class="kpi-delta"><i class="fas fa-info-circle"></i> For selected dates</div>
-                        <div class="kpi-chart"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0,15 C20,25 40,5 60,20 C80,30 100,10 100,10" stroke="#e67e22" stroke-width="2" fill="none"/></svg></div>
+                        <div class="kpi-icon-wrap bg-green"><i class="fas fa-route"></i></div>
                     </div>
                     
-                    <div class="kpi-card">
-                        <div class="kpi-header">
-                            <div class="kpi-icon green"><i class="far fa-file-alt"></i></div>
-                            <span class="kpi-title">Quotes Sent</span>
+                    <div class="glass-card kpi-item">
+                        <div class="kpi-details">
+                            <h4>Newsletter Subs</h4>
+                            <h2><?php echo number_format($total_subscribers ?? 0); ?></h2>
                         </div>
-                        <div class="kpi-value"><?php echo number_format($total_quotes); ?></div>
-                        <div class="kpi-delta"><i class="fas fa-info-circle"></i> For selected dates</div>
-                        <div class="kpi-chart"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0,25 C20,30 40,10 60,15 C80,20 100,5 100,5" stroke="#2ecc71" stroke-width="2" fill="none"/></svg></div>
+                        <div class="kpi-icon-wrap bg-purple"><i class="fas fa-users"></i></div>
                     </div>
                     
-                    <div class="kpi-card">
-                        <div class="kpi-header">
-                            <div class="kpi-icon green" style="background: rgba(140, 198, 63, 0.1); color: var(--accent-green);"><i class="fas fa-dollar-sign"></i></div>
-                            <span class="kpi-title">Revenue</span>
+                    <div class="glass-card kpi-item">
+                        <div class="kpi-details">
+                            <h4>Custom Requests</h4>
+                            <h2><?php echo number_format($pending_requests ?? 0); ?></h2>
                         </div>
-                        <div class="kpi-value">LKR <?php echo number_format($monthly_revenue >= 1000000 ? $monthly_revenue/1000000 : $monthly_revenue, $monthly_revenue >= 1000000 ? 1 : 0); ?><?php echo $monthly_revenue >= 1000000 ? 'M' : ''; ?></div>
-                        <div class="kpi-delta"><i class="fas fa-info-circle"></i> For selected dates</div>
-                        <div class="kpi-chart"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0,25 C20,30 40,10 60,15 C80,20 100,5 100,5" stroke="#2ecc71" stroke-width="2" fill="none"/></svg></div>
+                        <div class="kpi-icon-wrap bg-orange"><i class="fas fa-clipboard-list"></i></div>
                     </div>
-                    
-                    <div class="kpi-card">
-                        <div class="kpi-header">
-                            <div class="kpi-icon blue"><i class="fas fa-suitcase-rolling"></i></div>
-                            <span class="kpi-title">Active Tours</span>
+                </div>
+                
+                <!-- Secondary Inventory Metrics -->
+                <div class="secondary-metrics">
+                    <div class="sec-metric-card">
+                        <div class="icon bg-blue"><i class="fas fa-map-marked-alt"></i></div>
+                        <div class="info">
+                            <p>Destinations</p>
+                            <h3><?php echo number_format($total_destinations ?? 0); ?></h3>
                         </div>
-                        <div class="kpi-value"><?php echo number_format($active_tours); ?></div>
-                        <div class="kpi-delta"><i class="fas fa-info-circle"></i> Total active overall</div>
-                        <div class="kpi-chart"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0,25 C20,20 40,30 60,10 C80,-10 100,20 100,20" stroke="#3498db" stroke-width="2" fill="none"/></svg></div>
+                    </div>
+                    <div class="sec-metric-card">
+                        <div class="icon bg-pink"><i class="fas fa-camera"></i></div>
+                        <div class="info">
+                            <p>Places & Activities</p>
+                            <h3><?php echo number_format($total_places ?? 0); ?></h3>
+                        </div>
+                    </div>
+                    <div class="sec-metric-card">
+                        <div class="icon bg-orange"><i class="fas fa-hotel"></i></div>
+                        <div class="info">
+                            <p>Hotels</p>
+                            <h3><?php echo number_format($total_hotels ?? 0); ?></h3>
+                        </div>
+                    </div>
+                    <div class="sec-metric-card">
+                        <div class="icon bg-green"><i class="fas fa-envelope"></i></div>
+                        <div class="info">
+                            <p>Contact Messages</p>
+                            <h3><?php echo number_format($total_contact_messages ?? 0); ?></h3>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Main Layout Grid -->
-                <div class="main-grid">
+                <!-- Main Grid -->
+                <div class="main-grid-new">
                     
                     <!-- LEFT COLUMN -->
                     <div class="left-col">
+                        <!-- Recent Bookings -->
+                        <div class="glass-card mb-4">
+                            <div class="card-header-glass">
+                                <h3 class="card-title-glass"><i class="fas fa-ticket-alt"></i> Recent Bookings</h3>
+                                <a href="admin_bookings.php" style="color: #3b82f6; font-size: 0.9rem; text-decoration: none; font-weight: 500;">View All &rarr;</a>
+                            </div>
+                            <div style="overflow-x: auto;">
+                                <table class="premium-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Client</th>
+                                            <th>Tour / Package</th>
+                                            <th>Status</th>
+                                            <th>Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php if (!empty($recentBookings)): ?>
+                                            <?php foreach ($recentBookings as $b): ?>
+                                                <tr>
+                                                    <td>
+                                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                                            <img src="https://ui-avatars.com/api/?name=<?php echo urlencode($b['full_name']); ?>&background=random" style="width:32px; height:32px; border-radius:50%;">
+                                                            <span style="font-weight: 500; color: #1e293b; font-size: 0.9rem;"><?php echo htmlspecialchars($b['full_name']); ?></span>
+                                                        </div>
+                                                    </td>
+                                                    <td style="font-size: 0.9rem; color: #475569;"><?php echo htmlspecialchars($b['tour_name']); ?></td>
+                                                    <td>
+                                                        <?php 
+                                                            $statClass = strtolower($b['booking_status']) == 'confirmed' ? 'confirmed' : (strtolower($b['booking_status']) == 'cancelled' ? 'cancelled' : 'pending');
+                                                        ?>
+                                                        <span class="status-badge <?php echo $statClass; ?>"><?php echo htmlspecialchars($b['booking_status']); ?></span>
+                                                    </td>
+                                                    <td style="font-weight: 600; color: #0f172a; font-size: 0.9rem;">
+                                                        LKR <?php echo number_format($b['total_price'] ?? 0); ?>
+                                                    </td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                        <?php else: ?>
+                                            <tr><td colspan="4" class="text-center py-4" style="color: #94a3b8;">No recent bookings found.</td></tr>
+                                        <?php endif; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                         
-                        <!-- Custom Tour Requests Table -->
-                        <div class="card">
-                            <div class="card-header">
-                                <h3 class="card-title"><i class="far fa-clipboard"></i> Custom Tour Requests</h3>
+                        <!-- Recent Subscribers -->
+                        <div class="glass-card">
+                            <div class="card-header-glass">
+                                <h3 class="card-title-glass"><i class="fas fa-paper-plane"></i> New Newsletter Subscribers</h3>
+                                <a href="admin_newsletter.php" style="color: #3b82f6; font-size: 0.9rem; text-decoration: none; font-weight: 500;">Manage &rarr;</a>
                             </div>
-                            <div class="card-body" style="padding: 0;">
-                                <div class="table-responsive">
-                                    <table class="mobile-card-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Client</th>
-                                                <th>Destination</th>
-                                                <th>Travel Dates</th>
-                                                <th>Travelers</th>
-                                                <th>Budget</th>
-                                                <th>Status</th>
-                                                <th>Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <?php if (!empty($requests)): ?>
-                                                <?php foreach ($requests as $req): ?>
-                                                    <?php 
-                                                        // Determine badge class
-                                                        $badgeClass = 'orange'; // default PENDING_REVIEW
-                                                        if ($req['status'] == 'QUOTE_DRAFTED') $badgeClass = 'blue';
-                                                        if ($req['status'] == 'AWAITING_CONFIRMATION') $badgeClass = 'purple';
-                                                        if ($req['status'] == 'CONFIRMED') $badgeClass = 'green';
-                                                        
-                                                        // Format dates
-                                                        $start = date('d M', strtotime($req['start_date']));
-                                                        $end = date('d M', strtotime($req['end_date']));
-                                                        $year = date('Y', strtotime($req['start_date']));
-                                                        
-                                                        // Get appropriate image
-                                                        $destImage = 'assets/images/srilanka.jpg';
-                                                        if (stripos($req['destination'], 'india') !== false) $destImage = 'assets/images/india.jpg';
-                                                        else if (stripos($req['destination'], 'maldives') !== false) $destImage = 'assets/images/maldives.jpg';
-                                                    ?>
-                                                    <tr>
-                                                        <td data-label="Client">
-                                                            <div class="client-cell">
-                                                                <img src="https://ui-avatars.com/api/?name=<?php echo urlencode($req['full_name']); ?>&background=random" class="client-avatar">
-                                                                <div class="client-info">
-                                                                    <strong><?php echo htmlspecialchars($req['full_name']); ?></strong>
-                                                                    <span><?php echo htmlspecialchars($req['email']); ?></span>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td data-label="Destination">
-                                                            <div class="dest-cell">
-                                                                <img src="<?php echo $destImage; ?>" class="dest-img" onerror="this.onerror=null; this.src='assets/images/srilanka.jpg';">
-                                                                <span style="<?php echo (strlen($req['destination']) > 15) ? 'font-weight: 500;' : ''; ?>">
-                                                                    <?php echo htmlspecialchars($req['destination']); ?>
-                                                                </span>
-                                                            </div>
-                                                        </td>
-                                                        <td data-label="Travel Dates" style="font-size: 0.75rem;"><?php echo "$start - $end<br>$year"; ?></td>
-                                                        <td data-label="Travelers"><i class="far fa-user"></i> <?php echo (int)$req['adults']; ?><br><span style="font-size: 0.7rem; color: var(--text-gray);">Adults</span></td>
-                                                        <td data-label="Budget">LKR <?php echo number_format($req['budget_max'] ?? 0); ?><br><span style="font-size: 0.7rem; color: var(--text-gray);">per person</span></td>
-                                                        <td data-label="Status"><span class="badge <?php echo $badgeClass; ?>"><?php echo str_replace('_', ' ', $req['status']); ?></span></td>
-                                                        <td data-label="Actions" style="display:flex; justify-content:flex-end;">
-                                                            <div class="action-btns">
-                                                                <button class="action-btn" title="View Request"><i class="far fa-eye"></i></button>
-                                                                <button class="action-btn"><i class="fas fa-ellipsis-v"></i></button>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                <?php endforeach; ?>
-                                            <?php else: ?>
-                                                <tr class="empty-row"><td colspan="7" style="text-align: center; padding: 20px;">No custom tour requests found.</td></tr>
-                                            <?php endif; ?>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Recent Bookings Table -->
-                        <div class="card">
-                            <div class="card-header">
-                                <h3 class="card-title"><i class="far fa-calendar-check"></i> Recent Bookings</h3>
-                                <a href="admin_bookings.php" class="card-link">View All Bookings &rarr;</a>
-                            </div>
-                            <div class="card-body" style="padding: 0;">
-                                <div class="table-responsive">
-                                    <table class="mobile-card-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Booking Ref</th>
-                                                <th>Client</th>
-                                                <th>Package / Tour</th>
-                                                <th>Payment Status</th>
-                                                <th>Booking Status</th>
-                                                <th>Travel Date</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                    <?php if (!empty($recentBookings)): ?>
-                                        <?php foreach ($recentBookings as $b): ?>
-                                            <?php 
-                                                // Badges
-                                                $paymentBadge = 'orange'; // default
-                                                if ($b['payment_status'] === 'Paid') $paymentBadge = 'green';
-                                                if ($b['payment_status'] === 'Pending') $paymentBadge = 'red';
-                                                
-                                                $statusBadgeStyle = 'border: 1px solid var(--badge-orange-text); color: var(--badge-orange-text); background: rgba(243, 156, 18, 0.1);';
-                                                if ($b['booking_status'] === 'Confirmed') $statusBadgeStyle = 'border: 1px solid var(--badge-green-text); color: var(--badge-green-text); background: rgba(46, 204, 113, 0.1);';
-                                                if ($b['booking_status'] === 'Cancelled') $statusBadgeStyle = 'border: 1px solid #e74c3c; color: #e74c3c; background: rgba(231, 76, 60, 0.1);';
-                                            ?>
-                                            <tr>
-                                                <td data-label="Booking Ref" style="font-family: monospace; color: var(--primary-blue);"><?php echo htmlspecialchars($b['booking_ref']); ?></td>
-                                                <td data-label="Client">
-                                                    <div class="client-cell">
-                                                        <img src="https://ui-avatars.com/api/?name=<?php echo urlencode($b['full_name']); ?>&background=random" class="client-avatar" style="width:24px; height:24px;">
-                                                        <span style="font-size: 0.8rem; font-weight: 500;"><?php echo htmlspecialchars($b['full_name']); ?></span>
-                                                    </div>
-                                                </td>
-                                                <td data-label="Package / Tour"><?php echo htmlspecialchars($b['tour_name']); ?></td>
-                                                <td data-label="Payment Status"><span class="badge <?php echo $paymentBadge; ?>"><?php echo htmlspecialchars($b['payment_status']); ?></span></td>
-                                                <td data-label="Booking Status"><span class="badge" style="background: transparent; <?php echo $statusBadgeStyle; ?>"><?php echo htmlspecialchars($b['booking_status']); ?></span></td>
-                                                <td data-label="Travel Date"><?php echo date('d M Y', strtotime($b['travel_date'])); ?></td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    <?php else: ?>
-                                        <tr class="empty-row"><td colspan="6" style="text-align: center; padding: 20px;">No recent bookings found.</td></tr>
-                                    <?php endif; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                            </div>
-                        </div>
-
-                        <!-- Top Selling Destinations -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                            <h3 class="card-title" style="color: var(--text-dark);">Top Selling Destinations</h3>
-                            <a href="#" class="card-link">View Full Report &rarr;</a>
-                        </div>
-                        <div class="dest-grid">
-                            <?php if (!empty($top_destinations)): ?>
-                                <?php foreach ($top_destinations as $dest): ?>
-                                    <?php 
-                                        $destImage = 'assets/images/srilanka.jpg'; // default fallback
-                                        $locLower = strtolower($dest['destination']);
-                                        if (strpos($locLower, 'sri lanka') !== false) $destImage = 'assets/images/srilanka.jpg';
-                                        else if (strpos($locLower, 'india') !== false) $destImage = 'assets/images/india.jpg';
-                                        else if (strpos($locLower, 'singapore') !== false || strpos($locLower, 'malaysia') !== false) $destImage = 'assets/images/singapore.jpg';
-                                        else if (strpos($locLower, 'nepal') !== false) $destImage = 'assets/images/nepal.jpg';
-                                        else if (strpos($locLower, 'maldives') !== false) $destImage = 'assets/images/maldives.jpg';
-                                        
-                                        // Generate a positive trend for visual effect since we don't track historical week-over-week yet
-                                        $trend = rand(5, 25) . '.' . rand(0, 9);
-                                    ?>
-                                    <div class="dest-card">
-                                        <img src="<?php echo $destImage; ?>" alt="<?php echo htmlspecialchars($dest['destination']); ?>" onerror="this.src='assets/images/srilanka.jpg'">
-                                        <div class="dest-info">
-                                            <h5><?php echo htmlspecialchars($dest['destination']); ?></h5>
-                                            <div class="dest-stats">
-                                                <span><?php echo number_format($dest['booking_count']); ?> Bookings</span>
-                                                <span class="dest-trend"><i class="fas fa-arrow-up"></i> <?php echo $trend; ?>%</span>
+                            <div class="msg-list" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <?php if (!empty($recent_subscribers)): ?>
+                                    <?php foreach ($recent_subscribers as $sub): ?>
+                                        <div class="msg-item" style="align-items: center;">
+                                            <div class="msg-avatar bg-purple" style="color: #8b5cf6;"><i class="fas fa-at"></i></div>
+                                            <div class="msg-content">
+                                                <h5 style="margin:0; font-size:0.9rem; font-weight:600; word-break: break-all;"><?php echo htmlspecialchars($sub['email']); ?></h5>
+                                                <span class="msg-meta"><i class="far fa-clock"></i> <?php echo date('M d, g:i A', strtotime($sub['subscribed_at'])); ?></span>
                                             </div>
                                         </div>
-                                    </div>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <div style="grid-column: 1 / -1; text-align: center; color: var(--text-gray); padding: 20px;">
-                                    No booking data available yet.
-                                </div>
-                            <?php endif; ?>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <div style="grid-column: 1 / -1; padding: 20px; text-align: center; color: #94a3b8;">No subscribers yet.</div>
+                                <?php endif; ?>
+                            </div>
                         </div>
-
                     </div>
 
                     <!-- RIGHT COLUMN -->
                     <div class="right-col">
                         
-                        <!-- Quote Management Widget -->
-                        <div class="card">
-                            <div class="card-header">
-                                <h3 class="card-title"><i class="far fa-file-alt"></i> Quote Management</h3>
+                        <!-- Recent Contact Messages -->
+                        <div class="glass-card mb-4">
+                            <div class="card-header-glass">
+                                <h3 class="card-title-glass"><i class="far fa-envelope"></i> Contact Messages</h3>
+                                <a href="admin_contact_messages.php" style="color: #3b82f6; font-size: 0.9rem; text-decoration: none; font-weight: 500;">Inbox &rarr;</a>
                             </div>
-                            <div class="card-body">
-                                
-                                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-dark);">Pending Quote Tasks</span>
-                                    <span style="font-size: 0.75rem; color: var(--accent-green); font-weight: 600;"><?php echo count($pending_quote_tasks); ?> Tasks</span>
-                                </div>
-                                
-                                <?php if (!empty($pending_quote_tasks)): ?>
-                                    <?php foreach ($pending_quote_tasks as $task): ?>
-                                        <div class="quote-task" style="display:flex; justify-content:space-between; align-items:center;">
-                                            <div>
-                                                <div class="quote-task-info">
-                                                    <p><?php echo htmlspecialchars($task['destination']); ?> - <span style="font-weight: 400; color: var(--text-gray);"><?php echo htmlspecialchars($task['full_name']); ?></span></p>
-                                                </div>
-                                                <div class="quote-task-date"><?php echo date('d M Y', strtotime($task['start_date'])); ?></div>
+                            <div class="msg-list">
+                                <?php if (!empty($recent_contact_messages)): ?>
+                                    <?php foreach ($recent_contact_messages as $msg): ?>
+                                        <div class="msg-item">
+                                            <div class="msg-avatar"><?php echo strtoupper(substr($msg['name'], 0, 1)); ?></div>
+                                            <div class="msg-content">
+                                                <h5><?php echo htmlspecialchars($msg['name']); ?> <span style="font-weight: 400; color: #94a3b8; font-size: 0.8rem;">- <?php echo htmlspecialchars($msg['subject'] ?? 'No Subject'); ?></span></h5>
+                                                <p><?php echo htmlspecialchars($msg['message']); ?></p>
+                                                <span class="msg-meta"><?php echo date('M d, Y h:i A', strtotime($msg['created_at'])); ?></span>
                                             </div>
-                                            <a href="admin_quote_builder.php?request_id=<?php echo $task['id']; ?>" class="btn-icon" title="Create Quote" style="color: var(--primary-blue);"><i class="far fa-edit"></i></a>
                                         </div>
                                     <?php endforeach; ?>
                                 <?php else: ?>
-                                    <div style="padding: 20px; text-align: center; color: var(--text-gray); font-size: 0.8rem;">
-                                        No pending quote tasks.
-                                    </div>
+                                    <div style="padding: 20px; text-align: center; color: #94a3b8;">No recent messages.</div>
                                 <?php endif; ?>
-
-                                <div style="margin-top: 25px; margin-bottom: 10px;">
-                                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-dark);">Quick Actions</span>
-                                </div>
-                                
-                                <div class="quick-actions">
-                                    <a href="admin_quote_builder.php" class="qa-btn" style="text-decoration:none;"><i class="far fa-edit"></i> Create New Quote</a>
-                                    <div class="qa-btn"><i class="far fa-paper-plane"></i> Send Budget Quote</div>
-                                    <div class="qa-btn"><i class="far fa-chart-bar"></i> Quote Reports</div>
-                                </div>
-                                
-                                <button class="btn-green-full"><i class="far fa-paper-plane"></i> Send Budget Quote</button>
-
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <div class="glass-card">
+                            <div class="card-header-glass">
+                                <h3 class="card-title-glass"><i class="fas fa-bolt"></i> Quick Actions</h3>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <a href="admin_tours.php?action=create" style="display:flex; align-items:center; gap:15px; padding: 12px 15px; background: #fff; border-radius: 8px; text-decoration:none; color: #1e293b; font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; transition: 0.2s;"><i class="fas fa-plus-circle" style="color:#10b981; font-size:1.2rem;"></i> Create New Tour</a>
+                                <a href="admin_places.php" style="display:flex; align-items:center; gap:15px; padding: 12px 15px; background: #fff; border-radius: 8px; text-decoration:none; color: #1e293b; font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; transition: 0.2s;"><i class="fas fa-camera" style="color:#ec4899; font-size:1.2rem;"></i> Add New Place</a>
+                                <a href="admin_reports.php" style="display:flex; align-items:center; gap:15px; padding: 12px 15px; background: #fff; border-radius: 8px; text-decoration:none; color: #1e293b; font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; transition: 0.2s;"><i class="fas fa-chart-bar" style="color:#f59e0b; font-size:1.2rem;"></i> Generate Report</a>
                             </div>
                         </div>
 
-                        <!-- Recent Activity Timeline -->
-                        <div class="card">
-                            <div class="card-header">
-                                <h3 class="card-title"><i class="far fa-clock"></i> Recent Activity</h3>
-                                <a href="#" class="card-link">View All &rarr;</a>
-                            </div>
-                            <div class="card-body">
-                                <div class="activity-list">
-                                    
-                                    <div class="activity-item">
-                                        <div class="activity-icon green"><i class="far fa-paper-plane"></i></div>
-                                        <div class="activity-content">
-                                            <p>Budget quote sent</p>
-                                            <span>Sri Lanka Classic - Anushka Perera</span>
-                                        </div>
-                                        <div class="activity-time">10 min ago</div>
-                                    </div>
-                                    
-                                    <div class="activity-item">
-                                        <div class="activity-icon blue"><i class="fas fa-check"></i></div>
-                                        <div class="activity-content">
-                                            <p>Tour request approved</p>
-                                            <span>Singapore & Malaysia - Nadeesha Silva</span>
-                                        </div>
-                                        <div class="activity-time">1 hour ago</div>
-                                    </div>
-                                    
-                                    <div class="activity-item">
-                                        <div class="activity-icon green" style="background: white; border: 2px solid var(--accent-green); color: var(--accent-green);"><i class="fas fa-dollar-sign"></i></div>
-                                        <div class="activity-content">
-                                            <p>Payment received</p>
-                                            <span>LKR 250,000 from Harsha Fernando</span>
-                                        </div>
-                                        <div class="activity-time">2 hours ago</div>
-                                    </div>
-                                    
-                                    <div class="activity-item">
-                                        <div class="activity-icon orange"><i class="far fa-clipboard"></i></div>
-                                        <div class="activity-content">
-                                            <p>New custom request submitted</p>
-                                            <span>India Golden Triangle - Rohan Dissanayake</span>
-                                        </div>
-                                        <div class="activity-time">3 hours ago</div>
-                                    </div>
-                                    
-                                    <div class="activity-item">
-                                        <div class="activity-icon dark"><i class="fas fa-users"></i></div>
-                                        <div class="activity-content">
-                                            <p>New customer registered</p>
-                                            <span>Kavindu Rajapaksha</span>
-                                        </div>
-                                        <div class="activity-time">5 hours ago</div>
-                                    </div>
-
-                                </div>
-                                
-                                <button class="btn-blue-sm" style="background: white; color: var(--text-dark); border: 1px solid var(--border-color); margin-top: 25px; padding: 12px;">View All Activity</button>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                <!-- Bottom Actions Row -->
-                <div class="bottom-actions" style="margin-top: 30px; margin-bottom: 30px;">
-                    <div class="ba-card">
-                        <div class="ba-icon"><i class="fas fa-suitcase"></i></div>
-                        <h4>Add New Tour</h4>
-                        <p>Create and publish new tours and packages.</p>
-                        <a href="admin_tours.php?action=create" class="ba-link">Add Tour &rarr;</a>
-                    </div>
-                    
-                    <div class="ba-card">
-                        <div class="ba-icon green"><i class="fas fa-layer-group"></i></div>
-                        <h4>Manage Packages</h4>
-                        <p>Organize & update your tour packages.</p>
-                        <a href="admin_tours.php" class="ba-link">Manage &rarr;</a>
-                    </div>
-                    
-                    <div class="ba-card">
-                        <div class="ba-icon" style="color: #f39c12;"><i class="fas fa-chart-bar"></i></div>
-                        <h4>Generate Report</h4>
-                        <p>Download detailed reports and analytics.</p>
-                        <a href="admin_reports.php" class="ba-link">Generate Report &rarr;</a>
                     </div>
                 </div>
 
@@ -484,9 +351,11 @@ $adminName = $_SESSION['user_name'] ?? 'Jaliya Weerasinghe';
         </main>
         
         <!-- Footer -->
-        <footer class="dash-footer">
-            <div>&copy; 2024 Vandila (Pvt) Ltd. All Rights Reserved. | Developed by <a href="https://chandila.site" target="_blank" style="color: inherit; text-decoration: none; font-weight: 600;">CHANDILA</a></div>
-            <div>Crafting unforgettable journeys, just for you. <i class="fas fa-plane"></i></div>
+        <footer class="dash-footer" style="background: transparent; border-top: 1px solid #e2e8f0; margin-top: 20px; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; color: #64748b; font-size: 0.9rem;">
+                <div>&copy; <?php echo date('Y'); ?> Vandila (Pvt) Ltd. All Rights Reserved.</div>
+                <div>Developed by <a href="https://chandila.site" target="_blank" style="color: #3b82f6; text-decoration: none; font-weight: 600;">CHANDILA</a></div>
+            </div>
         </footer>
 
     </div>

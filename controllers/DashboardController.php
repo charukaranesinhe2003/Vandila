@@ -32,6 +32,14 @@ class DashboardController {
         $pending_quote_tasks = $dashboardData['pending_quote_tasks'];
         $top_destinations = $dashboardData['top_destinations'];
         
+        $total_destinations = $dashboardData['total_destinations'];
+        $total_places = $dashboardData['total_places'];
+        $total_hotels = $dashboardData['total_hotels'];
+        $total_subscribers = $dashboardData['total_subscribers'];
+        $total_contact_messages = $dashboardData['total_contact_messages'];
+        $recent_subscribers = $dashboardData['recent_subscribers'];
+        $recent_contact_messages = $dashboardData['recent_contact_messages'];
+        
         $bookingDal = new BookingDAL($GLOBALS['pdo']);
         $recentBookings = $bookingDal->getRecentBookings(5);
         

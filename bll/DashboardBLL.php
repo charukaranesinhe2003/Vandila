@@ -17,7 +17,14 @@ class DashboardBLL {
             'pending_testimonials' => $this->dal->getPendingTestimonials(),
             'requests' => $this->dal->getRecentRequests(10),
             'pending_quote_tasks' => $this->dal->getPendingQuoteTasks(5),
-            'top_destinations' => $this->dal->getTopDestinations(4)
+            'top_destinations' => $this->dal->getTopDestinations(4),
+            'total_destinations' => $this->dal->getTotalDestinations(),
+            'total_places' => $this->dal->getTotalPlaces(),
+            'total_hotels' => $this->dal->getTotalHotels(),
+            'total_subscribers' => $this->dal->getTotalSubscribers(),
+            'total_contact_messages' => $this->dal->getTotalContactMessages(),
+            'recent_subscribers' => $this->dal->getRecentSubscribers(5),
+            'recent_contact_messages' => $this->dal->getRecentContactMessages(5)
         ];
     }
     

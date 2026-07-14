@@ -25,6 +25,7 @@ $requestUri = $_SERVER['REQUEST_URI'] ?? '';
         <a href="admin_experiences.php" class="nav-item <?php echo ($currentPage == 'admin_experiences.php') ? 'active' : ''; ?>"><i class="far fa-star"></i> Experiences</a>
         <a href="admin_reports.php" class="nav-item <?php echo ($currentPage == 'admin_reports.php') ? 'active' : ''; ?>"><i class="fas fa-chart-bar"></i> Reports</a>
         <a href="admin_contact_messages.php" class="nav-item <?php echo ($currentPage == 'admin_contact_messages.php') ? 'active' : ''; ?>"><i class="far fa-envelope"></i> Contact Messages</a>
+        <a href="admin_newsletter.php" class="nav-item <?php echo ($currentPage == 'admin_newsletter.php') ? 'active' : ''; ?>"><i class="fas fa-paper-plane"></i> Newsletters</a>
     </div>
 </aside>
 
