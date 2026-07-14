@@ -460,46 +460,14 @@ include_once __DIR__ . '/partials/header.php';
             </div>
             
             <?php if (count($homeExperiences ?? []) > 1): ?>
-            <div class="featured-slider-nav">
-                <div class="featured-dots" style="justify-content: flex-start; padding-left: 20px;">
-                    <?php foreach (($homeExperiences ?? []) as $index => $exp): ?>
-                    <span class="featured-dot <?= $index === 0 ? 'is-active' : '' ?>" data-featured-dot aria-label="Go to story <?= $index + 1 ?>"></span>
-                    <?php endforeach; ?>
-                </div>
+            <div class="featured-slider-dots">
+                <?php foreach (($homeExperiences ?? []) as $index => $exp): ?>
+                <span class="<?= $index === 0 ? 'is-active' : '' ?>" data-featured-dot="<?= $index ?>" aria-label="Go to slide <?= $index + 1 ?>"></span>
+                <?php endforeach; ?>
             </div>
             <?php endif; ?>
             
-            <style>
-                .home-featured-story {
-                    grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr);
-                    min-height: 380px;
-                    border-radius: 16px;
-                }
-                .home-featured-story .featured-story__media {
-                    min-height: 100%;
-                    height: 100%;
-                }
-                .home-featured-story .featured-story__copy {
-                    padding: 30px;
-                }
-                .home-featured-story h3 {
-                    font-size: 1.8rem;
-                }
-                .home-featured-story blockquote {
-                    color: #55534d;
-                }
-                
-                @media (max-width: 992px) {
-                    .home-featured-story {
-                        grid-template-columns: 1fr;
-                        min-height: auto;
-                    }
-                    .home-featured-story .featured-story__media {
-                        min-height: 250px;
-                        height: 250px;
-                    }
-                }
-            </style>
+
             
             <script src="assets/js/experiences.js?v=<?= time() ?>"></script>
         </div>
