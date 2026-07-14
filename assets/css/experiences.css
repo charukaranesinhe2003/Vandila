@@ -253,6 +253,7 @@
   border-radius: 26px;
   background: #fff;
   box-shadow: var(--exp-shadow);
+  max-height: 420px;
 }
 .featured-story__media {
   position: relative;
@@ -295,7 +296,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 50px;
+  padding: 30px 40px;
 }
 .story-category {
   color: var(--exp-gold);
@@ -305,7 +306,7 @@
   text-transform: uppercase;
 }
 .featured-rating {
-  margin: 14px 0;
+  margin: 10px 0;
   color: #695e4b;
   font-weight: 700;
 }
@@ -317,14 +318,14 @@
 .featured-story h3 {
   margin: 0;
   color: #171715;
-  font-size: clamp(2rem, 3vw, 3.1rem);
-  line-height: 1.06;
+  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+  line-height: 1.1;
 }
 .featured-story blockquote {
-  margin: 21px 0;
+  margin: 15px 0;
   color: #57564f;
-  font-size: 1rem;
-  line-height: 1.75;
+  font-size: 0.95rem;
+  line-height: 1.6;
 }
 .featured-traveler {
   display: flex;
