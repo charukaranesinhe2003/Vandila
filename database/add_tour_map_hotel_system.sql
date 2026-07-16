@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS tour_places (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tour_id INT NOT NULL,
     destination_id INT NULL,
+    place_id INT NULL,
     place_name VARCHAR(255) NOT NULL,
     place_type ENUM('visit', 'activity', 'viewpoint', 'temple', 'beach', 'wildlife', 'cultural', 'food', 'other') DEFAULT 'visit',
     short_description TEXT,
@@ -31,7 +32,8 @@ CREATE TABLE IF NOT EXISTS tour_places (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (tour_id) REFERENCES tours(id) ON DELETE CASCADE,
-    FOREIGN KEY (destination_id) REFERENCES destinations(id) ON DELETE SET NULL
+    FOREIGN KEY (destination_id) REFERENCES destinations(id) ON DELETE SET NULL,
+    FOREIGN KEY (place_id) REFERENCES places(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS hotels (
@@ -40,7 +42,14 @@ CREATE TABLE IF NOT EXISTS hotels (
     slug VARCHAR(255) NOT NULL UNIQUE,
     type ENUM('hotel', 'villa', 'lodge', 'resort', 'restaurant', 'guesthouse', 'other') DEFAULT 'hotel',
     tier ENUM('premium', 'gold', 'silver') DEFAULT 'gold',
+    badge_label VARCHAR(120) NULL,
     location_name VARCHAR(255),
+    best_for VARCHAR(255) NULL,
+    distance_note VARCHAR(255) NULL,
+    check_in_time VARCHAR(40) NULL,
+    check_out_time VARCHAR(40) NULL,
+    meal_plan VARCHAR(120) NULL,
+    cancellation_policy VARCHAR(255) NULL,
     latitude DECIMAL(10, 8),
     longitude DECIMAL(11, 8),
     short_description TEXT,
@@ -51,6 +60,13 @@ CREATE TABLE IF NOT EXISTS hotels (
     main_image VARCHAR(255),
     gallery_images JSON,
     amenities JSON,
+    detail_highlights LONGTEXT NULL,
+    quick_facts LONGTEXT NULL,
+    dining_json LONGTEXT NULL,
+    map_points_json LONGTEXT NULL,
+    policies_json LONGTEXT NULL,
+    reviews_json LONGTEXT NULL,
+    certifications_json LONGTEXT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -61,6 +77,7 @@ CREATE TABLE IF NOT EXISTS hotel_rooms (
     hotel_id INT NOT NULL,
     room_name VARCHAR(255) NOT NULL,
     room_type VARCHAR(100),
+    tier ENUM('premium', 'gold', 'silver', 'custom') DEFAULT 'gold',
     short_description TEXT,
     full_description TEXT,
     capacity_adults INT DEFAULT 2,
@@ -70,6 +87,8 @@ CREATE TABLE IF NOT EXISTS hotel_rooms (
     main_image VARCHAR(255),
     gallery_images JSON,
     amenities JSON,
+    facilities_json LONGTEXT NULL,
+    details_json LONGTEXT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -79,7 +98,10 @@ CREATE TABLE IF NOT EXISTS hotel_rooms (
 CREATE TABLE IF NOT EXISTS tour_hotel_options (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tour_id INT NOT NULL,
+    tour_place_id INT NULL,
+    destination_id INT NULL,
     hotel_id INT NOT NULL,
+    room_id INT NULL,
     day_number INT NULL,
     option_label VARCHAR(255),
     tier ENUM('premium', 'gold', 'silver', 'custom') DEFAULT 'gold',
@@ -89,5 +111,7 @@ CREATE TABLE IF NOT EXISTS tour_hotel_options (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (tour_id) REFERENCES tours(id) ON DELETE CASCADE,
-    FOREIGN KEY (hotel_id) REFERENCES hotels(id) ON DELETE CASCADE
+    FOREIGN KEY (hotel_id) REFERENCES hotels(id) ON DELETE CASCADE,
+    FOREIGN KEY (room_id) REFERENCES hotel_rooms(id) ON DELETE CASCADE,
+    FOREIGN KEY (destination_id) REFERENCES destinations(id) ON DELETE SET NULL
 );

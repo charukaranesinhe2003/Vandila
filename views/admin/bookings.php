@@ -198,7 +198,7 @@ $adminName = $_SESSION['user_name'] ?? 'Jaliya Weerasinghe';
                                                     <div style="text-align: right;">
                                                         <?php echo htmlspecialchars($b['tour_name']); ?>
                                                         <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
-                                                            <?php echo $b['adults']; ?> Adults, <?php echo $b['children']; ?> Children
+                                                            <?php echo $b['adults'] ?? 0; ?> Adults, <?php echo $b['children'] ?? 0; ?> Children
                                                         </div>
                                                     </div>
                                                 </td>
@@ -217,16 +217,16 @@ $adminName = $_SESSION['user_name'] ?? 'Jaliya Weerasinghe';
                                                         <div>
                                                             <h5 style="margin: 0 0 10px 0; color: var(--primary-blue);"><i class="fas fa-info-circle"></i> Booking Info</h5>
                                                             <div style="font-size: 0.85rem; line-height: 1.6;">
-                                                                <div><strong>Quote ID:</strong> <?php echo $b['quote_id'] ? '#'.$b['quote_id'] : 'N/A'; ?></div>
-                                                                <div><strong>Guests:</strong> <?php echo $b['total_guests']; ?> (<?php echo $b['adults']; ?> Adults, <?php echo $b['children']; ?> Children)</div>
-                                                                <div><strong>Total Price:</strong> LKR <?php echo number_format($b['total_price'], 2); ?></div>
+                                                                <div><strong>Quote ID:</strong> <?php echo !empty($b['quote_id']) ? '#'.$b['quote_id'] : 'N/A'; ?></div>
+                                                                <div><strong>Guests:</strong> <?php echo $b['total_guests'] ?? 0; ?> (<?php echo $b['adults'] ?? 0; ?> Adults, <?php echo $b['children'] ?? 0; ?> Children)</div>
+                                                                <div><strong>Total Price:</strong> LKR <?php echo number_format($b['total_price'] ?? 0, 2); ?></div>
                                                             </div>
                                                         </div>
                                                         <div>
                                                             <h5 style="margin: 0 0 10px 0; color: var(--primary-blue);"><i class="fas fa-map-marker-alt"></i> Logistics & Emergency</h5>
                                                             <div style="font-size: 0.85rem; line-height: 1.6;">
-                                                                <div><strong>Pickup:</strong> <?php echo htmlspecialchars($b['pickup_location']); ?> at <?php echo htmlspecialchars($b['pickup_time']); ?></div>
-                                                                <div><strong>Emergency Contact:</strong> <?php echo htmlspecialchars($b['emergency_contact']); ?></div>
+                                                                <div><strong>Pickup:</strong> <?php echo htmlspecialchars($b['pickup_location'] ?? 'N/A'); ?> at <?php echo htmlspecialchars($b['pickup_time'] ?? 'N/A'); ?></div>
+                                                                <div><strong>Emergency Contact:</strong> <?php echo htmlspecialchars($b['emergency_contact'] ?? 'N/A'); ?></div>
                                                                 <?php if (!empty($b['special_requests'])): ?>
                                                                     <div style="margin-top: 5px; color: #d97706;"><strong>Special Requests:</strong> <?php echo nl2br(htmlspecialchars($b['special_requests'])); ?></div>
                                                                 <?php endif; ?>

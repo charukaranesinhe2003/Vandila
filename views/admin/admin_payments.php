@@ -151,22 +151,19 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
                         <p>Track all incoming payments, pending transactions, and revenue.</p>
                     </div>
                 </div>
-
-                <?php 
+                <?php 
                     $totalRevenue = 0;
                     $pendingPayments = 0;
                     $paidCount = 0;
                     foreach ($bookings as $b) {
                         if ($b['payment_status'] === 'Paid') {
-                            $totalRevenue += (float)$b['total_price'];
+                            $totalRevenue += (float)($b['total_price'] ?? 0);
                             $paidCount++;
                         } else {
                             $pendingPayments++;
                         }
                     }
                 ?>
-
-                <!-- Summary Cards -->
                 <div class="summary-cards">
                     <div class="summary-card">
                         <div class="summary-icon green"><i class="fas fa-hand-holding-usd"></i></div>
@@ -237,7 +234,7 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
                                                     </div>
                                                 </td>
                                                 <td class="searchable" data-label="Tour"><?php echo htmlspecialchars($b['tour_name']); ?></td>
-                                                <td data-label="Amount Due" style="font-weight: 600;">LKR <?php echo number_format($b['total_price'], 2); ?></td>
+                                                <td data-label="Amount Due" style="font-weight: 600;">LKR <?php echo number_format($b['total_price'] ?? 0, 2); ?></td>
                                                 <td data-label="Payment Status"><span class="badge <?php echo $paymentBadge; ?>"><?php echo htmlspecialchars($b['payment_status']); ?></span></td>
                                                 <td data-label="Actions" style="display:flex; justify-content:flex-end;">
                                                     <a href="admin_booking_details.php?id=<?php echo $b['id']; ?>" class="btn-outline-sm" style="padding: 6px 12px; font-size: 0.8rem; text-decoration: none;"><i class="fas fa-eye"></i> View Details</a>
