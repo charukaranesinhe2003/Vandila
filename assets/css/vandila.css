@@ -179,7 +179,7 @@ img {
   border-color: var(--color-dark);
 }
 
-/* HEADER — sticky on every page so navigation does not jump */
+/* HEADER — fixed on every page so it never scrolls away */
 :root {
   --site-header-pad-y: 8px;
   --site-header-inner-h: 84px;
@@ -187,15 +187,21 @@ img {
 }
 
 .main-header {
-  position: sticky;
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
+  width: 100%;
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
-  z-index: 1000;
+  z-index: 3000;
   padding: var(--site-header-pad-y) 0;
   transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Keep page content below the fixed header (home overlays the hero instead) */
+body:not(.page-home) {
+  padding-top: var(--site-header-h);
 }
 
 .main-header.scrolled {
@@ -1480,9 +1486,9 @@ img {
   }
 
   .logo {
-    height: 64px;
-    width: calc(64px * 1.78);
-    max-width: 52vw;
+    height: 72px;
+    width: calc(72px * 1.78);
+    max-width: 58vw;
   }
 
   /* Compact footer for smaller screens */
@@ -1785,9 +1791,9 @@ body.page-home {
   --intro-progress: 0;
 }
 
-/* === TRANSPARENT HEADER OVERLAY ON HERO (sticky — same layout as other pages) === */
+/* === TRANSPARENT HEADER OVERLAY ON HERO (fixed — same as other pages) === */
 body.page-home .main-header {
-  position: sticky;
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
@@ -2022,8 +2028,7 @@ body.page-home .hero.hero-intro {
   height: calc(var(--vh, 1vh) * 100);
   display: flex;
   align-items: center;
-  /* Pull hero under sticky header so overlay look is preserved without layout jump */
-  margin-top: calc(-1 * var(--site-header-h));
+  margin-top: 0;
   padding-top: calc(var(--site-header-h) + clamp(48px, 8vh, 88px));
   padding-bottom: clamp(100px, 12vh, 140px);
   overflow: hidden;
@@ -2279,9 +2284,9 @@ body.page-home .trust-item-text p {
   }
 
   .logo {
-    height: 64px;
-    width: calc(64px * 1.78);
-    max-width: 52vw;
+    height: 72px;
+    width: calc(72px * 1.78);
+    max-width: 58vw;
   }
 
   .mobile-menu-btn {
@@ -2301,7 +2306,7 @@ body.page-home .trust-item-text p {
 
   body.page-home .hero.hero-intro {
     align-items: flex-end;
-    margin-top: calc(-1 * var(--site-header-h));
+    margin-top: 0;
     padding-top: calc(var(--site-header-h) + 28px);
     padding-bottom: 220px;
   }
@@ -2379,9 +2384,9 @@ body.page-home .trust-item-text p {
 
 @media (max-width: 540px) {
   .logo {
-    height: 56px;
-    width: calc(56px * 1.78);
-    max-width: 58vw;
+    height: 66px;
+    width: calc(66px * 1.78);
+    max-width: 62vw;
   }
 
   body.page-home .hero.hero-intro {

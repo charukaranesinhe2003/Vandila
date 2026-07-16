@@ -30,7 +30,6 @@
   color: var(--exp-gold);
 }
 .page-experiences {
-  overflow-x: hidden;
   background: #fff;
   color: var(--exp-ink);
   font-family: var(--font-exp-ui);
@@ -41,6 +40,7 @@
 }
 .page-experiences main {
   display: block;
+  overflow-x: hidden;
 }
 .page-experiences .eyebrow {
   display: block;

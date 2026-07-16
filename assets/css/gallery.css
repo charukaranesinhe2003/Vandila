@@ -14,6 +14,9 @@
   background: #ffffff;
   color: var(--gallery-text);
   font-family: var(--font-gallery-ui);
+}
+
+.page-gallery main {
   overflow-x: hidden;
 }
 
