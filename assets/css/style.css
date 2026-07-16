@@ -994,7 +994,7 @@ input:focus, select:focus, textarea:focus {
 
 /* Testimonials */
 .testimonials {
-  background: var(--dark-blue) url('assets/images/hero-bg.jpg') center/cover;
+  background: var(--dark-blue) url('assets/images/hero-bg.webp') center/cover;
   padding: 100px 0;
   position: relative;
 }
@@ -2036,7 +2036,7 @@ input:focus, select:focus, textarea:focus {
 
 /* CTA Banner */
 .cta-banner {
-  background: var(--dark-blue) url('assets/images/hero-bg.jpg') center/cover;
+  background: var(--dark-blue) url('assets/images/hero-bg.webp') center/cover;
   position: relative;
   padding: 80px 0;
   color: white;

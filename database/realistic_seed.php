@@ -55,12 +55,12 @@ try {
     
     // 3. Seed Destinations
     $destData = [
-        ['Sri Lanka', 'assets/images/destinations/srilanka.jpg', 450],
-        ['India', 'assets/images/destinations/india.jpg', 320],
-        ['Maldives', 'assets/images/destinations/maldives.jpg', 280],
-        ['Singapore', 'assets/images/destinations/singapore.jpg', 210],
-        ['Malaysia', 'assets/images/destinations/malaysia.jpg', 185],
-        ['Nepal', 'assets/images/destinations/nepal.jpg', 150]
+        ['Sri Lanka', 'assets/images/destinations/srilanka.webp', 450],
+        ['India', 'assets/images/destinations/india.webp', 320],
+        ['Maldives', 'assets/images/destinations/maldives.webp', 280],
+        ['Singapore', 'assets/images/destinations/singapore.webp', 210],
+        ['Malaysia', 'assets/images/destinations/malaysia.webp', 185],
+        ['Nepal', 'assets/images/destinations/nepal.webp', 150]
     ];
     $stmt = $pdo->prepare("INSERT INTO destinations (name, image_url, booking_count) VALUES (?, ?, ?)");
     foreach ($destData as $d) {
@@ -79,7 +79,7 @@ try {
             'group_size' => '2-12 Pax',
             'duration' => '6 Days / 5 Nights',
             'overview' => 'Experience the rich cultural heritage of India visiting the iconic Taj Mahal, the pink city of Jaipur, and the bustling streets of Delhi.',
-            'cover_image' => 'assets/images/tours/india.jpg',
+            'cover_image' => 'assets/images/tours/india.webp',
             'category' => 'Cultural',
             'is_popular' => 1,
             'is_best_seller' => 0
@@ -93,7 +93,7 @@ try {
             'group_size' => '2-4 Pax',
             'duration' => '4 Days / 3 Nights',
             'overview' => 'Unwind in the pristine beaches of the Maldives. Stay in luxury overwater bungalows and snorkel in crystal clear waters.',
-            'cover_image' => 'assets/images/tours/maldives.jpg',
+            'cover_image' => 'assets/images/tours/maldives.webp',
             'category' => 'Honeymoon',
             'is_popular' => 1,
             'is_best_seller' => 1
@@ -107,7 +107,7 @@ try {
             'group_size' => '2-8 Pax',
             'duration' => '7 Days / 6 Nights',
             'overview' => 'Discover the incredible biodiversity of Sri Lanka. Spot leopards in Yala, elephants in Udawalawe, and enjoy the scenic hill country in Ella.',
-            'cover_image' => 'assets/images/tours/srilanka.jpg',
+            'cover_image' => 'assets/images/tours/srilanka.webp',
             'category' => 'Adventure',
             'is_popular' => 0,
             'is_best_seller' => 1
@@ -121,7 +121,7 @@ try {
             'group_size' => '1-10 Pax',
             'duration' => '5 Days / 4 Nights',
             'overview' => 'Explore the modern marvels of Singapore, from the iconic Marina Bay Sands to the futuristic Gardens by the Bay.',
-            'cover_image' => 'assets/images/tours/singapore.jpg',
+            'cover_image' => 'assets/images/tours/singapore.webp',
             'category' => 'Family',
             'is_popular' => 1,
             'is_best_seller' => 0
@@ -135,7 +135,7 @@ try {
             'group_size' => '4-15 Pax',
             'duration' => '10 Days / 9 Nights',
             'overview' => 'A breathtaking journey through the Himalayas. Experience local sherpa culture and witness the worlds highest peaks.',
-            'cover_image' => 'assets/images/tours/nepal.jpg',
+            'cover_image' => 'assets/images/tours/nepal.webp',
             'category' => 'Adventure',
             'is_popular' => 0,
             'is_best_seller' => 0
@@ -149,7 +149,7 @@ try {
             'group_size' => '10-30 Pax',
             'duration' => '8 Days / 7 Nights',
             'overview' => 'Follow the ultimate cricket experience across India\'s most iconic stadiums. Includes premium seating, stadium tours, and cultural sightseeing.',
-            'cover_image' => 'assets/images/tours/cricket.jpg',
+            'cover_image' => 'assets/images/tours/cricket.webp',
             'category' => 'Cricket',
             'is_popular' => 1,
             'is_best_seller' => 1

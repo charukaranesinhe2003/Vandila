@@ -166,11 +166,11 @@ class TourDAL {
 
     private function defaultTours(): array {
         $sigiriya = 'assets/images/home.webp';
-        $yala = 'assets/images/tours/srilanka.jpg';
-        $ella = 'assets/images/summary-train.jpg';
-        $beach = 'assets/images/destinations/maldives.jpg';
-        $kandy = 'assets/images/srilanka.jpg';
-        $hills = 'assets/images/train-photo.png';
+        $yala = 'assets/images/tours/srilanka.webp';
+        $ella = 'assets/images/summary-train.webp';
+        $beach = 'assets/images/destinations/maldives.webp';
+        $kandy = 'assets/images/srilanka.webp';
+        $hills = 'assets/images/train-photo.webp';
         $gallery = [$sigiriya, 'assets/images/home-vertical.webp', $kandy, $ella, $yala, $beach];
 
         $commonFeatures = [
@@ -181,7 +181,7 @@ class TourDAL {
         ];
 
         return [
-            $this->tourSeed('Yala Wildlife Safari', 'Experience thrilling wildlife safaris in Sri Lankaâ€™s most famous national park.', 'Yala National Park', 48000, 32000, '2 Days', '1 Night', '5 - 9 People', 'Wildlife', 'Group Tour', 'BEST SELLER', $yala, [$yala, 'assets/images/dashboard-hero-new.png', $beach, $ella], [
+            $this->tourSeed('Yala Wildlife Safari', 'Experience thrilling wildlife safaris in Sri Lankaâ€™s most famous national park.', 'Yala National Park', 48000, 32000, '2 Days', '1 Night', '5 - 9 People', 'Wildlife', 'Group Tour', 'BEST SELLER', $yala, [$yala, 'assets/images/dashboard-hero-new.webp', $beach, $ella], [
                 'Spot leopards, elephants and birdlife with a trained safari guide',
                 'Private A/C transfer from Colombo or southern coast hotels',
                 'Sunrise or sunset jeep safari inside Yala National Park',
@@ -199,7 +199,7 @@ class TourDAL {
                 'Visit Nine Arch Bridge and Little Adamâ€™s Peak',
                 'Stay in a cozy highland hotel'
             ], $commonFeatures),
-            $this->tourSeed('South Coast Beach Retreat', 'Relax on golden beaches and enjoy the best of Sri Lankaâ€™s southern coast.', 'Mirissa, Unawatuna, Bentota', 85000, 55000, '4 Days', '3 Nights', '2 - 14 People', 'Beach', 'Private Tour', 'BEACH', $beach, [$beach, 'assets/images/contact-lighthouse-hero.png', $yala, $ella], [
+            $this->tourSeed('South Coast Beach Retreat', 'Relax on golden beaches and enjoy the best of Sri Lankaâ€™s southern coast.', 'Mirissa, Unawatuna, Bentota', 85000, 55000, '4 Days', '3 Nights', '2 - 14 People', 'Beach', 'Private Tour', 'BEACH', $beach, [$beach, 'assets/images/contact-lighthouse-hero.webp', $yala, $ella], [
                 'Unwind at Mirissa, Unawatuna and Bentota beaches',
                 'Optional whale watching and surf lessons',
                 'Explore Galle Fort with a local guide',

@@ -27,11 +27,12 @@ $selectedTourIds = array_map('intval', $selectedTourIds ?? []);
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php include __DIR__ . '/../partials/favicon.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Stories - Vandila Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/dashboard.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/css/dashboard.css') : 'assets/css/dashboard.css'); ?>">
     <style>
         .stories-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
         .stories-header h2 { margin: 0 0 6px; color: var(--primary-blue); }

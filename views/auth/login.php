@@ -41,7 +41,7 @@
 <section class="auth-section" style="position: relative; background-color: #f4f7f6; overflow: hidden; padding-bottom: 30px;">
     <!-- Full-width background image with fade effect to the right and bottom -->
     <div class="auth-bg-layer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;">
-        <div style="position: absolute; top: 0; left: 0; width: 80%; height: 100%; background-image: url('assets/images/auth-bg.jpg'); background-size: cover; background-position: left center; background-repeat: no-repeat;">
+        <div style="position: absolute; top: 0; left: 0; width: 80%; height: 100%; background-image: url('assets/images/auth-bg.webp'); background-size: cover; background-position: left center; background-repeat: no-repeat;">
             <!-- Dark blue gradient over the image itself to make text readable -->
             <div style="position: absolute; inset: 0; background: linear-gradient(135deg, rgba(11, 37, 89, 0.85) 0%, rgba(11, 37, 89, 0.2) 100%);"></div>
             <!-- Fade to background color on the right -->
@@ -239,3 +239,4 @@ function togglePassword(inputId, icon) {
 </script>
 
 <?php include_once 'views/partials/footer.php'; ?>
+

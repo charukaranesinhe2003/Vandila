@@ -6,11 +6,12 @@ $adminName = $_SESSION['user_name'] ?? 'Jaliya Weerasinghe';
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php include __DIR__ . '/../partials/favicon.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Custom Tours - Vandila Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/dashboard.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/css/dashboard.css') : 'assets/css/dashboard.css'); ?>">
     <style>
         .full-width-card {
             background: white;
@@ -137,9 +138,9 @@ $adminName = $_SESSION['user_name'] ?? 'Jaliya Weerasinghe';
                                                 $year = date('Y', strtotime($req['start_date']));
                                                 
                                                 // Get appropriate image
-                                                $destImage = 'assets/images/srilanka.jpg';
-                                                if (stripos($req['destination'], 'india') !== false) $destImage = 'assets/images/india.jpg';
-                                                else if (stripos($req['destination'], 'maldives') !== false) $destImage = 'assets/images/maldives.jpg';
+                                                $destImage = 'assets/images/srilanka.webp';
+                                                if (stripos($req['destination'], 'india') !== false) $destImage = 'assets/images/india.webp';
+                                                else if (stripos($req['destination'], 'maldives') !== false) $destImage = 'assets/images/maldives.webp';
                                             ?>
                                             <tr>
                                                 <td style="color: var(--text-gray);">#<?php echo $req['id']; ?></td>
@@ -154,7 +155,7 @@ $adminName = $_SESSION['user_name'] ?? 'Jaliya Weerasinghe';
                                                 </td>
                                                 <td>
                                                     <div class="dest-cell">
-                                                        <img src="<?php echo $destImage; ?>" class="dest-img" onerror="this.onerror=null; this.src='assets/images/srilanka.jpg';">
+                                                        <img src="<?php echo $destImage; ?>" class="dest-img" onerror="this.onerror=null; this.src='assets/images/srilanka.webp';">
                                                         <span style="<?php echo (strlen($req['destination']) > 15) ? 'font-weight: 500;' : ''; ?>">
                                                             <?php echo htmlspecialchars($req['destination']); ?>
                                                         </span>

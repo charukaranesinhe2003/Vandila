@@ -5,6 +5,7 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php include __DIR__ . '/../partials/favicon.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>System Reports Dashboard - Vandila Admin</title>
     
@@ -18,7 +19,7 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
     <!-- Vandila Base Styles -->
-    <link rel="stylesheet" href="assets/css/dashboard.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/css/dashboard.css') : 'assets/css/dashboard.css'); ?>">
     
     <style>
         .report-tabs {

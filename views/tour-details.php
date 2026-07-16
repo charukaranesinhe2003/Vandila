@@ -813,7 +813,7 @@ include_once __DIR__ . '/partials/header.php';
     <div class="td-wechat-dialog" role="dialog" aria-modal="true" aria-label="WeChat QR code">
         <button type="button" class="td-wechat-close" data-td-wechat-close aria-label="Close">&times;</button>
         <h2>Scan WeChat QR</h2>
-        <img src="assets/images/wechat-qr.jpeg" alt="WeChat QR code">
+        <img src="assets/images/wechat-qr.webp" alt="WeChat QR code">
     </div>
 </div>
 
@@ -1092,14 +1092,14 @@ function updateMapRoute() {
                 const safeType = escapeHtml(place.place_label || (pType === 'visit' ? 'Destination' : 'Stop'));
                 const safeDuration = escapeHtml(place.estimated_duration || '');
                 const safeHighlight = escapeHtml(place.highlight_label || '');
-                const safeMainImage = escapeAttr(markerImg || 'assets/images/about.jpg');
+                const safeMainImage = escapeAttr(markerImg || 'assets/images/about.webp');
                 let placeLabel = `<div class="map-stop-chip"><i class="fas fa-map-marker-alt"></i> ${safeType}</div>`;
                 let durationLabel = safeDuration ? `<div class="map-stop-chip"><i class="far fa-clock"></i> ${safeDuration}</div>` : '';
                 let highlightLabel = safeHighlight ? `<div class="map-stop-chip"><i class="far fa-star"></i> ${safeHighlight}</div>` : '';
                 
                 let galleryThumbs = '';
                 const gImages = mapArray(place.gallery_images);
-                const allImgs = [markerImg || 'assets/images/about.jpg', ...gImages].filter(Boolean).slice(0, 5);
+                const allImgs = [markerImg || 'assets/images/about.webp', ...gImages].filter(Boolean).slice(0, 5);
                 if (allImgs.length > 1) {
                     galleryThumbs = `<div class="map-stop-gallery">`;
                     allImgs.forEach((img, idx) => {
@@ -1288,7 +1288,7 @@ window.renderHotelModalContent = function(roomId) {
         try { galleryArr = JSON.parse(opt.hotel_gallery_images); } catch(e){}
     }
     
-    let mainImg = opt.hotel_main_image || 'assets/images/about.jpg';
+    let mainImg = opt.hotel_main_image || 'assets/images/about.webp';
     if (galleryArr.length === 0) galleryArr = [mainImg, mainImg, mainImg, mainImg]; // Mock 4 items if empty
     else mainImg = galleryArr[0];
     

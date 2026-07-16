@@ -31,6 +31,7 @@ $actionUrl = 'admin_hotels.php?action=' . ($isEdit ? 'edit&id=' . (int)$hotel['i
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php include __DIR__ . '/../partials/favicon.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $e($pageTitle) ?> - Vandila Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">

@@ -49,4 +49,4 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
-<script src="assets/js/dashboard-responsive.js?v=<?php echo time(); ?>"></script>
+<script src="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/js/dashboard-responsive.js') : 'assets/js/dashboard-responsive.js'); ?>" defer></script>

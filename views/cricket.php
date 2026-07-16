@@ -5,7 +5,7 @@ $extra_css = ['assets/css/tours.css'];
 include_once __DIR__ . '/partials/header.php';
 ?>
 
-<section class="vt-hero" style="background-image:url('assets/images/cricket.jpg')">
+<section class="vt-hero" style="background-image:url('assets/images/cricket.webp')">
     <div class="vt-hero__shade"></div>
     <div class="vt-wrap vt-hero__content">
         <p class="vt-eyebrow"><i class="fas fa-baseball-ball"></i> Sports & Adventure</p>
@@ -29,7 +29,7 @@ include_once __DIR__ . '/partials/header.php';
                 <article class="vt-card">
                     <a href="tour-details.php?id=<?= (int)$tour['id'] ?>" class="vt-card__link" aria-label="Open <?= htmlspecialchars($tour['title']) ?>"></a>
                     <div class="vt-card__media">
-                        <img src="<?= htmlspecialchars($tour['cover_image'] ?? 'assets/images/cricket.jpg') ?>" alt="<?= htmlspecialchars($tour['title']) ?>">
+                        <img src="<?= htmlspecialchars($tour['cover_image'] ?? 'assets/images/cricket.webp') ?>" alt="<?= htmlspecialchars($tour['title']) ?>">
                         <span class="vt-badge purple">Cricket</span>
                     </div>
                     <div class="vt-card__body">

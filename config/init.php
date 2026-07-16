@@ -16,11 +16,17 @@ require_once dirname(__DIR__) . '/helpers/trip_contact.php';
 if (!function_exists('jtours_prefer_modern_image')) {
     /**
      * Prefer a .webp version of an asset when available.
-     * Example: assets/images/hero-bg.jpg -> assets/images/hero-bg.webp
+     * Example: assets/images/hero-bg.webp -> assets/images/hero-bg.webp
+     * Logos and favicons are left unchanged.
      */
     function jtours_prefer_modern_image(string $path): string
     {
         $normalized = ltrim(str_replace('\\', '/', $path), '/');
+        $base = strtolower(basename($normalized));
+        if (preg_match('/^(logo|favicon|apple-touch)/', $base)) {
+            return $path;
+        }
+
         $ext = strtolower((string) pathinfo($normalized, PATHINFO_EXTENSION));
         if ($ext === '') {
             return $path;
@@ -37,6 +43,19 @@ if (!function_exists('jtours_prefer_modern_image')) {
         }
 
         return $path;
+    }
+}
+
+if (!function_exists('vt_asset_url')) {
+    /**
+     * Cache-friendly asset URL using filemtime (not time()).
+     */
+    function vt_asset_url(string $relativePath): string
+    {
+        $normalized = ltrim(str_replace('\\', '/', $relativePath), '/');
+        $absolute = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $normalized);
+        $version = is_file($absolute) ? (string) filemtime($absolute) : '1';
+        return $normalized . '?v=' . $version;
     }
 }
 

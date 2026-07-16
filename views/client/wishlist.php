@@ -6,6 +6,7 @@ $clientName = $_SESSION['user_name'] ?? 'Client';
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php include __DIR__ . '/../partials/favicon.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Wishlist - J Tours Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -180,7 +181,7 @@ $clientName = $_SESSION['user_name'] ?? 'Client';
                                         <i class="<?= in_array($tour['id'], $wishlistIds ?? []) ? 'fas fa-heart text-danger' : 'far fa-heart' ?>" id="wishlist-icon-<?= $tour['id'] ?>" style="font-size: 1.2rem; color: <?= in_array($tour['id'], $wishlistIds ?? []) ? '#ef4444' : '#94a3b8' ?>;"></i>
                                     </button>
                                     <div class="card-img">
-                                        <img src="<?= htmlspecialchars($tour['cover_image'] ?? 'assets/images/placeholder.jpg') ?>" alt="<?= htmlspecialchars($tour['title']) ?>">
+                                        <img src="<?= htmlspecialchars($tour['cover_image'] ?? 'assets/images/home.webp') ?>" alt="<?= htmlspecialchars($tour['title']) ?>">
                                         
                                         <?php if (!empty($tour['is_popular'])): ?>
                                             <span class="tag tag-green">Popular</span>

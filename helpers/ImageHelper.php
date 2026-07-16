@@ -3,15 +3,38 @@ class ImageHelper {
     
     /**
      * Converts an image to WebP format if it isn't already.
+     * Logos and favicons are never converted.
      * 
      * @param string $sourcePath Absolute or relative path to source image
      * @param int $quality WebP compression quality (0-100)
      * @return string The URL/path to the WebP image, or original if conversion fails
      */
-    public static function getWebpPath($sourcePath, $quality = 85) {
+    public static function getWebpPath($sourcePath, $quality = 80) {
+        if ($sourcePath === null || $sourcePath === '') {
+            return $sourcePath;
+        }
+
+        // Keep remote URLs as-is
+        if (preg_match('#^https?://#i', $sourcePath)) {
+            return $sourcePath;
+        }
+
+        $base = strtolower(basename(parse_url($sourcePath, PHP_URL_PATH) ?: $sourcePath));
+        if (preg_match('/^(logo|favicon|apple-touch)/', $base)) {
+            return $sourcePath;
+        }
+
         // If it's already a webp, return it
         if (strtolower(pathinfo($sourcePath, PATHINFO_EXTENSION)) === 'webp') {
             return $sourcePath;
+        }
+
+        // Prefer existing sibling .webp without rewriting the source file
+        if (function_exists('jtours_prefer_modern_image')) {
+            $preferred = jtours_prefer_modern_image($sourcePath);
+            if ($preferred !== $sourcePath) {
+                return $preferred;
+            }
         }
 
         // Handle absolute vs relative paths for the filesystem

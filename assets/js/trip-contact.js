@@ -7,7 +7,7 @@
   'use strict';
 
   var WHATSAPP_NUMBER = '94776288279';
-  var WECHAT_QR_IMAGE = 'assets/images/wechat-qr.jpeg';
+  var WECHAT_QR_IMAGE = 'assets/images/wechat-qr.webp';
   var storageKey      = 'vandila_trip_contact_last';
 
   /* ── Helpers ─────────────────────────────────────────── */

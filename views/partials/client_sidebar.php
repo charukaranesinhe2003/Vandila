@@ -22,7 +22,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
     
     <div class="sidebar-cards">
         <div class="promo-card green">
-            <img src="assets/images/dashboard-hero-new.png" alt="Explore">
+            <img src="assets/images/dashboard-hero-new.webp" alt="Explore">
             <h4>Need travel inspiration?</h4>
             <p>Explore popular destinations and get ideas for your next unforgettable journey.</p>
             <button class="btn-green-sm" onclick="window.location.href='tours.php';" style="width: 100%; font-size: 0.85rem; padding: 10px;">Explore Tours</button>
@@ -57,4 +57,4 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
-<script src="assets/js/dashboard-responsive.js?v=<?php echo time(); ?>"></script>
+<script src="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/js/dashboard-responsive.js') : 'assets/js/dashboard-responsive.js'); ?>" defer></script>

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php include __DIR__ . '/../partials/favicon.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customize Tour - J Tours Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,7 +23,7 @@
             content: '';
             position: absolute;
             top: 0; right: 0; bottom: 0; left: 0;
-            background: linear-gradient(to right, rgba(255,255,255,1) 0%, rgba(255,255,255,0.85) 45%, rgba(255,255,255,0.4) 100%), url('assets/images/dashboard-hero-new.png') right center/cover no-repeat;
+            background: linear-gradient(to right, rgba(255,255,255,1) 0%, rgba(255,255,255,0.85) 45%, rgba(255,255,255,0.4) 100%), url('assets/images/dashboard-hero-new.webp') right center/cover no-repeat;
             z-index: 0;
         }
 
@@ -49,7 +50,7 @@
         @media (max-width: 768px) {
             .header-stepper-card { padding: 25px; }
             .header-stepper-card::before { 
-                background: linear-gradient(to bottom, rgba(255,255,255,1) 0%, rgba(255,255,255,0.9) 45%, rgba(255,255,255,0.7) 100%), url('assets/images/dashboard-hero-new.png') center/cover no-repeat; 
+                background: linear-gradient(to bottom, rgba(255,255,255,1) 0%, rgba(255,255,255,0.9) 45%, rgba(255,255,255,0.7) 100%), url('assets/images/dashboard-hero-new.webp') center/cover no-repeat; 
             }
             .page-header-card { max-width: 100%; margin-bottom: 30px; }
         }
@@ -114,7 +115,7 @@
         .upload-box span { font-size: 0.8rem; color: #94a3b8; }
         
         .form-trust-banner { background: #003B95; color: white; padding: 25px; display: flex; align-items: center; gap: 30px; position: relative; overflow: hidden; border-radius: 0 0 12px 12px; }
-        .form-trust-banner::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: url('assets/images/summary-train.jpg') center/cover; opacity: 0.2; z-index: 1; }
+        .form-trust-banner::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: url('assets/images/summary-train.webp') center/cover; opacity: 0.2; z-index: 1; }
         .form-trust-banner > * { position: relative; z-index: 2; }
         .ftb-main { text-align: center; border-right: 1px solid rgba(255,255,255,0.2); padding-right: 30px; }
         .ftb-main i { font-size: 2rem; margin-bottom: 10px; }
@@ -581,7 +582,7 @@
                             <div class="summary-header">
                                 <h4>Your Custom Tour Summary</h4>
                             </div>
-                            <img src="assets/images/summary-train.jpg" alt="Train" class="summary-img">
+                            <img src="assets/images/summary-train.webp" alt="Train" class="summary-img">
                             
                             <div class="summary-details">
                                 <div class="sd-item">

@@ -7,12 +7,13 @@ $pageTitle = 'Places & Activities';
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php include __DIR__ . '/../partials/favicon.php'; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $pageTitle ?> - Admin Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/dashboard.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/css/dashboard.css') : 'assets/css/dashboard.css'); ?>">
     <style>
         .dashboard-content { padding: 20px; }
         .table > :not(caption) > * > * { padding: 1rem 0.75rem; }
@@ -138,7 +139,7 @@ $pageTitle = 'Places & Activities';
                                         <?php foreach ($places as $place): ?>
                                             <tr class="tour-row">
                                                 <td class="px-4 py-3" data-label="Image">
-                                                    <img src="<?= htmlspecialchars($place['main_image'] ?: 'assets/images/placeholder.jpg') ?>" class="rounded object-fit-cover shadow-sm" width="60" height="60" alt="">
+                                                    <img src="<?= htmlspecialchars($place['main_image'] ?: 'assets/images/home.webp') ?>" class="rounded object-fit-cover shadow-sm" width="60" height="60" alt="">
                                                 </td>
                                                 <td class="py-3 fw-bold text-dark" data-label="Place Name" style="font-size:0.95rem;">
                                                     <?= htmlspecialchars($place['name']) ?>

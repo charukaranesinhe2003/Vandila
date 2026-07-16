@@ -33,7 +33,7 @@ function hotel_room_lkr($room) {
     return $currency === 'USD' ? $price * 300 : $price;
 }
 
-$fallbackImages = ['assets/images/home.webp', 'assets/images/contact-lighthouse-hero.png', 'assets/images/srilanka.jpg', 'assets/images/summary-train.jpg', 'assets/images/dashboard-hero-new.png'];
+$fallbackImages = ['assets/images/home.webp', 'assets/images/contact-lighthouse-hero.webp', 'assets/images/srilanka.webp', 'assets/images/summary-train.webp', 'assets/images/dashboard-hero-new.webp'];
 $gallery = hotel_list($hotel['gallery_images'] ?? [], $fallbackImages);
 $heroImage = $hotel['main_image'] ?: ($gallery[0] ?? 'assets/images/home.webp');
 $rooms = $rooms ?: [[

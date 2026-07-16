@@ -4,7 +4,7 @@ function vt_trip_contact_config(): array
     return [
         'whatsappNumber' => '94776288279',
         'wechatId'       => 'Vandila Tours',
-        'wechatQr'       => 'assets/images/wechat-qr.jpeg',
+        'wechatQr'       => 'assets/images/wechat-qr.webp',
         'companyName'    => 'Vandila Tours',
     ];
 }
