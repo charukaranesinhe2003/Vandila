@@ -6,7 +6,7 @@ $storyTitle = $storyTitle ?? 'Explore by Story';
 ?>
 
 <?php if (!empty($stories)): ?>
-<section class="story-collections <?php echo htmlspecialchars($storySectionClass); ?>" aria-label="Featured story collections">
+<section class="story-collections <?php echo htmlspecialchars($storySectionClass); ?>" id="<?php echo htmlspecialchars($storySectionId ?? 'story-collections'); ?>" aria-label="Featured story collections">
     <div class="story-collections-head">
         <span><?php echo htmlspecialchars($storyKicker); ?></span>
         <h2><?php echo htmlspecialchars($storyTitle); ?></h2>

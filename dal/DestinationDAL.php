@@ -179,12 +179,12 @@ class DestinationDAL {
     private function defaultDestinations(): array {
         $home = 'assets/images/home.webp';
         $vertical = 'assets/images/home-vertical.webp';
-        $train = 'assets/images/summary-train.jpg';
-        $teaTrain = 'assets/images/train-photo.png';
-        $temple = 'assets/images/srilanka.jpg';
-        $lighthouse = 'assets/images/contact-lighthouse-hero.png';
-        $wild = 'assets/images/dashboard-hero-new.png';
-        $leopard = 'assets/images/tours/srilanka.jpg';
+        $train = 'assets/images/summary-train.webp';
+        $teaTrain = 'assets/images/train-photo.webp';
+        $temple = 'assets/images/srilanka.webp';
+        $lighthouse = 'assets/images/contact-lighthouse-hero.webp';
+        $wild = 'assets/images/dashboard-hero-new.webp';
+        $leopard = 'assets/images/tours/srilanka.webp';
 
         return [
             [
@@ -202,7 +202,7 @@ class DestinationDAL {
                 'quote_credit' => 'Climb with wonder.',
                 'quote_image' => $home,
                 'spotlight_title' => 'Sigiriya - The Lion Rock',
-                'spotlight_description' => 'Explore one of the worldâ€™s most iconic ancient sites, from royal palace ruins to breathtaking summit views.',
+                'spotlight_description' => 'Explore one of the world\'s most iconic ancient sites, from royal palace ruins to breathtaking summit views.',
                 'stat_one_value' => '200m',
                 'stat_one_label' => 'Height',
                 'stat_two_value' => '5th Century',
@@ -303,12 +303,12 @@ class DestinationDAL {
                 'region' => 'Southern Coast',
                 'category' => 'Beaches',
                 'best_for' => 'Beach, Marine Life',
-                'image_url' => 'assets/images/destinations/maldives.jpg',
-                'hero_image' => 'assets/images/destinations/maldives.jpg',
+                'image_url' => 'assets/images/destinations/maldives.webp',
+                'hero_image' => 'assets/images/destinations/maldives.webp',
                 'banner_image' => $lighthouse,
                 'quote_text' => 'Mirissa is where blue water, golden evenings, and easy days meet.',
                 'quote_credit' => 'Follow the coast.',
-                'quote_image' => 'assets/images/destinations/maldives.jpg',
+                'quote_image' => 'assets/images/destinations/maldives.webp',
                 'spotlight_title' => 'Mirissa - Whale Coast',
                 'spotlight_description' => 'Slow down with whale watching, beaches, surf, and coastal villages along the south.',
                 'stat_one_value' => 'Whales',
@@ -319,8 +319,8 @@ class DestinationDAL {
                 'stat_three_label' => 'Views',
                 'sort_order' => 5,
                 'is_featured' => 0,
-                'photos' => $this->photoSet('assets/images/destinations/maldives.jpg', $lighthouse, $vertical, $home, 'Mirissa Beach', 'Southern Coast'),
-                'tours' => $this->tourSet('Mirissa', 'assets/images/destinations/maldives.jpg', $lighthouse, $vertical, 'LKR 33,500')
+                'photos' => $this->photoSet('assets/images/destinations/maldives.webp', $lighthouse, $vertical, $home, 'Mirissa Beach', 'Southern Coast'),
+                'tours' => $this->tourSet('Mirissa', 'assets/images/destinations/maldives.webp', $lighthouse, $vertical, 'LKR 33,500')
             ],
             [
                 'slug' => 'yala-national-park',

@@ -1,8 +1,18 @@
 <?php
 // Function to determine if a menu item is active based on current page
 $current_page = basename($_SERVER['PHP_SELF']);
-function isActive($page, $current_page) {
-    return ($page == $current_page) ? 'active' : '';
+if (!function_exists('isActive')) {
+    function isActive($page, $current_page) {
+        return ($page == $current_page) ? 'active' : '';
+    }
+}
+if (!function_exists('vt_asset_url')) {
+    function vt_asset_url(string $relativePath): string {
+        $normalized = ltrim(str_replace('\\', '/', $relativePath), '/');
+        $absolute = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $normalized);
+        $version = is_file($absolute) ? (string) filemtime($absolute) : '1';
+        return $normalized . '?v=' . $version;
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -13,18 +23,20 @@ function isActive($page, $current_page) {
     <title><?php echo isset($page_title) && $page_title !== '' ? htmlspecialchars($page_title) : 'Vandila Tours - Explore the World with Confidence'; ?></title>
     <meta name="description" content="Plan unforgettable tours in Sri Lanka with Vandila Tours.">
     <meta name="robots" content="index,follow">
-    <link rel="icon" type="image/png" href="assets/images/logo.png">
+    <?php include __DIR__ . '/favicon.php'; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="all">
-    <link rel="stylesheet" href="assets/css/vandila.css?v=<?php echo time(); ?>">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(vt_asset_url('assets/css/vandila.css')); ?>">
     <?php if (!empty($extra_css) && is_array($extra_css)): ?>
         <?php foreach ($extra_css as $cssFile): ?>
-            <link rel="stylesheet" href="<?php echo htmlspecialchars($cssFile); ?>?v=<?php echo time(); ?>">
+            <link rel="stylesheet" href="<?php echo htmlspecialchars(vt_asset_url($cssFile)); ?>">
         <?php endforeach; ?>
     <?php endif; ?>
-    <link rel="stylesheet" href="assets/css/responsive.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(vt_asset_url('assets/css/responsive.css')); ?>">
 </head>
 <body<?php echo !empty($body_class) ? ' class="' . htmlspecialchars($body_class) . '"' : ''; ?>>
 
@@ -32,10 +44,8 @@ function isActive($page, $current_page) {
     <header class="main-header" id="mainHeader">
         <div class="container header-inner">
             <a href="index.php" class="logo">
-                <!-- logo2.png: shown only when header is transparent (over hero) -->
-                <img src="assets/images/logo2.png" alt="Vandila Tours Logo" class="logo-transparent">
-                <!-- logo.png: shown only when header is solid (after scrolling) -->
-                <img src="assets/images/logo.png" alt="Vandila Tours Logo" class="logo-solid">
+                <img src="assets/images/logo2.png" alt="Vandila Tours Logo" class="logo-transparent" width="168" height="95" decoding="async">
+                <img src="assets/images/logo.png" alt="Vandila Tours Logo" class="logo-solid" width="168" height="95" decoding="async">
             </a>
 
             <button class="mobile-menu-btn" type="button" aria-label="Toggle menu" aria-controls="primaryNav" aria-expanded="false">
@@ -59,9 +69,9 @@ function isActive($page, $current_page) {
     </header>
 
     <script>
-        // Header scroll effect
         (function() {
             var header = document.getElementById('mainHeader');
+            if (!header) return;
             var isHomePage = document.body.classList.contains('page-home');
             var lastScrollY = 0;
             var ticking = false;
@@ -70,23 +80,10 @@ function isActive($page, $current_page) {
                 lastScrollY = window.scrollY || window.pageYOffset || 0;
                 if (!ticking) {
                     requestAnimationFrame(function() {
-                        // Standard scrolled class for compact header
-                        if (lastScrollY > 50) {
-                            header.classList.add('scrolled');
-                        } else {
-                            header.classList.remove('scrolled');
-                        }
-
-                        // Home page: transparent → solid header transition
+                        header.classList.toggle('scrolled', lastScrollY > 50);
                         if (isHomePage) {
-                            var heroHeight = window.innerHeight * 0.65;
-                            if (lastScrollY > heroHeight) {
-                                document.body.classList.add('header-solid');
-                            } else {
-                                document.body.classList.remove('header-solid');
-                            }
+                            document.body.classList.toggle('header-solid', lastScrollY > window.innerHeight * 0.65);
                         }
-
                         ticking = false;
                     });
                     ticking = true;
@@ -94,7 +91,6 @@ function isActive($page, $current_page) {
             }
 
             window.addEventListener('scroll', onScroll, { passive: true });
-            // Run once on load
             onScroll();
         })();
     </script>

@@ -1,5 +1,20 @@
 <footer class="main-footer">
-    <div class="container">
+    <div class="footer-newsletter-band">
+        <div class="container footer-newsletter-inner">
+            <div class="footer-newsletter-copy">
+                <span class="footer-kicker">Stay inspired</span>
+                <h3>Travel ideas, offers &amp; island stories</h3>
+                <p>Subscribe for curated Sri Lanka inspiration and exclusive updates.</p>
+            </div>
+            <form class="newsletter-form" id="footerNewsletterForm">
+                <label class="sr-only" for="newsletterEmail">Email address</label>
+                <input type="email" name="email" id="newsletterEmail" placeholder="Enter your email" required autocomplete="email">
+                <button type="submit" aria-label="Subscribe">Subscribe <i class="fas fa-arrow-right"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container footer-main">
         <div class="footer-grid">
             <div class="footer-brand">
                 <a href="index.php" class="footer-logo">
@@ -7,15 +22,15 @@
                 </a>
                 <p class="footer-desc">Your trusted travel partner in Sri Lanka. We create journeys that inspire, connect and last a lifetime.</p>
                 <div class="social-links">
-                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
-                    <a href="#" aria-label="TripAdvisor"><i class="fab fa-tripadvisor"></i></a>
+                    <a href="https://www.facebook.com/vandilatours" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/vandilatours/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.tiktok.com/@vandilatours" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                    <a href="https://www.youtube.com/@vandilatours" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
                 </div>
             </div>
 
             <div class="footer-col">
-                <h4>QUICK LINKS</h4>
+                <h4>Explore</h4>
                 <ul>
                     <li><a href="index.php">Home</a></li>
                     <li><a href="about.php">About Us</a></li>
@@ -27,33 +42,37 @@
             </div>
 
             <div class="footer-col">
-                <h4>INFORMATION</h4>
+                <h4>Information</h4>
                 <ul>
-                    <li><a href="#">Travel Guide</a></li>
-                    <li><a href="#">FAQs</a></li>
-                    <li><a href="terms.php">Terms & Conditions</a></li>
+                    <li><a href="travel-guide.php">Travel Guide</a></li>
+                    <li><a href="faqs.php">FAQs</a></li>
+                    <li><a href="terms.php">Terms &amp; Conditions</a></li>
                     <li><a href="privacy.php">Privacy Policy</a></li>
-                    <li><a href="#">Sitemap</a></li>
+                    <li><a href="sitemap.php">Sitemap</a></li>
                 </ul>
             </div>
 
-            <div class="footer-col">
-                <h4>CONTACT US</h4>
+            <div class="footer-col footer-contact">
+                <h4>Contact</h4>
                 <ul>
-                    <li><i class="fas fa-phone"></i><a href="tel:+94776288279">+94776288279</a></li>
-                    <li><i class="fas fa-envelope"></i><a href="mailto:samithsisira1972@gmail.com">samithsisira1972@gmail.com</a></li>
-                    <li><i class="fab fa-whatsapp"></i><a href="https://wa.me/94776288279" target="_blank" rel="noopener">WhatsApp: +94776288279</a></li>
-                    <li><i class="fab fa-weixin"></i><a href="assets/images/wechat-qr.jpeg" target="_blank" rel="noopener">WeChat QR</a></li>
+                    <li>
+                        <i class="fas fa-phone" aria-hidden="true"></i>
+                        <a href="tel:+94776288279">+94 77 628 8279</a>
+                    </li>
+                    <li>
+                        <i class="fas fa-envelope" aria-hidden="true"></i>
+                        <a href="mailto:samithsisira1972@gmail.com">samithsisira1972@gmail.com</a>
+                    </li>
+                    <li>
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                        <a href="https://wa.me/94776288279" target="_blank" rel="noopener">Chat on WhatsApp</a>
+                    </li>
+                    <li>
+                        <i class="fab fa-weixin" aria-hidden="true"></i>
+                        <a href="assets/images/wechat-qr.webp" target="_blank" rel="noopener">WeChat QR</a>
+                    </li>
                 </ul>
-            </div>
 
-            <div class="footer-col">
-                <h4>NEWSLETTER</h4>
-                <p style="font-size: 0.85rem; color: #999; margin-bottom: 10px;">Subscribe for travel inspiration, special offers & updates.</p>
-                <form class="newsletter-form" id="footerNewsletterForm">
-                    <input type="email" name="email" id="newsletterEmail" placeholder="Enter your email" required>
-                    <button type="submit" aria-label="Subscribe"><i class="fas fa-paper-plane"></i></button>
-                </form>
                 <label class="footer-currency">
                     <span>Currency</span>
                     <select data-currency-select aria-label="Currency">
@@ -66,10 +85,12 @@
                 </label>
             </div>
         </div>
+    </div>
 
-        <div class="footer-bottom">
+    <div class="footer-bottom-wrap">
+        <div class="container footer-bottom">
             <p>&copy; <?php echo date('Y'); ?> Vandila Tours (Pvt) Ltd. All Rights Reserved.</p>
-            <p>Designed with <i class="fas fa-heart" style="color: #cfa15a;"></i> in Sri Lanka</p>
+            <p>Designed with <i class="fas fa-heart" aria-hidden="true"></i> in Sri Lanka</p>
         </div>
     </div>
 </footer>
@@ -81,9 +102,9 @@ window.VandilaCurrency = <?php echo json_encode(vt_currency_service()->payload(f
 window.VandilaCurrency.endpoint = 'api_currency.php';
 window.VandilaTripContactConfig = <?php echo json_encode(vt_trip_contact_config()); ?>;
 </script>
-<script src="assets/js/currency.js?v=<?php echo time(); ?>"></script>
-<script src="assets/js/trip-contact.js?v=<?php echo time(); ?>"></script>
-<script src="assets/js/responsive.js?v=<?php echo time(); ?>"></script>
+<script src="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/js/currency.js') : 'assets/js/currency.js'); ?>" defer></script>
+<script src="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/js/trip-contact.js') : 'assets/js/trip-contact.js'); ?>" defer></script>
+<script src="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/js/responsive.js') : 'assets/js/responsive.js'); ?>" defer></script>
 <script>
 (function() {
     var form = document.getElementById('footerNewsletterForm');
@@ -108,7 +129,7 @@ window.VandilaTripContactConfig = <?php echo json_encode(vt_trip_contact_config(
                 showNewsletterToast(data.message || 'Subscribed successfully!');
                 if (data.success) {
                     form.reset();
-                    btn.innerHTML = '<i class="fas fa-check"></i>';
+                    btn.innerHTML = '<i class="fas fa-check"></i> Subscribed';
                     setTimeout(function() { btn.innerHTML = originalBtnHtml; btn.disabled = false; }, 3000);
                 } else {
                     btn.innerHTML = originalBtnHtml; btn.disabled = false;
@@ -148,7 +169,6 @@ window.VandilaTripContactConfig = <?php echo json_encode(vt_trip_contact_config(
         
         container.appendChild(toastEl);
         
-        // Automatically disappear after 3 seconds
         setTimeout(function() {
             toastEl.classList.remove('show');
             setTimeout(function() { toastEl.remove(); }, 300);

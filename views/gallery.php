@@ -3,34 +3,54 @@ $body_class = 'page-gallery';
 $page_title = 'Gallery - Vandila Tours';
 $extra_css = ['assets/css/gallery.css'];
 $activeCategory = $selectedCategory ?: 'All';
+$e = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+$heroImage = 'assets/images/gallery/gal-hero.webp';
+$totalPhotos = is_array($galleryImages ?? null) ? count($galleryImages) : 0;
 
 include_once __DIR__ . '/partials/header.php';
 ?>
 
 <main>
-    <section class="gallery-hero" style="background-image: url('assets/images/seabeauty.webp');">
+    <section class="gallery-hero is-ready">
+        <div class="gallery-hero-bg" style="background-image:url('<?= $e($heroImage) ?>');"></div>
         <div class="gallery-hero-overlay"></div>
+        <div class="gallery-hero-glow" aria-hidden="true"></div>
         <div class="container gallery-hero-content">
-            <span>SRI LANKA THROUGH OUR LENS</span>
-            <h1>Moments from<br><em>Sri Lanka</em></h1>
-            <p>Discover the island's breathtaking beauty through curated travel photography. From golden beaches to ancient wonders, every frame tells a story.</p>
+            <span class="gallery-hero-kicker gal-anim" data-anim="fade-up">Sri Lanka through our lens</span>
+            <h1 class="gal-anim" data-anim="fade-up" data-delay="80">Moments from<br>the Island</h1>
+            <div class="gallery-gold-line gal-anim" data-anim="line" data-delay="140"></div>
+            <p class="gal-anim" data-anim="fade-up" data-delay="180">Beaches, wildlife, tea country, and ancient wonders — curated travel photography from journeys across Sri Lanka.</p>
+            <div class="gallery-hero-actions gal-anim" data-anim="fade-up" data-delay="240">
+                <a class="gallery-gold-btn" href="#gallery-grid">Browse Gallery <i class="fas fa-arrow-right"></i></a>
+                <a class="gallery-ghost-btn" href="#story-collections">Explore Stories</a>
+            </div>
         </div>
+        <div class="gallery-hero-scroll" aria-hidden="true"><span></span></div>
     </section>
 
     <section class="gallery-main" id="gallery-grid">
         <div class="container">
-            <nav class="gallery-filters" aria-label="Gallery filters">
-                <a href="gallery.php" class="<?php echo strcasecmp($activeCategory, 'All') === 0 ? 'active' : ''; ?>">All</a>
+            <div class="gallery-intro gal-anim" data-anim="fade-up">
+                <span class="gallery-eyebrow">Photo collection</span>
+                <h2>Island Frames Worth Keeping</h2>
+                <div class="gallery-small-line"></div>
+                <p>Filter by mood and place, then open any image for the full story behind the frame.</p>
+            </div>
+
+            <nav class="gallery-filters gal-anim" data-anim="fade-up" data-delay="80" aria-label="Gallery filters">
+                <a href="gallery.php#gallery-grid" class="<?= strcasecmp($activeCategory, 'All') === 0 ? 'active' : '' ?>">All</a>
                 <?php
                 $preferred = ['Beaches', 'Wildlife', 'Culture', 'Landscapes', 'Tea Country', 'Adventure', 'Sunsets'];
                 $orderedCategories = array_values(array_unique(array_merge($preferred, $galleryCategories ?? [])));
                 foreach ($orderedCategories as $category):
                 ?>
-                    <a href="gallery.php?category=<?php echo urlencode($category); ?>" class="<?php echo strcasecmp($activeCategory, $category) === 0 ? 'active' : ''; ?>"><?php echo htmlspecialchars($category); ?></a>
+                    <a href="gallery.php?category=<?= urlencode($category) ?>#gallery-grid" class="<?= strcasecmp($activeCategory, $category) === 0 ? 'active' : '' ?>"><?= $e($category) ?></a>
                 <?php endforeach; ?>
             </nav>
 
-            <div class="gallery-masonry" aria-label="Sri Lanka gallery">
+            <p class="gallery-count gal-anim" data-anim="fade-up"><?= (int)$totalPhotos ?> photo<?= $totalPhotos === 1 ? '' : 's' ?><?= strcasecmp($activeCategory, 'All') !== 0 ? ' in ' . $e($activeCategory) : '' ?></p>
+
+            <div class="gallery-masonry gal-anim" data-anim="fade-up" data-delay="100" aria-label="Sri Lanka gallery">
                 <?php foreach (($galleryColumns ?? []) as $column): ?>
                     <div class="gallery-column">
                         <?php foreach ($column as $image): ?>
@@ -41,21 +61,23 @@ include_once __DIR__ . '/partials/header.php';
                             <button
                                 type="button"
                                 class="gallery-tile"
-                                style="--tile-pad: <?php echo number_format($padding, 2); ?>%;"
-                                data-name="<?php echo htmlspecialchars($image['name']); ?>"
-                                data-category="<?php echo htmlspecialchars($image['category']); ?>"
-                                data-location="<?php echo htmlspecialchars($image['location']); ?>"
-                                data-description="<?php echo htmlspecialchars($image['description']); ?>"
-                                data-image="<?php echo htmlspecialchars($image['image_path']); ?>"
-                                data-story="<?php echo htmlspecialchars($image['story_topic'] ?? ''); ?>"
-                                data-story-url="<?php echo !empty($image['story_slug']) ? 'gallery-story.php?story=' . urlencode($image['story_slug']) : ''; ?>"
+                                style="--tile-pad: <?= number_format($padding, 2) ?>%;"
+                                data-name="<?= $e($image['name']) ?>"
+                                data-category="<?= $e($image['category']) ?>"
+                                data-location="<?= $e($image['location']) ?>"
+                                data-description="<?= $e($image['description']) ?>"
+                                data-image="<?= $e($image['image_path']) ?>"
+                                data-story="<?= $e($image['story_topic'] ?? '') ?>"
+                                data-story-url="<?= !empty($image['story_slug']) ? 'gallery-story.php?story=' . urlencode($image['story_slug']) : '' ?>"
                             >
                                 <span class="tile-ratio">
-                                    <img src="<?php echo htmlspecialchars($image['image_path']); ?>" alt="<?php echo htmlspecialchars($image['name']); ?>">
+                                    <img src="<?= $e($image['image_path']) ?>" alt="<?= $e($image['name']) ?>" loading="lazy" decoding="async">
                                     <span class="tile-shade"></span>
-                                    <?php if (!empty($image['location']) && in_array($image['name'], ['Sigiriya Rock Fortress', 'Nuwara Eliya Tea Country', 'Kitulgala Rafting'], true)): ?>
-                                        <span class="tile-caption"><i class="fas fa-location-dot"></i><strong><?php echo htmlspecialchars($image['name']); ?></strong><small><?php echo htmlspecialchars($image['location']); ?></small></span>
-                                    <?php endif; ?>
+                                    <span class="tile-caption">
+                                        <i class="fas fa-location-dot"></i>
+                                        <strong><?= $e($image['name']) ?></strong>
+                                        <small><?= $e($image['location']) ?></small>
+                                    </span>
                                 </span>
                             </button>
                         <?php endforeach; ?>
@@ -63,12 +85,41 @@ include_once __DIR__ . '/partials/header.php';
                 <?php endforeach; ?>
             </div>
 
+            <?php if (empty($galleryImages)): ?>
+                <div class="gallery-empty">
+                    <i class="fas fa-camera"></i>
+                    <h3>No photos in this category yet</h3>
+                    <p>Try another filter to discover more island frames.</p>
+                    <a class="gallery-gold-btn" href="gallery.php#gallery-grid">View all photos</a>
+                </div>
+            <?php endif; ?>
+
             <?php
                 $storyCollections = $galleryStories ?? [];
+                $storySectionClass = 'gallery-story-block';
+                $storyKicker = 'Featured collections';
+                $storyTitle = 'Explore by Story';
                 include __DIR__ . '/partials/story-collections.php';
             ?>
         </div>
     </section>
+
+    <section class="gallery-cta">
+        <div class="container">
+            <div class="gallery-cta-inner gal-anim" data-anim="scale-in">
+                <div class="gallery-cta-copy">
+                    <span class="gallery-eyebrow light">Create your own frames</span>
+                    <h2>Ready to See Sri Lanka for Yourself?</h2>
+                    <div class="gallery-small-line light"></div>
+                    <p>Turn these moments into your itinerary — beaches, wildlife, heritage, and hill country, planned with local care.</p>
+                    <div class="gallery-cta-actions">
+                        <a class="gallery-gold-btn" href="tours.php">Browse Tours <i class="fas fa-arrow-right"></i></a>
+                        <a class="gallery-outline-btn" href="customize-tour.php">Plan a Custom Trip</a>
+                    </div>
+                </div>
+                <div class="gallery-cta-media" style="background-image:url('assets/images/gallery/gal-cta.webp');" role="img" aria-label="Tea country landscape in Sri Lanka"></div>
+            </div>
+        </div>
     </section>
 </main>
 
@@ -86,8 +137,6 @@ include_once __DIR__ . '/partials/header.php';
         </div>
     </div>
 </div>
-
-<?php include_once __DIR__ . '/partials/footer.php'; ?>
 
 <script>
 (function () {
@@ -129,5 +178,27 @@ include_once __DIR__ . '/partials/header.php';
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && !modal.hidden) closeModal();
     });
+
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var items = Array.prototype.slice.call(document.querySelectorAll('.page-gallery .gal-anim'));
+    function reveal(el) {
+        var delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+        window.setTimeout(function () { el.classList.add('is-in'); }, reduced ? 0 : delay);
+    }
+    if (!('IntersectionObserver' in window) || reduced) {
+        items.forEach(function (el) { el.classList.add('is-in'); });
+        return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            reveal(entry.target);
+            io.unobserve(entry.target);
+        });
+    }, { threshold: 0.14, rootMargin: '0px 0px -36px 0px' });
+    items.forEach(function (el) { io.observe(el); });
+    document.querySelectorAll('.gallery-hero .gal-anim').forEach(reveal);
 })();
 </script>
+
+<?php include_once __DIR__ . '/partials/footer.php'; ?>

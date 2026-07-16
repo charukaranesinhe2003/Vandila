@@ -1,10 +1,26 @@
 <?php
 $body_class = 'page-home';
 $page_title = 'Vandila Tours - Island of Wonders, Memories for Life';
+$extra_css = ['assets/css/experiences.css'];
 include_once __DIR__ . '/../helpers/ImageHelper.php';
 
-$hero_bg_desktop = ImageHelper::getWebpPath('assets/images/home.webp'); 
-$hero_bg_mobile = ImageHelper::getWebpPath('assets/images/home-vertical.webp'); 
+$heroBannerDir = __DIR__ . '/../assets/images/home-banner';
+$heroBannerFiles = [
+    'banner-1.webp',
+    'banner-2.webp',
+    'banner-3.webp',
+    'banner-4.webp',
+];
+$heroBanners = [];
+foreach ($heroBannerFiles as $file) {
+    $absolute = $heroBannerDir . DIRECTORY_SEPARATOR . $file;
+    if (is_file($absolute)) {
+        $heroBanners[] = 'assets/images/home-banner/' . $file;
+    }
+}
+if (!$heroBanners) {
+    $heroBanners[] = ImageHelper::getWebpPath('assets/images/home.webp');
+}
 
 include_once __DIR__ . '/partials/header.php';
 ?>
@@ -14,24 +30,9 @@ include_once __DIR__ . '/partials/header.php';
     position: relative;
     z-index: 1;
 }
-.hero-parallax-bg {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-    background-image: url('<?php echo htmlspecialchars($hero_bg_desktop); ?>');
-    background-size: cover;
-    background-position: center;
-}
-@media (max-width: 768px) {
-    .hero-parallax-bg {
-        background-image: url('<?php echo htmlspecialchars($hero_bg_mobile); ?>'), url('<?php echo htmlspecialchars($hero_bg_desktop); ?>');
-    }
-}
 .hero-parallax-content {
     position: relative;
+    z-index: 2;
 }
 </style>
 
@@ -51,11 +52,9 @@ include_once __DIR__ . '/partials/header.php';
         }
 
         function updateIntroProgress() {
-            // Scroll distance needed to complete the intro reveal
             var maxReveal = window.innerWidth <= 768 ? 140 : 220;
             var scrollY = Math.max(0, lastScrollY);
             var rawProgress = Math.min(1, scrollY / maxReveal);
-            // Apply easing for smooth, natural feel
             var progress = easeOutQuad(rawProgress);
 
             root.style.setProperty('--intro-progress', progress.toFixed(4));
@@ -102,20 +101,62 @@ include_once __DIR__ . '/partials/header.php';
             setViewportHeight();
             lastScrollY = window.scrollY || window.pageYOffset || 0;
             updateIntroProgress();
-            document.body.classList.add('home-ready');
+            document.body.classList.add('is-ready');
+
+            var slides = Array.prototype.slice.call(document.querySelectorAll('[data-hero-slide]'));
+            var dots = Array.prototype.slice.call(document.querySelectorAll('[data-hero-dot]'));
+            if (slides.length < 2) return;
+
+            var index = 0;
+            var timer = null;
+            var swapEvery = 5500;
+
+            function goTo(next) {
+                slides[index].classList.remove('is-active');
+                if (dots[index]) dots[index].classList.remove('is-active');
+                index = (next + slides.length) % slides.length;
+                slides[index].classList.add('is-active');
+                if (dots[index]) dots[index].classList.add('is-active');
+            }
+
+            function start() {
+                clearInterval(timer);
+                timer = setInterval(function () {
+                    goTo(index + 1);
+                }, swapEvery);
+            }
+
+            dots.forEach(function (dot, i) {
+                dot.addEventListener('click', function () {
+                    goTo(i);
+                    start();
+                });
+            });
+
+            document.querySelector('[data-hero-prev]')?.addEventListener('click', function () {
+                goTo(index - 1);
+                start();
+            });
+            document.querySelector('[data-hero-next]')?.addEventListener('click', function () {
+                goTo(index + 1);
+                start();
+            });
+
+            start();
         });
     })();
 </script>
 
 <div class="hero-parallax-wrapper">
-    <!-- STICKY BACKGROUND LAYER -->
-    <div class="hero-parallax-bg">
+    <div class="hero-parallax-bg home-hero-slideshow" aria-hidden="true">
+        <?php foreach ($heroBanners as $i => $bannerSrc): ?>
+            <div class="home-hero-slide<?= $i === 0 ? ' is-active' : '' ?>" data-hero-slide style="background-image:url('<?= htmlspecialchars($bannerSrc) ?>?v=1');"></div>
+        <?php endforeach; ?>
         <div class="hero-overlay"></div>
+        <div class="home-hero-glow"></div>
     </div>
 
-    <!-- CONTENT THAT SCROLLS OVER THE BACKGROUND -->
     <div class="hero-parallax-content">
-        <!-- HERO SECTION -->
         <section class="hero hero-intro">
             <div class="container">
                 <div class="hero-content">
@@ -126,6 +167,18 @@ include_once __DIR__ . '/partials/header.php';
                         <a href="tours.php" class="hero-btn-primary">Explore Tours <i class="fas fa-chevron-right"></i></a>
                         <a href="customize-tour.php" class="hero-btn-secondary">Custom Trip Planner <i class="far fa-edit"></i></a>
                     </div>
+
+                    <?php if (count($heroBanners) > 1): ?>
+                    <div class="home-hero-controls" aria-label="Banner slideshow controls">
+                        <button type="button" class="home-hero-nav" data-hero-prev aria-label="Previous banner"><i class="fas fa-chevron-left"></i></button>
+                        <div class="home-hero-dots">
+                            <?php foreach ($heroBanners as $i => $bannerSrc): ?>
+                                <button type="button" class="home-hero-dot<?= $i === 0 ? ' is-active' : '' ?>" data-hero-dot="<?= (int)$i ?>" aria-label="Show banner <?= (int)$i + 1 ?>"></button>
+                            <?php endforeach; ?>
+                        </div>
+                        <button type="button" class="home-hero-nav" data-hero-next aria-label="Next banner"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </section>
@@ -179,7 +232,7 @@ include_once __DIR__ . '/partials/header.php';
 </div> <!-- /hero-parallax-wrapper -->
 
 <!-- FEATURED TOURS -->
-<section class="section-padding">
+<section class="section-padding home-section home-featured-tours scroll-reveal">
     <div class="container">
         <div class="section-header">
             <div>
@@ -226,7 +279,7 @@ include_once __DIR__ . '/partials/header.php';
                 ?>
                 <div class="tour-card" onclick="window.location.href='tour-details.php?id=<?= $tour['id'] ?>'" style="cursor: pointer;">
                     <div class="tour-img">
-                        <img src="<?= htmlspecialchars($tour['cover_image'] ?? 'assets/images/placeholder.jpg') ?>" alt="<?= htmlspecialchars($tour['title']) ?>">
+                        <img src="<?= htmlspecialchars($tour['cover_image'] ?? 'assets/images/home.webp') ?>" alt="<?= htmlspecialchars($tour['title']) ?>">
                         <span class="tour-tag" style="<?= $tagStyle ?>"><?= $tagLabel ?></span>
                     </div>
                     <div class="tour-content">
@@ -248,7 +301,7 @@ include_once __DIR__ . '/partials/header.php';
 </section>
 
 <!-- TOP DESTINATIONS -->
-<section class="section-padding">
+<section class="section-padding home-section home-destinations scroll-reveal">
     <div class="container">
         <div class="section-header">
             <div>
@@ -265,7 +318,7 @@ include_once __DIR__ . '/partials/header.php';
                 foreach ($destRows as $dest): 
                     if ($count >= 7) break; // Display only up to 7 destinations in this grid
                     $isLarge = ($count === 0);
-                    $imgUrl = !empty($dest['image_url']) ? htmlspecialchars($dest['image_url']) : 'assets/images/hero-bg.jpg';
+                    $imgUrl = !empty($dest['image_url']) ? htmlspecialchars($dest['image_url']) : 'assets/images/hero-bg.webp';
                     $toursUrl = 'tours.php?destination=' . urlencode($dest['name']);
                 ?>
                 <div class="dest-card <?= $isLarge ? 'large' : '' ?>" onclick="window.location.href='<?= $toursUrl ?>'" style="cursor: pointer;">
@@ -287,7 +340,7 @@ include_once __DIR__ . '/partials/header.php';
 </section>
 
 <!-- WHY CHOOSE US -->
-<section class="section-padding">
+<section class="section-padding home-section home-why scroll-reveal">
     <div class="container">
         <div class="why-section">
             <div class="why-left">
@@ -335,12 +388,12 @@ include_once __DIR__ . '/partials/header.php';
 </section>
 
 <?php
-    $storySectionClass = 'home-story-collections';
+    $storySectionClass = 'home-story-collections home-section scroll-reveal';
     include __DIR__ . '/partials/story-collections.php';
 ?>
 
 <!-- CURATED EXPERIENCES -->
-<section class="experiences-wrap">
+<section class="experiences-wrap home-section home-experiences scroll-reveal">
     <div class="container exp-container">
         <div class="exp-title">
             <span class="eyebrow">CURATED EXPERIENCES</span>
@@ -383,20 +436,71 @@ include_once __DIR__ . '/partials/header.php';
                     <p>Relax, rejuvenate & restore</p>
                 </div>
             </div>
+            <div class="exp-item">
+                <div class="exp-icon"><i class="fas fa-paw"></i></div>
+                <div>
+                    <h4>Wildlife Safaris</h4>
+                    <p>Leopards, elephants & birdlife</p>
+                </div>
+            </div>
+            <div class="exp-item">
+                <div class="exp-icon"><i class="fas fa-umbrella-beach"></i></div>
+                <div>
+                    <h4>Beach Escapes</h4>
+                    <p>Golden shores & coastal sunsets</p>
+                </div>
+            </div>
+            <div class="exp-item">
+                <div class="exp-icon"><i class="fas fa-landmark"></i></div>
+                <div>
+                    <h4>Heritage Trails</h4>
+                    <p>Ancient cities & sacred temples</p>
+                </div>
+            </div>
+            <div class="exp-item">
+                <div class="exp-icon"><i class="fas fa-utensils"></i></div>
+                <div>
+                    <h4>Culinary Journeys</h4>
+                    <p>Spice gardens & local flavors</p>
+                </div>
+            </div>
+            <div class="exp-item">
+                <div class="exp-icon"><i class="fas fa-mountain"></i></div>
+                <div>
+                    <h4>Hiking & Treks</h4>
+                    <p>Peaks, viewpoints & trails</p>
+                </div>
+            </div>
+            <div class="exp-item">
+                <div class="exp-icon"><i class="fas fa-house-user"></i></div>
+                <div>
+                    <h4>Village Experiences</h4>
+                    <p>Stay with locals & live the culture</p>
+                </div>
+            </div>
+            <div class="exp-item">
+                <div class="exp-icon"><i class="fas fa-camera"></i></div>
+                <div>
+                    <h4>Photography Tours</h4>
+                    <p>Capture Sri Lanka’s best moments</p>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
 <!-- TRAVELER STORIES -->
-<section class="section-padding">
-    <div class="container stories-container">
-        <div class="stories-title">
-            <span class="eyebrow">TRAVELER STORIES</span>
-            <h2 class="section-title">Loved by Travelers<br>Around the World</h2>
-            <a href="experiences.php" class="btn btn-outline-dark" style="margin-top: 15px;">View All Reviews</a>
+<section class="section-padding home-section home-stories scroll-reveal">
+    <div class="container">
+        <div class="home-stories-header">
+            <div>
+                <span class="eyebrow">TRAVELER STORIES</span>
+                <h2 class="section-title">Loved by Travelers<br>Around the World</h2>
+            </div>
+            <a href="experiences.php" class="btn btn-outline-dark">View All Reviews</a>
         </div>
-        
-        <div class="stories-carousel" style="display: block; min-width: 0; flex: 1;">
+
+        <div class="home-stories-carousel">
             <?php
             if (!isset($e)) {
                 $e = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
@@ -421,20 +525,19 @@ include_once __DIR__ . '/partials/header.php';
                     return array_values(array_unique(array_filter($photos)));
                 };
             }
+            $homeStoryCount = count($homeExperiences ?? []);
             ?>
-            <link rel="stylesheet" href="assets/css/experiences.css?v=<?= time() ?>">
-            <div class="featured-slider" data-featured-slider>
-                <?php foreach (($homeExperiences ?? []) as $featuredExperience): 
+
+            <div class="featured-slider home-stories-slider" data-featured-slider>
+                <?php foreach (($homeExperiences ?? []) as $featuredExperience):
                     $featurePhotos = $getValidExperiencePhotos($featuredExperience);
                     $featureCover = $featurePhotos[0] ?? '';
-                    $payload = $storyPayload($featuredExperience);
                     $date = $featuredExperience['trip_date'] ?: ($featuredExperience['published_at'] ?? $featuredExperience['created_at'] ?? '');
                 ?>
-                <article class="featured-story home-featured-story" data-experience-card data-experience='<?= $e(json_encode($payload, JSON_HEX_APOS | JSON_HEX_QUOT)) ?>'>
-                    <button type="button" class="story-card__open" data-open-story aria-label="Read full story: <?= $e($featuredExperience['title']) ?>"></button>
+                <article class="featured-story home-featured-story">
                     <div class="featured-story__media">
                         <?php if ($featureCover): ?>
-                            <img src="<?= $e($featureCover) ?>" alt="<?= $e($featuredExperience['title']) ?>" loading="lazy" decoding="async">
+                            <img src="<?= $e($featureCover) ?>?v=10" alt="<?= $e($featuredExperience['title']) ?>" loading="eager" decoding="async">
                         <?php else: ?>
                             <div class="featured-fallback"><i class="fas fa-compass"></i><span><?= $e($featuredExperience['destination'] ?? 'Sri Lanka') ?></span></div>
                         <?php endif; ?>
@@ -442,10 +545,10 @@ include_once __DIR__ . '/partials/header.php';
                     <div class="featured-story__copy">
                         <span class="story-category"><?= $e($featuredExperience['destination'] ?? 'Sri Lanka') ?> · <?= $e($featuredExperience['trip_type'] ?? 'Traveler') ?></span>
                         <div class="featured-rating">
-                            <span><?= str_repeat('★', (int)$featuredExperience['rating']) ?></span> <?= number_format((float)$featuredExperience['rating'], 1) ?>
+                            <span><?= str_repeat('★', max(1, min(5, (int)$featuredExperience['rating']))) ?></span> <?= number_format((float)$featuredExperience['rating'], 1) ?>
                         </div>
                         <h3><?= $e($featuredExperience['title']) ?></h3>
-                        <blockquote style="margin: 15px 0; font-size: 0.95rem; line-height: 1.6;">“<?= $e($featuredExperience['highlight'] ?: mb_substr($featuredExperience['story'], 0, 180)) ?><?= mb_strlen($featuredExperience['story']) > 180 ? '…' : '' ?>”</blockquote>
+                        <blockquote>“<?= $e($featuredExperience['highlight'] ?: mb_substr((string)$featuredExperience['story'], 0, 180)) ?><?= mb_strlen((string)$featuredExperience['story']) > 180 ? '…' : '' ?>”</blockquote>
                         <div class="featured-traveler">
                             <span class="traveler-avatar"><?= $e($initials($featuredExperience['full_name'])) ?></span>
                             <span>
@@ -453,87 +556,70 @@ include_once __DIR__ . '/partials/header.php';
                                 <small><?= $e($featuredExperience['country']) ?><?= $date ? ' · ' . $e(date('M Y', strtotime($date))) : '' ?></small>
                             </span>
                         </div>
-                        <button class="story-text-link" type="button" data-open-story>Read Full Story <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </article>
                 <?php endforeach; ?>
             </div>
-            
-            <?php if (count($homeExperiences ?? []) > 1): ?>
-            <div class="featured-slider-dots">
-                <?php foreach (($homeExperiences ?? []) as $index => $exp): ?>
-                <span class="<?= $index === 0 ? 'is-active' : '' ?>" data-featured-dot="<?= $index ?>" aria-label="Go to slide <?= $index + 1 ?>"></span>
-                <?php endforeach; ?>
+
+            <?php if ($homeStoryCount > 1): ?>
+            <div class="home-stories-nav">
+                <button type="button" class="home-stories-arrow" data-stories-prev aria-label="Previous story"><i class="fas fa-chevron-left"></i></button>
+                <div class="featured-slider-dots home-stories-dots">
+                    <?php foreach (($homeExperiences ?? []) as $index => $exp): ?>
+                    <span class="<?= $index === 0 ? 'is-active' : '' ?>" data-featured-dot="<?= $index ?>" aria-label="Go to slide <?= $index + 1 ?>"></span>
+                    <?php endforeach; ?>
+                </div>
+                <button type="button" class="home-stories-arrow" data-stories-next aria-label="Next story"><i class="fas fa-chevron-right"></i></button>
             </div>
             <?php endif; ?>
-            
 
-            
-            <script src="assets/js/experiences.js?v=<?= time() ?>"></script>
-        </div>
-    </div>
-</section>
+            <script src="assets/js/experiences.js?v=<?= @filemtime(__DIR__.'/../assets/js/experiences.js') ?: 1 ?>" defer></script>
+            <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var slider = document.querySelector('.home-stories-slider[data-featured-slider]');
+                if (!slider) return;
+                var dots = Array.prototype.slice.call(document.querySelectorAll('.home-stories-dots [data-featured-dot]'));
+                var prev = document.querySelector('[data-stories-prev]');
+                var next = document.querySelector('[data-stories-next]');
+                if (!dots.length) return;
 
-<!-- GALLERY -->
-<section class="section-padding" style="padding-top: 0;">
-    <div class="container">
-        <div class="section-header">
-            <div>
-                <span class="eyebrow">GALLERY</span>
-                <h2 class="section-title" style="margin-bottom:0;">Moments from Sri Lanka</h2>
-            </div>
-            <a href="gallery.php" class="btn btn-outline-dark">View Gallery</a>
+                function slideWidth() {
+                    return slider.clientWidth + 20;
+                }
+                function goTo(index) {
+                    var i = (index + dots.length) % dots.length;
+                    slider.scrollTo({ left: i * slideWidth(), behavior: 'smooth' });
+                }
+                function currentIndex() {
+                    return Math.round(slider.scrollLeft / slideWidth());
+                }
+                prev && prev.addEventListener('click', function () { goTo(currentIndex() - 1); });
+                next && next.addEventListener('click', function () { goTo(currentIndex() + 1); });
+            });
+            </script>
         </div>
-    </div>
-    <div class="gallery-grid home-gallery-flip-grid" data-gallery-pool='<?= htmlspecialchars(json_encode(array_values($homeGalleryImages ?? [])), ENT_QUOTES, 'UTF-8') ?>'>
-        <?php foreach (array_slice(($homeGalleryImages ?? []), 0, 6) as $index => $image): ?>
-            <a href="gallery.php" class="gallery-item home-gallery-flip" data-slot="<?= (int)$index ?>">
-                <span class="home-gallery-inner">
-                    <img src="<?= htmlspecialchars($image['image_path']) ?>" alt="<?= htmlspecialchars($image['name']) ?>">
-                    <span class="home-gallery-caption">
-                        <strong><?= htmlspecialchars($image['name']) ?></strong>
-                        <small><?= htmlspecialchars($image['location']) ?></small>
-                    </span>
-                </span>
-            </a>
-        <?php endforeach; ?>
     </div>
 </section>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    var grid = document.querySelector('.home-gallery-flip-grid');
-    if (!grid) return;
-    var pool = [];
-    try { pool = JSON.parse(grid.getAttribute('data-gallery-pool') || '[]'); } catch (e) { pool = []; }
-    if (pool.length < 2) return;
-    var cards = Array.prototype.slice.call(grid.querySelectorAll('.home-gallery-flip'));
-    var cursor = cards.length;
-
-    var flipEveryMs = 7000;
-    var swapAtMs = 420;
-    var flipDurationMs = 900;
-
-    setInterval(function() {
-        if (!cards.length) return;
-        var card = cards[Math.floor(Math.random() * cards.length)];
-        var image = pool[cursor % pool.length];
-        cursor++;
-        if (!image || !image.image_path) return;
-        card.classList.add('is-flipping');
-        setTimeout(function() {
-            var img = card.querySelector('img');
-            var title = card.querySelector('strong');
-            var loc = card.querySelector('small');
-            img.src = image.image_path;
-            img.alt = image.name || 'Sri Lanka gallery image';
-            title.textContent = image.name || 'Sri Lanka Moment';
-            loc.textContent = image.location || '';
-        }, swapAtMs);
-        setTimeout(function() {
-            card.classList.remove('is-flipping');
-        }, flipDurationMs);
-    }, flipEveryMs);
+    if ('IntersectionObserver' in window) {
+        var revealObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.page-home .scroll-reveal').forEach(function(el) {
+            revealObserver.observe(el);
+        });
+    } else {
+        document.querySelectorAll('.page-home .scroll-reveal').forEach(function(el) {
+            el.classList.add('is-visible');
+        });
+    }
 });
 </script>
 

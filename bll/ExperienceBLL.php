@@ -50,6 +50,7 @@ class ExperienceBLL {
     public function countExperiences(array $filters=[]):int{return $this->dal->countApprovedExperiences($filters);}
     public function getApprovedExperiencesCount():int{return $this->dal->getApprovedExperiencesCount();}
     public function getFeaturedExperiences(int $limit = 5): array { return $this->dal->getFeaturedExperiences($limit); }
+    public function getApprovedExperiences(int $limit = 18, int $offset = 0): array { return $this->dal->getApprovedExperiences($limit, $offset); }
     public function getPublicStats():array{return $this->dal->getPublicStats();}
     public function getFilterOptions():array{return $this->dal->getPublicFilterOptions();}
 }

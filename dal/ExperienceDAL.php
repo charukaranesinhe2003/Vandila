@@ -82,11 +82,11 @@ class ExperienceDAL {
     private function seedDefaultsIfEmpty(): void {
         if ((int)$this->pdo->query("SELECT COUNT(*) FROM client_experiences")->fetchColumn() > 0) return;
         $rows = [
-            ['Nore Respe','demo4@vandilatours.com','Sri Lanka','Kandy','2026-03-25',5,'Kandy Temple Visit','A memorable visit to the Temple of the Sacred Tooth Relic, filled with history, devotion, and warm local hospitality.','Cultural Trip','assets/images/srilanka.jpg'],
-            ['Auth Kitry','demo5@vandilatours.com','Australia','Arugam Bay','2026-04-02',5,'Arugam Bay Surf Trip was Epic','Catching waves and exploring the coastline on an unforgettable solo trip.','Solo Trip','assets/images/contact-lighthouse-hero.png'],
-            ['Tie Taps','demo6@vandilatours.com','France','Ella','2026-04-15',5,'Ella Hiking and Tea Gardens','Exploring the hills, tea estates, and a scenic train journey through the heart of the country.','Couple Holiday','assets/images/summary-train.jpg'],
-            ['Sophie Trip','demo7@vandilatours.com','United Kingdom','Sigiriya','2026-05-01',5,'Sunrise at Sigiriya — A Moment to Never Forget','The climb before sunrise was magical. The view made every step worth it.','Solo Trip','assets/images/about.jpg'],
-            ['Sean Midality','demo8@vandilatours.com','Germany','Local Market','2026-05-09',5,'A Colorful Morning at the Local Market','A morning with local flavors, smiles, spices, and stories that made Sri Lanka feel like home.','Food Trip','assets/images/train-photo.png'],
+            ['Nore Respe','demo4@vandilatours.com','Sri Lanka','Kandy','2026-03-25',5,'Kandy Temple Visit','A memorable visit to the Temple of the Sacred Tooth Relic, filled with history, devotion, and warm local hospitality.','Cultural Trip','assets/images/stories/exp-kandy.webp'],
+            ['Auth Kitry','demo5@vandilatours.com','Australia','Arugam Bay','2026-04-02',5,'Arugam Bay Surf Trip was Epic','Catching waves and exploring the coastline on an unforgettable solo trip.','Solo Trip','assets/images/stories/exp-surf.webp'],
+            ['Tie Taps','demo6@vandilatours.com','France','Ella','2026-04-15',5,'Ella Hiking and Tea Gardens','Exploring the hills, tea estates, and a scenic train journey through the heart of the country.','Couple Holiday','assets/images/stories/exp-ella.webp'],
+            ['Sophie Trip','demo7@vandilatours.com','United Kingdom','Sigiriya','2026-05-01',5,'Sunrise at Sigiriya — A Moment to Never Forget','The climb before sunrise was magical. The view made every step worth it.','Solo Trip','assets/images/stories/exp-sigiriya.webp'],
+            ['Sean Midality','demo8@vandilatours.com','Germany','Local Market','2026-05-09',5,'A Colorful Morning at the Local Market','A morning with local flavors, smiles, spices, and stories that made Sri Lanka feel like home.','Food Trip','assets/images/stories/exp-market.webp'],
         ];
         $stmt = $this->pdo->prepare("INSERT INTO client_experiences (full_name,email,country,destination,trip_date,rating,title,story,trip_type,photo_path,status,consent_given,privacy_consent) VALUES (?,?,?,?,?,?,?,?,?,?,'APPROVED',1,1)");
         foreach ($rows as $row) $stmt->execute($row);

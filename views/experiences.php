@@ -1,5 +1,5 @@
 <?php
-$body_class='page-experiences';$page_title='Traveler Experiences | Vandila Tours';$extra_css=['assets/css/experiences.css'];$hero_image='assets/images/experiencebanner.webp?v=' . time();
+$body_class='page-experiences';$page_title='Traveler Experiences | Vandila Tours';$extra_css=['assets/css/experiences.css'];$hero_image='assets/images/experiencebanner.webp';
 $e=static fn($value)=>htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');
 $old=static fn($name,$fallback='')=>htmlspecialchars((string)($formValues[$name]??$fallback),ENT_QUOTES,'UTF-8');
 $initials=static function($name){$parts=preg_split('/\s+/',trim((string)$name));return strtoupper(substr($parts[0]??'T',0,1).substr($parts[1]??'',0,1));};
@@ -68,22 +68,34 @@ $card=function(array $item,bool $featured=false)use($e,$initials,$storyPayload,$
 include_once __DIR__.'/partials/header.php';
 ?>
 <main>
-    <section class="experience-hero" style="background-image: linear-gradient(90deg, rgba(7, 8, 7, 0.9) 0%, rgba(9, 9, 8, 0.67) 44%, rgba(7, 8, 7, 0.14) 76%), url('<?= $e($hero_image) ?>');">
+    <section class="experience-hero is-ready">
+        <div class="experience-hero-bg" style="background-image:url('<?= $e($hero_image) ?>');"></div>
+        <div class="experience-hero-overlay"></div>
+        <div class="experience-hero-glow" aria-hidden="true"></div>
         <div class="container experience-hero__content">
-            <span class="eyebrow">Real People. Real Journeys.</span>
-            <h1>Traveler<br>Experiences</h1>
-            <p>Honest stories, unforgettable places, and the moments that made Sri Lanka feel extraordinary.</p>
-            <div class="hero-actions"><a class="exp-btn exp-btn--gold" href="#share-experience">Share Your Experience <i class="fas fa-arrow-right"></i></a><a class="exp-btn exp-btn--glass" href="#story-collection">Explore Stories</a></div>
-            <dl class="experience-proof"><div><dt><?= number_format($experienceStats['stories']??0) ?></dt><dd>Approved stories</dd></div><div><dt><?= number_format($experienceStats['average_rating']??0,1) ?></dt><dd>Average rating</dd></div><div><dt><?= number_format($experienceStats['destinations']??0) ?></dt><dd>Destinations</dd></div></dl>
+            <span class="eyebrow exp-anim" data-anim="fade-up">Real People. Real Journeys.</span>
+            <h1 class="exp-anim" data-anim="fade-up" data-delay="80">Traveler<br>Experiences</h1>
+            <div class="exp-gold-line exp-anim" data-anim="line" data-delay="140"></div>
+            <p class="exp-anim" data-anim="fade-up" data-delay="180">Honest stories, unforgettable places, and the moments that made Sri Lanka feel extraordinary.</p>
+            <div class="hero-actions exp-anim" data-anim="fade-up" data-delay="240">
+                <a class="exp-btn exp-btn--gold" href="#share-experience">Share Your Experience <i class="fas fa-arrow-right"></i></a>
+                <a class="exp-btn exp-btn--glass" href="#story-collection">Explore Stories</a>
+            </div>
+            <dl class="experience-proof exp-anim" data-anim="fade-up" data-delay="300">
+                <div><dt><?= number_format($experienceStats['stories']??0) ?></dt><dd>Approved stories</dd></div>
+                <div><dt><?= number_format($experienceStats['average_rating']??0,1) ?></dt><dd>Average rating</dd></div>
+                <div><dt><?= number_format($experienceStats['destinations']??0) ?></dt><dd>Destinations</dd></div>
+            </dl>
         </div>
+        <div class="experience-hero-scroll" aria-hidden="true"><span></span></div>
     </section>
 
     <?php if(!empty($success)||!empty($error)): ?><div class="container experience-message-wrap"><div class="experience-alert <?= $error?'error':'success' ?>" role="status"><i class="fas <?= $error?'fa-circle-exclamation':'fa-circle-check' ?>"></i><span><?= $e($error?:$success) ?></span></div></div><?php endif; ?>
 
     <?php if(!empty($featuredExperiences)): ?>
-    <section class="featured-story-section" aria-labelledby="featured-heading"><div class="container">
+    <section class="featured-story-section exp-anim" data-anim="fade-up" aria-labelledby="featured-heading"><div class="container">
         <div class="section-heading">
-            <div><span class="eyebrow">Editor's choice</span><h2 id="featured-heading">Featured Traveler Stories</h2></div>
+            <div><span class="eyebrow">Editor's choice</span><h2 id="featured-heading">Featured Traveler Stories</h2><div class="exp-small-line"></div></div>
             <?php if (count($featuredExperiences) > 1): ?>
             <div class="featured-slider-dots">
                 <?php foreach($featuredExperiences as $index => $item): ?>
@@ -102,8 +114,8 @@ include_once __DIR__.'/partials/header.php';
         </div>
     </div></section><?php endif; ?>
 
-    <section class="story-collection" id="story-collection" aria-labelledby="collection-heading"><div class="container">
-        <div class="collection-heading"><div><span class="eyebrow">Journeys shared with us</span><h2 id="collection-heading">Traveler Experience Collection</h2><p>Explore authentic moments from across the island.</p></div><button class="filter-mobile-toggle" type="button" data-filter-toggle aria-expanded="false"><i class="fas fa-sliders"></i> Filters</button></div>
+    <section class="story-collection exp-anim" data-anim="fade-up" id="story-collection" aria-labelledby="collection-heading"><div class="container">
+        <div class="collection-heading"><div><span class="eyebrow">Journeys shared with us</span><h2 id="collection-heading">Traveler Experience Collection</h2><div class="exp-small-line"></div><p>Explore authentic moments from across the island.</p></div><button class="filter-mobile-toggle" type="button" data-filter-toggle aria-expanded="false"><i class="fas fa-sliders"></i> Filters</button></div>
         <form class="experience-filters" method="GET" action="experiences.php#story-collection" data-filter-form>
             <label class="filter-search"><span>Search stories</span><div><i class="fas fa-search"></i><input name="q" value="<?= $e($filters['q']??'') ?>" placeholder="Title, traveler, or destination"></div></label>
             <label><span>Destination</span><select name="destination"><option value="">All destinations</option><?php foreach($experienceFilterOptions['destinations']??[] as $option): ?><option <?= ($filters['destination']??'')===$option?'selected':'' ?>><?= $e($option) ?></option><?php endforeach; ?></select></label>
@@ -114,12 +126,35 @@ include_once __DIR__.'/partials/header.php';
         </form>
         <div class="results-summary"><span><?= number_format($totalExperiences) ?> stor<?= $totalExperiences===1?'y':'ies' ?> found</span><?php if(array_filter([$filters['q'],$filters['destination'],$filters['trip_type'],$filters['rating']])): ?><a href="experiences.php#story-collection"><i class="fas fa-xmark"></i> Clear active filters</a><?php endif; ?></div>
         <?php if($experiences): ?><div class="story-grid"><?php foreach($experiences as $experience)$card($experience); ?></div><?php else: ?><div class="experience-empty"><i class="fas fa-map-signs"></i><h3>No journeys match those filters</h3><p>Try a broader search or clear the filters to discover more traveler stories.</p><a class="exp-btn exp-btn--gold" href="experiences.php#story-collection">View all stories</a></div><?php endif; ?>
-        <?php if($totalExperiencePages>1): ?><nav class="experience-pagination" aria-label="Experience pages"><?php $query=$_GET; if($experiencePage>1):$query['page']=$experiencePage-1;?><a href="?<?= $e(http_build_query($query)) ?>#story-collection" aria-label="Previous page"><i class="fas fa-arrow-left"></i></a><?php endif; for($i=max(1,$experiencePage-2);$i<=min($totalExperiencePages,$experiencePage+2);$i++):$query['page']=$i;?><a class="<?= $i===$experiencePage?'active':'' ?>" href="?<?= $e(http_build_query($query)) ?>#story-collection" <?= $i===$experiencePage?'aria-current="page"':'' ?>><?= $i ?></a><?php endfor;if($experiencePage<$totalExperiencePages):$query['page']=$experiencePage+1;?><a href="?<?= $e(http_build_query($query)) ?>#story-collection" aria-label="Next page"><i class="fas fa-arrow-right"></i></a><?php endif; ?></nav><?php endif; ?>
+        <?php if($totalExperiencePages>1):
+            $query = $_GET;
+            $pageFrom = (($experiencePage - 1) * $experienceLimit) + 1;
+            $pageTo = min($totalExperiences, $experiencePage * $experienceLimit);
+        ?>
+        <nav class="experience-pagination" aria-label="Experience pages">
+            <p class="experience-pagination__meta">Showing <?= (int)$pageFrom ?>–<?= (int)$pageTo ?> of <?= (int)$totalExperiences ?> · Page <?= (int)$experiencePage ?> of <?= (int)$totalExperiencePages ?></p>
+            <div class="experience-pagination__links">
+                <?php if ($experiencePage > 1): $query['page'] = $experiencePage - 1; ?>
+                    <a class="experience-pagination__nav" href="?<?= $e(http_build_query($query)) ?>#story-collection" aria-label="Previous page"><i class="fas fa-arrow-left"></i><span>Prev</span></a>
+                <?php else: ?>
+                    <span class="experience-pagination__nav is-disabled" aria-hidden="true"><i class="fas fa-arrow-left"></i><span>Prev</span></span>
+                <?php endif; ?>
+                <?php for ($i = max(1, $experiencePage - 2); $i <= min($totalExperiencePages, $experiencePage + 2); $i++): $query['page'] = $i; ?>
+                    <a class="<?= $i === $experiencePage ? 'active' : '' ?>" href="?<?= $e(http_build_query($query)) ?>#story-collection" <?= $i === $experiencePage ? 'aria-current="page"' : '' ?>><?= $i ?></a>
+                <?php endfor; ?>
+                <?php if ($experiencePage < $totalExperiencePages): $query['page'] = $experiencePage + 1; ?>
+                    <a class="experience-pagination__nav" href="?<?= $e(http_build_query($query)) ?>#story-collection" aria-label="Next page"><span>Next</span><i class="fas fa-arrow-right"></i></a>
+                <?php else: ?>
+                    <span class="experience-pagination__nav is-disabled" aria-hidden="true"><span>Next</span><i class="fas fa-arrow-right"></i></span>
+                <?php endif; ?>
+            </div>
+        </nav>
+        <?php endif; ?>
     </div></section>
 
-    <section class="experience-cta"><div class="container"><div class="experience-cta__inner"><div class="experience-cta__image" role="img" aria-label="Traveler overlooking a Sri Lankan landscape"></div><div class="experience-cta__copy"><span class="eyebrow">Your journey matters</span><h2>Share Your Sri Lanka Story</h2><p>Your memories can help another traveler discover their next unforgettable place.</p><a class="exp-btn exp-btn--gold" href="#share-experience">Start Your Story <i class="fas fa-arrow-right"></i></a><small><i class="fas fa-shield-heart"></i> No account required. Every story is reviewed before publishing.</small></div></div></div></section>
+    <section class="experience-cta"><div class="container"><div class="experience-cta__inner exp-anim" data-anim="scale-in"><div class="experience-cta__image" role="img" aria-label="Traveler overlooking a Sri Lankan landscape"></div><div class="experience-cta__copy"><span class="eyebrow">Your journey matters</span><h2>Share Your Sri Lanka Story</h2><div class="exp-small-line light"></div><p>Your memories can help another traveler discover their next unforgettable place.</p><a class="exp-btn exp-btn--gold" href="#share-experience">Start Your Story <i class="fas fa-arrow-right"></i></a><small><i class="fas fa-shield-heart"></i> No account required. Every story is reviewed before publishing.</small></div></div></div></section>
 
-    <section class="experience-form-section" id="share-experience" aria-labelledby="form-heading"><div class="container experience-form-layout"><aside><span class="eyebrow">Tell us your story</span><h2 id="form-heading">A few details.<br>One lasting memory.</h2><p>Share the people, places, and moments that made your journey special.</p><ul><li><i class="fas fa-lock"></i><span><strong>Your email stays private</strong>It is used only for submission communication.</span></li><li><i class="fas fa-clock"></i><span><strong>About five minutes</strong>Your progress is kept while moving between steps.</span></li><li><i class="fas fa-check-double"></i><span><strong>Reviewed before publishing</strong>Nothing appears publicly until approved.</span></li></ul></aside>
+    <section class="experience-form-section exp-anim" data-anim="fade-up" id="share-experience" aria-labelledby="form-heading"><div class="container experience-form-layout"><aside><span class="eyebrow">Tell us your story</span><h2 id="form-heading">A few details.<br>One lasting memory.</h2><div class="exp-small-line"></div><p>Share the people, places, and moments that made your journey special.</p><ul><li><i class="fas fa-lock"></i><span><strong>Your email stays private</strong>It is used only for submission communication.</span></li><li><i class="fas fa-clock"></i><span><strong>About five minutes</strong>Your progress is kept while moving between steps.</span></li><li><i class="fas fa-check-double"></i><span><strong>Reviewed before publishing</strong>Nothing appears publicly until approved.</span></li></ul></aside>
         <form class="experience-form" action="experiences.php#share-experience" method="POST" enctype="multipart/form-data" data-experience-form>
             <input type="hidden" name="submit_experience" value="1"><input type="hidden" name="csrf_token" value="<?= $e($_SESSION['experience_csrf']) ?>"><input type="text" name="website" class="experience-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="cover_index" value="0" data-cover-index>
             <div class="form-progress" aria-label="Form progress"><span data-progress-text>Step 1 of 3</span><div class="form-progress__track"><i data-progress-bar></i></div><ol><li class="active">Traveler</li><li>Experience</li><li>Photos</li></ol></div>
@@ -148,4 +183,27 @@ include_once __DIR__.'/partials/header.php';
 
 <div class="experience-modal" id="experienceModal" hidden aria-hidden="true"><div class="experience-modal__backdrop" data-close-experience-modal></div><div class="experience-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="experienceModalTitle" tabindex="-1"><button type="button" class="experience-modal__close" data-close-experience-modal aria-label="Close full story"><i class="fas fa-xmark"></i></button><div class="experience-modal__gallery" data-modal-gallery></div><div class="experience-modal__copy"><span class="story-category" data-modal-meta></span><h2 id="experienceModalTitle" data-modal-title></h2><div class="featured-rating" data-modal-rating></div><p class="experience-modal__story" data-modal-story></p><dl><div><dt>Traveler</dt><dd data-modal-traveler></dd></div><div><dt>Country</dt><dd data-modal-country></dd></div><div><dt>Destination</dt><dd data-modal-destination></dd></div><div><dt>Trip type</dt><dd data-modal-type></dd></div><div><dt>Journey date</dt><dd data-modal-date></dd></div></dl><button class="story-share" type="button" data-share-story><i class="fas fa-share-nodes"></i> Share this story</button></div></div></div>
 <script src="assets/js/experiences.js?v=<?= @filemtime(__DIR__.'/../assets/js/experiences.js') ?: time() ?>" defer></script>
+<script>
+(function () {
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var items = Array.prototype.slice.call(document.querySelectorAll('.page-experiences .exp-anim'));
+    function reveal(el) {
+        var delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+        window.setTimeout(function () { el.classList.add('is-in'); }, reduced ? 0 : delay);
+    }
+    if (!('IntersectionObserver' in window) || reduced) {
+        items.forEach(function (el) { el.classList.add('is-in'); });
+        return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            reveal(entry.target);
+            io.unobserve(entry.target);
+        });
+    }, { threshold: 0.14, rootMargin: '0px 0px -36px 0px' });
+    items.forEach(function (el) { io.observe(el); });
+    document.querySelectorAll('.experience-hero .exp-anim').forEach(reveal);
+})();
+</script>
 <?php include_once __DIR__.'/partials/footer.php'; ?>

@@ -15,7 +15,8 @@
     var nav = document.getElementById('primaryNav');
 
     if (header && toggle && nav) {
-      toggle.addEventListener('click', function () {
+      toggle.addEventListener('click', function (event) {
+        event.stopPropagation();
         var open = header.classList.toggle('menu-open');
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         toggle.innerHTML = open ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
@@ -27,6 +28,14 @@
           toggle.setAttribute('aria-expanded', 'false');
           toggle.innerHTML = '<i class="fas fa-bars"></i>';
         });
+      });
+
+      document.addEventListener('click', function (event) {
+        if (!header.classList.contains('menu-open')) return;
+        if (header.contains(event.target)) return;
+        header.classList.remove('menu-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.innerHTML = '<i class="fas fa-bars"></i>';
       });
 
       document.addEventListener('keydown', function (event) {

@@ -3,7 +3,7 @@
 
 $host = '127.0.0.1';
 $port = '3307';
-$db   = 'jtours_db';
+$db   = 'vandila_tours_db';
 $user = 'root';
 $pass = '';
 $charset = 'utf8mb4';

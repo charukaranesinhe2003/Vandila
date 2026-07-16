@@ -70,7 +70,7 @@ class PageController {
         if ($featuredExperiences) {
             $filters['exclude_ids'] = array_column($featuredExperiences, 'id');
         }
-        $experienceLimit = 6;
+        $experienceLimit = 6; // stories per page in Traveler Experience Collection
         $experiencePage = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
         $totalExperiences = $bll->countExperiences($filters);
         $totalExperiencePages = max(1, (int)ceil($totalExperiences / $experienceLimit));
@@ -225,5 +225,25 @@ class PageController {
         $messages = $bll->getAllMessages();
 
         require_once __DIR__ . '/../views/admin/admin_contact_messages.php';
+    }
+
+    public function handleTravelGuide() {
+        require_once __DIR__ . '/../views/travel-guide.php';
+    }
+
+    public function handleFaqs() {
+        require_once __DIR__ . '/../views/faqs.php';
+    }
+
+    public function handleTerms() {
+        require_once __DIR__ . '/../views/terms.php';
+    }
+
+    public function handlePrivacy() {
+        require_once __DIR__ . '/../views/privacy.php';
+    }
+
+    public function handleSitemap() {
+        require_once __DIR__ . '/../views/sitemap.php';
     }
 }
