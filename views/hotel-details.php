@@ -27,10 +27,11 @@ function hotel_rich_text($value) {
     }, $clean);
 }
 
-function hotel_room_lkr($room) {
-    $price = (float)($room['price_per_night'] ?? 0);
+function hotel_room_price_label($room) {
+    $price = isset($room['price_per_night']) ? (float)$room['price_per_night'] : 0;
+    if ($price <= 0) return 'Request a quote';
     $currency = strtoupper((string)($room['currency'] ?? 'LKR'));
-    return $currency === 'USD' ? $price * 300 : $price;
+    return $currency . ' ' . number_format($price, 2);
 }
 
 $fallbackImages = ['assets/images/home.webp', 'assets/images/contact-lighthouse-hero.png', 'assets/images/srilanka.jpg', 'assets/images/summary-train.jpg', 'assets/images/dashboard-hero-new.png'];
@@ -48,49 +49,37 @@ $rooms = $rooms ?: [[
     'details_json' => [['label' => 'Room Size', 'value' => '35 m2'], ['label' => 'Bed Type', 'value' => '1 King Bed'], ['label' => 'View', 'value' => 'Park View']]
 ]];
 $firstRoom = $rooms[0];
-$firstRoomPrice = hotel_room_lkr($firstRoom);
+$firstRoomPriceLabel = hotel_room_price_label($firstRoom);
 $detailHighlights = hotel_list($hotel['detail_highlights'] ?? [], [
-    'Prime location close to the main attractions',
-    'Elegant rooms with private balconies and scenic views',
-    'Authentic Sri Lankan hospitality and cuisine',
-    'Ideal for relaxed stays and customized tours'
+    $hotel['short_description'] ?: 'Property details are verified before quotation.',
+    'Room category, meal plan and contract validity are matched to the requested travel dates.'
 ]);
 $quickFacts = hotel_list($hotel['quick_facts'] ?? [], [
     ['icon' => 'fa-hotel', 'label' => 'Hotel Type', 'value' => ucfirst($hotel['type'] ?: 'Hotel')],
     ['icon' => 'fa-crown', 'label' => 'Tier', 'value' => ucfirst($hotel['tier'] ?: 'Premium')],
-    ['icon' => 'fa-users', 'label' => 'Best For', 'value' => $hotel['best_for'] ?: 'Couples, Families, Wildlife Lovers'],
-    ['icon' => 'fa-location-dot', 'label' => 'Distance', 'value' => $hotel['distance_note'] ?: 'Near key attractions'],
+    ['icon' => 'fa-users', 'label' => 'Best For', 'value' => $hotel['best_for'] ?: 'Confirmed on request'],
+    ['icon' => 'fa-location-dot', 'label' => 'Distance', 'value' => $hotel['distance_note'] ?: 'Route-dependent'],
     ['icon' => 'fa-calendar-check', 'label' => 'Check-in', 'value' => $hotel['check_in_time'] ?: '14:00'],
     ['icon' => 'fa-calendar-xmark', 'label' => 'Check-out', 'value' => $hotel['check_out_time'] ?: '11:00'],
     ['icon' => 'fa-utensils', 'label' => 'Meal Options', 'value' => $hotel['meal_plan'] ?: 'BB, HB, FB'],
 ]);
-$dining = hotel_list($hotel['dining_json'] ?? [], [[
-    'title' => 'Restaurant - The Dining Pavilion',
-    'description' => 'Savor a delightful blend of Sri Lankan and international cuisine crafted from fresh local ingredients.',
-    'image' => $gallery[2] ?? $heroImage,
-    'points' => 'Breakfast, Lunch & Dinner, Vegetarian Options, Outdoor Dining'
-]]);
+$dining = hotel_list($hotel['dining_json'] ?? [], []);
 $mapPoints = hotel_list($hotel['map_points_json'] ?? [], [
     ['label' => $hotel['location_name'] ?: 'Hotel Location', 'distance' => 'You are here'],
     ['label' => 'Nearest town', 'distance' => '15 mins'],
     ['label' => 'Airport', 'distance' => 'Approx. 3.5 hrs']
 ]);
 $policies = hotel_list($hotel['policies_json'] ?? [], [
-    ['label' => 'Child Policy', 'description' => 'Children are welcome. Extra beds may be available on request.'],
-    ['label' => 'Extra Bed Policy', 'description' => 'Subject to room category and availability.'],
-    ['label' => 'Cancellation Policy', 'description' => $hotel['cancellation_policy'] ?: 'Free cancellation up to 7 days before arrival.'],
-    ['label' => 'Smoking Policy', 'description' => 'Smoking is permitted only in designated areas.'],
-    ['label' => 'Payment Options', 'description' => 'Cash, card and transfer options are available.']
+    ['label' => 'Child and Extra Bed Policy', 'description' => 'Matched to the selected room, contract market and stay dates in the written quotation.'],
+    ['label' => 'Cancellation Policy', 'description' => $hotel['cancellation_policy'] ?: 'Supplier terms vary by contract and stay dates and are confirmed before booking.'],
+    ['label' => 'Payment Conditions', 'description' => 'Issued in the final written quotation after availability and applicable contract terms are verified.']
 ]);
-$reviews = hotel_list($hotel['reviews_json'] ?? [], [
-    ['name' => 'Emma & Lucas', 'rating' => '5', 'comment' => 'An exceptional experience. The location, service and food were outstanding.'],
-    ['name' => 'Sophie Martin', 'rating' => '5', 'comment' => 'Elegant, peaceful and beautifully arranged for our trip.']
-]);
+$reviews = hotel_list($hotel['reviews_json'] ?? [], []);
 $allAmenities = hotel_list($hotel['amenities'] ?? [], ['Wi-Fi', 'Air Conditioning', 'Private Bathroom', 'Swimming Pool', 'Spa & Wellness', 'Restaurant', 'Laundry Service', 'Airport Transfer', 'Doctor on Call']);
 
 include_once __DIR__ . '/partials/header.php';
 $roomsForJs = array_map(function($room) {
-    $room['price_lkr'] = hotel_room_lkr($room);
+    $room['public_price_label'] = hotel_room_price_label($room);
     return $room;
 }, array_values($rooms));
 ?>
@@ -104,7 +93,7 @@ $roomsForJs = array_map(function($room) {
             <span class="hd-badge"><?php echo hotel_h($hotel['badge_label'] ?: ucfirst($hotel['tier']) . ' ' . ucfirst($hotel['type'])); ?> <i class="fas fa-arrow-right"></i></span>
             <p class="hd-location"><i class="fas fa-location-dot"></i><?php echo hotel_h($hotel['location_name']); ?></p>
             <p class="hd-intro"><?php echo hotel_h($hotel['short_description'] ?: 'A luxurious stay offering elegant comfort, authentic hospitality and unforgettable travel experiences.'); ?></p>
-            <div class="hd-rating"><span><?php echo str_repeat('*', 5); ?></span><strong>4.8</strong><small>(128 reviews)</small></div>
+            <?php if ($reviews): ?><div class="hd-rating"><span><?php echo str_repeat('*', 5); ?></span><strong>Guest feedback</strong><small>(<?= count($reviews) ?> published)</small></div><?php endif; ?>
             <div class="hd-hero__actions">
                 <a href="#rooms">Select This Hotel</a>
                 <a href="#rooms" class="ghost">View Rooms</a>
@@ -112,13 +101,13 @@ $roomsForJs = array_map(function($room) {
             </div>
         </div>
         <aside class="hd-price-card">
-            <div><span>From</span><strong data-lkr="<?php echo hotel_h($firstRoomPrice); ?>"><?php echo vt_money($firstRoomPrice); ?></strong><small>/ night</small></div>
-            <p><i class="far fa-heart"></i> Best Choice<br><b><?php echo hotel_h(ucfirst($hotel['tier'] ?: 'Premium')); ?></b></p>
+            <div><span>Room pricing</span><strong><?php echo hotel_h($firstRoomPriceLabel); ?></strong><small>Date and market matched</small></div>
+            <p><i class="far fa-file-lines"></i> Contract-Matched Stay<br><b><?php echo hotel_h(ucfirst($hotel['tier'] ?: 'Hotel')); ?></b></p>
             <ul>
                 <li><i class="far fa-calendar-check"></i><span>Check-in</span><b><?php echo hotel_h($hotel['check_in_time'] ?: '14:00'); ?></b></li>
                 <li><i class="far fa-calendar-xmark"></i><span>Check-out</span><b><?php echo hotel_h($hotel['check_out_time'] ?: '11:00'); ?></b></li>
                 <li><i class="fas fa-utensils"></i><span>Meal Plan</span><b><?php echo hotel_h($hotel['meal_plan'] ?: 'Breakfast Included'); ?></b></li>
-                <li><i class="fas fa-shield-heart"></i><span>Free Cancellation</span><b><?php echo hotel_h($hotel['cancellation_policy'] ?: 'Up to 7 days'); ?></b></li>
+                <li><i class="fas fa-shield-heart"></i><span>Cancellation</span><b><?php echo hotel_h($hotel['cancellation_policy'] ?: 'Confirmed in quote'); ?></b></li>
             </ul>
         </aside>
     </div>
@@ -196,14 +185,15 @@ $roomsForJs = array_map(function($room) {
             <h2>Included in These Tours</h2>
             <div class="hd-tour-strip">
                 <?php foreach (($connectedTours ?? []) as $tour): ?>
-                    <a href="tour-details.php?id=<?php echo (int)$tour['id']; ?>"><img src="<?php echo hotel_h($tour['cover_image'] ?: $heroImage); ?>" alt=""><span><strong><?php echo hotel_h($tour['title']); ?></strong><small><?php echo hotel_h($tour['duration']); ?></small><b>From <?php echo vt_money((float)$tour['price']); ?></b></span></a>
+                    <a href="tour-details.php?id=<?php echo (int)$tour['id']; ?>"><img src="<?php echo hotel_h($tour['cover_image'] ?: $heroImage); ?>" alt=""><span><strong><?php echo hotel_h($tour['title']); ?></strong><small><?php echo hotel_h($tour['duration']); ?></small><b><?php echo ($tour['pricing_status'] ?? 'confirmed') === 'quote_required' ? 'Request a tailored quote' : 'From ' . vt_money((float)$tour['price']); ?></b></span></a>
                 <?php endforeach; ?>
             </div>
         </article>
         <article class="hd-card hd-reviews">
             <h2>Guest Reviews</h2>
-            <div class="hd-review-score"><strong>4.8</strong><span><?php echo str_repeat('*', 5); ?><br>Excellent</span></div>
-            <?php foreach (array_slice($reviews, 0, 2) as $review): ?><blockquote><b><?php echo hotel_h($review['name']); ?></b><span><?php echo str_repeat('*', max(1, min(5, (int)($review['rating'] ?? 5)))); ?></span><p><?php echo hotel_h($review['comment']); ?></p></blockquote><?php endforeach; ?>
+            <?php if ($reviews): ?>
+                <?php foreach (array_slice($reviews, 0, 2) as $review): ?><blockquote><b><?php echo hotel_h($review['name']); ?></b><span><?php echo str_repeat('*', max(1, min(5, (int)($review['rating'] ?? 5)))); ?></span><p><?php echo hotel_h($review['comment']); ?></p></blockquote><?php endforeach; ?>
+            <?php else: ?><p>No verified guest reviews have been published for this property.</p><?php endif; ?>
         </article>
     </section>
 
@@ -224,9 +214,6 @@ const hotelFallbackImages = <?php echo json_encode($gallery); ?>;
 function roomImage(room, index) {
   return room.main_image || (room.gallery_images && room.gallery_images[0]) || hotelFallbackImages[index % hotelFallbackImages.length];
 }
-function money(lkr) {
-  return window.VandilaCurrencyApi ? window.VandilaCurrencyApi.formatFromLkr(lkr) : 'LKR ' + Number(lkr || 0).toLocaleString();
-}
 function renderRoom(index) {
   const room = hotelRooms[index] || hotelRooms[0];
   const panel = document.getElementById('roomDetailPanel');
@@ -245,7 +232,7 @@ function renderRoom(index) {
     <dl>${details.map(item => `<div><dt>${item.label || ''}</dt><dd>${item.value || ''}</dd></div>`).join('')}</dl>
     <h3>Amenities</h3>
     <div class="hd-detail-amenities">${amenities.map(item => `<span><i class="fas fa-check"></i>${item}</span>`).join('')}</div>
-    <footer><span>Price per night<br><strong>${money(room.price_lkr || room.price_per_night || 0)}</strong></span><a href="customize-tour.php">Select This Room</a></footer>`;
+    <footer><span>Room pricing<br><strong>${room.public_price_label || 'Request a quote'}</strong></span><a href="customize-tour.php">Request This Room</a></footer>`;
   panel.querySelector('.hd-room-close').addEventListener('click', () => panel.classList.remove('show'));
   panel.classList.add('show');
 }

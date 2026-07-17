@@ -18,7 +18,7 @@ class AdminTourController {
 
     public function handleList() {
         // Fetch all tours for the admin panel, passing 0 as limit to fetch all
-        $tours = $this->tourBLL->getAllTours('', '', '', '', '', null, 0, 0);
+        $tours = $this->tourBLL->getAllTours('', '', '', '', '', null, 0, 0, true);
         require_once __DIR__ . '/../views/admin/tours.php';
     }
 
@@ -82,12 +82,23 @@ class AdminTourController {
 
     private function processSave($id = null) {
         global $pdo;
+        $existingTour = $id ? $this->tourBLL->getTourById($id) : null;
         
         $title = $_POST['title'] ?? '';
+        $slug = trim($_POST['slug'] ?? '');
+        if ($slug === '') {
+            $slug = strtolower(trim((string)preg_replace('/[^a-z0-9]+/i', '-', $title), '-'));
+        }
         $subtitle = $_POST['subtitle'] ?? '';
         $location = $_POST['location'] ?? '';
         $default_pickup_location = $_POST['default_pickup_location'] ?? '';
         $price = $_POST['price'] ?? 0;
+        $currency = in_array(($_POST['currency'] ?? 'LKR'), ['LKR','USD','EUR','GBP'], true) ? $_POST['currency'] : 'LKR';
+        $pricing_status = in_array(($_POST['pricing_status'] ?? 'confirmed'), ['confirmed','estimated_inactive','quote_required'], true) ? $_POST['pricing_status'] : 'confirmed';
+        $publication_status = in_array(($_POST['publication_status'] ?? 'published'), ['draft','published','archived'], true) ? $_POST['publication_status'] : 'published';
+        $seo_title = trim($_POST['seo_title'] ?? '');
+        $seo_description = trim($_POST['seo_description'] ?? '');
+        $seo_keywords = trim($_POST['seo_keywords'] ?? '');
         $child_price_same_as_adult = isset($_POST['child_price_same_as_adult']) ? 1 : 0;
         $child_price = $child_price_same_as_adult ? $price : ($_POST['child_price'] ?? $price);
         $special_offer = $_POST['special_offer'] ?? '';
@@ -112,11 +123,12 @@ class AdminTourController {
         if (isset($_POST['itinerary_title']) && is_array($_POST['itinerary_title'])) {
             for ($i = 0; $i < count($_POST['itinerary_title']); $i++) {
                 if (!empty($_POST['itinerary_title'][$i])) {
-                    $itinerary[] = [
+                    $existingDay = is_array($existingTour['itinerary'][$i] ?? null) ? $existingTour['itinerary'][$i] : [];
+                    $itinerary[] = array_merge($existingDay, [
                         'day' => ($i + 1),
                         'title' => $_POST['itinerary_title'][$i],
                         'description' => $_POST['itinerary_desc'][$i] ?? ''
-                    ];
+                    ]);
                 }
             }
         }
@@ -168,8 +180,6 @@ class AdminTourController {
 
         // Retain existing images if not updated and we are editing
         if ($id) {
-            $existingTour = $this->tourBLL->getTourById($id);
-            
             // Handle Cover Image
             $remove_cover = isset($_POST['remove_cover']) && $_POST['remove_cover'] == '1';
             if ($remove_cover) {
@@ -194,30 +204,30 @@ class AdminTourController {
         if ($id) {
             // Update
             $sql = "UPDATE tours SET 
-                title=?, subtitle=?, location=?, default_pickup_location=?, price=?, child_price=?, child_price_same_as_adult=?, special_offer=?, group_size=?, duration=?, 
+                title=?, slug=?, subtitle=?, location=?, default_pickup_location=?, price=?, currency=?, pricing_status=?, publication_status=?, child_price=?, child_price_same_as_adult=?, special_offer=?, group_size=?, duration=?, 
                 overview=?, category=?, category_id=?, is_popular=?, is_best_seller=?, 
-                cover_image=?, gallery_images=?, highlights=?, itinerary=?, inclusions=?, exclusions=?, important_info=?, fixed_dates=?
+                cover_image=?, gallery_images=?, highlights=?, itinerary=?, inclusions=?, exclusions=?, important_info=?, fixed_dates=?, seo_title=?, seo_description=?, seo_keywords=?
                 WHERE id=?";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
-                $title, $subtitle, $location, $default_pickup_location, $price, $child_price, $child_price_same_as_adult, $special_offer, $group_size, $duration,
+                $title, $slug, $subtitle, $location, $default_pickup_location, $price, $currency, $pricing_status, $publication_status, $child_price, $child_price_same_as_adult, $special_offer, $group_size, $duration,
                 $overview, $category, $category_id ?: null, $is_popular, $is_best_seller,
-                $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates,
+                $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates, $seo_title, $seo_description, $seo_keywords,
                 $id
             ]);
             $tour_id = $id;
         } else {
             // Insert
             $sql = "INSERT INTO tours (
-                title, subtitle, location, default_pickup_location, price, child_price, child_price_same_as_adult, special_offer, group_size, duration, 
+                title, slug, subtitle, location, default_pickup_location, price, currency, pricing_status, publication_status, child_price, child_price_same_as_adult, special_offer, group_size, duration, 
                 overview, category, category_id, is_popular, is_best_seller, 
-                cover_image, gallery_images, highlights, itinerary, inclusions, exclusions, important_info, fixed_dates
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                cover_image, gallery_images, highlights, itinerary, inclusions, exclusions, important_info, fixed_dates, seo_title, seo_description, seo_keywords
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
-                $title, $subtitle, $location, $default_pickup_location, $price, $child_price, $child_price_same_as_adult, $special_offer, $group_size, $duration,
+                $title, $slug, $subtitle, $location, $default_pickup_location, $price, $currency, $pricing_status, $publication_status, $child_price, $child_price_same_as_adult, $special_offer, $group_size, $duration,
                 $overview, $category, $category_id ?: null, $is_popular, $is_best_seller,
-                $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates
+                $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates, $seo_title, $seo_description, $seo_keywords
             ]);
             $tour_id = $pdo->lastInsertId();
         }

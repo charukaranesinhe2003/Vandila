@@ -17,9 +17,10 @@ try {
     
     // 1. Truncate Tables
     $tables = [
-        'users', 'destinations', 'tours', 'custom_tour_requests', 
+        'users', 'destinations', 'destination_photos', 'destination_tours', 'tours', 'tour_categories', 'places', 'custom_tour_requests', 
         'quotes', 'quote_line_items', 'quote_templates', 'quote_template_items',
-        'bookings', 'testimonials', 'tour_reviews', 'wishlists', 'feedbacks', 'notifications'
+        'bookings', 'testimonials', 'client_experiences', 'client_experience_photos', 'tour_reviews', 'wishlists', 'feedbacks', 'notifications',
+        'contact_messages', 'newsletter_subscribers'
     ];
     
     foreach ($tables as $table) {
@@ -67,6 +68,35 @@ try {
         $stmt->execute($d);
     }
     echo "Seeded " . count($destData) . " destinations.<br>\n";
+    
+    // 3b. Seed Tour Categories
+    $categories = [
+        ['Cultural', 'cultural', 'fa-monument', 1],
+        ['Honeymoon', 'honeymoon', 'fa-heart', 2],
+        ['Adventure', 'adventure', 'fa-hiking', 3],
+        ['Family', 'family', 'fa-users', 4],
+        ['Cricket', 'cricket', 'fa-baseball-ball', 5]
+    ];
+    if ($pdo->query("SHOW TABLES LIKE 'tour_categories'")->rowCount() > 0) {
+        $stmt = $pdo->prepare("INSERT INTO tour_categories (name, slug, icon_class, sort_order, is_active) VALUES (?, ?, ?, ?, 1)");
+        foreach ($categories as $cat) {
+            $stmt->execute($cat);
+        }
+        echo "Seeded tour categories.<br>\n";
+    }
+    
+    // 3c. Seed Places
+    $placesData = [
+        ['Taj Mahal', 'visit', 'Cultural', 2, 'Iconic marble mausoleum in Agra.', 'The Taj Mahal is an ivory-white marble mausoleum on the right bank of the river Yamuna in the Indian city of Agra.', 27.1751, 78.0421, '2-3 hours', 'Must See', 'assets/images/places/taj_mahal.jpg'],
+        ['Yala National Park', 'wildlife', 'Wildlife', 1, 'Famous for leopards.', 'Yala National Park is a huge area of forest, grassland and lagoons bordering the Indian Ocean, in southeast Sri Lanka.', 6.3768, 81.5204, '4-5 hours', 'Safari', 'assets/images/places/yala.jpg']
+    ];
+    if ($pdo->query("SHOW TABLES LIKE 'places'")->rowCount() > 0) {
+        $stmt = $pdo->prepare("INSERT INTO places (name, type, place_label, destination_id, short_description, full_description, latitude, longitude, estimated_duration, highlight_label, main_image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        foreach ($placesData as $p) {
+            $stmt->execute($p);
+        }
+        echo "Seeded places.<br>\n";
+    }
     
     // 4. Seed Tours
     $toursData = [
@@ -217,6 +247,15 @@ try {
     }
     echo "Seeded quotes and line items.<br>\n";
     
+    // 6c. Seed Quote Templates
+    if ($pdo->query("SHOW TABLES LIKE 'quote_templates'")->rowCount() > 0) {
+        $stmt = $pdo->prepare("INSERT INTO quote_templates (id, name, description) VALUES (1, 'Standard Sri Lanka Tour', 'Template for 7-day SL tour')");
+        $stmt->execute();
+        $stmt2 = $pdo->prepare("INSERT INTO quote_template_items (template_id, description, default_cost, default_quantity) VALUES (1, 'Private AC Van with Driver', 5000, 7), (1, '4 Star Hotels', 10000, 6)");
+        $stmt2->execute();
+        echo "Seeded quote templates.<br>\n";
+    }
+    
     // 7. Seed Bookings
     $bookingsData = [
         ['JT-2026-0001', 2, 'Sri Lanka Wildlife Safari', '2026-08-15', 'Paid', 'Confirmed', '2026-06-15 10:30:00'],
@@ -257,6 +296,17 @@ try {
     }
     echo "Seeded testimonials and reviews.<br>\n";
     
+    // 8b. Seed Client Experiences
+    if ($pdo->query("SHOW TABLES LIKE 'client_experiences'")->rowCount() > 0) {
+        $stmt = $pdo->prepare("INSERT INTO client_experiences (id, full_name, email, country, destination, trip_date, rating, title, story, trip_type, status) VALUES (1, 'Sarah Jenkins', 'sarah.j@example.com', 'United Kingdom', 'Sri Lanka', '2026-05-10', 5, 'An Amazing Safari', 'We saw so many animals, it was incredible!', 'Family Trip', 'APPROVED')");
+        $stmt->execute();
+        if ($pdo->query("SHOW TABLES LIKE 'client_experience_photos'")->rowCount() > 0) {
+            $stmt2 = $pdo->prepare("INSERT INTO client_experience_photos (experience_id, photo_path, sort_order) VALUES (1, 'assets/images/experiences/safari1.jpg', 0)");
+            $stmt2->execute();
+        }
+        echo "Seeded client experiences.<br>\n";
+    }
+    
     // 9. Seed Wishlists
     $wishlistsData = [
         [9, 1], [9, 2], [9, 6], // Test Client wants India, Maldives, Cricket
@@ -283,6 +333,18 @@ try {
             $stmt->execute($f);
         }
         echo "Seeded feedbacks.<br>\n";
+    }
+    
+    // 10b. Seed Contact Messages & Newsletter
+    if ($pdo->query("SHOW TABLES LIKE 'contact_messages'")->rowCount() > 0) {
+        $stmt = $pdo->prepare("INSERT INTO contact_messages (name, email, phone, subject, message) VALUES ('John Doe', 'john@example.com', '1234567890', 'Inquiry', 'I would like to know more about the SL tour.')");
+        $stmt->execute();
+        echo "Seeded contact messages.<br>\n";
+    }
+    if ($pdo->query("SHOW TABLES LIKE 'newsletter_subscribers'")->rowCount() > 0) {
+        $stmt = $pdo->prepare("INSERT INTO newsletter_subscribers (email) VALUES ('john@example.com'), ('sarah.j@example.com')");
+        $stmt->execute();
+        echo "Seeded newsletter subscribers.<br>\n";
     }
     
     // 11. Seed Notifications

@@ -137,7 +137,11 @@ include_once __DIR__ . '/partials/header.php';
                         </div>
                         <p><?php echo tour_h($tour['subtitle']); ?></p>
                         <div class="vt-price">
-                            <span>From <strong><?php echo vt_money((float)$tour['price']); ?></strong></span>
+                            <?php if (($tour['pricing_status'] ?? 'confirmed') === 'quote_required'): ?>
+                                <span><strong>Request a tailored quote</strong></span>
+                            <?php else: ?>
+                                <span>From <strong><?php echo vt_money((float)$tour['price']); ?></strong></span>
+                            <?php endif; ?>
                             <a href="<?php echo $detailsUrl; ?>" aria-label="View tour"><i class="fas fa-arrow-right"></i></a>
                         </div>
                     </div>

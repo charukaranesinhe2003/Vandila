@@ -294,7 +294,7 @@ class TourDAL {
         }
     }
 
-    public function getAllTours($search = '', $destination = '', $type = '', $duration = '', $sortBy = '', $wishlistUserId = null, $limit = 6, $offset = 0) {
+    public function getAllTours($search = '', $destination = '', $type = '', $duration = '', $sortBy = '', $wishlistUserId = null, $limit = 6, $offset = 0, $includeUnpublished = false) {
         $query = "SELECT tours.*, COALESCE(r.avg_rating, 0) as avg_rating, COALESCE(r.review_count, 0) as review_count 
                   FROM tours 
                   LEFT JOIN (
@@ -307,17 +307,24 @@ class TourDAL {
             $query .= "INNER JOIN wishlists w ON tours.id = w.tour_id ";
         }
         
-        $query .= "WHERE 1=1 ";
+        $query .= $includeUnpublished ? "WHERE 1=1 " : "WHERE tours.publication_status = 'published' ";
         $params = [];
 
         if (!empty($search)) {
-            $query .= " AND (title LIKE :search OR location LIKE :search OR category LIKE :search)";
-            $params[':search'] = '%' . $search . '%';
+            $query .= " AND (title LIKE :search_title OR location LIKE :search_location OR category LIKE :search_category)";
+            $params[':search_title'] = '%' . $search . '%';
+            $params[':search_location'] = '%' . $search . '%';
+            $params[':search_category'] = '%' . $search . '%';
         }
 
         if (!empty($destination)) {
-            $query .= " AND location = :destination";
+            $query .= " AND (location LIKE :destination_like OR EXISTS (
+                SELECT 1 FROM tour_destinations_link tdl
+                INNER JOIN destinations d ON d.id = tdl.destination_id
+                WHERE tdl.tour_id = tours.id AND d.name = :destination
+            ))";
             $params[':destination'] = $destination;
+            $params[':destination_like'] = '%' . $destination . '%';
         }
 
         if (!empty($type)) {
@@ -328,11 +335,11 @@ class TourDAL {
 
         if (!empty($duration)) {
             if ($duration === 'short') {
-                $query .= " AND duration LIKE '%1 - 3 Days%'";
+                $query .= " AND CAST(SUBSTRING_INDEX(duration, ' ', 1) AS UNSIGNED) BETWEEN 1 AND 3";
             } elseif ($duration === 'medium') {
-                $query .= " AND (duration LIKE '%4%' OR duration LIKE '%5%' OR duration LIKE '%6%' OR duration LIKE '%7%')";
+                $query .= " AND CAST(SUBSTRING_INDEX(duration, ' ', 1) AS UNSIGNED) BETWEEN 4 AND 7";
             } elseif ($duration === 'long') {
-                $query .= " AND (duration LIKE '%8%' OR duration LIKE '%9%' OR duration LIKE '%10%')";
+                $query .= " AND CAST(SUBSTRING_INDEX(duration, ' ', 1) AS UNSIGNED) >= 8";
             }
         }
 
@@ -347,9 +354,9 @@ class TourDAL {
             } elseif ($sortBy === 'Popular') {
                 $query .= " ORDER BY is_popular DESC, id ASC";
             } elseif ($sortBy === 'Price: Low to High') {
-                $query .= " ORDER BY price ASC";
+                $query .= " ORDER BY (pricing_status <> 'confirmed') ASC, price ASC";
             } elseif ($sortBy === 'Price: High to Low') {
-                $query .= " ORDER BY price DESC";
+                $query .= " ORDER BY (pricing_status <> 'confirmed') ASC, price DESC";
             } else {
                 $query .= $this->recommendedOrderSql();
             }
@@ -404,16 +411,23 @@ class TourDAL {
         if ($wishlistUserId) {
             $query .= "INNER JOIN wishlists w ON tours.id = w.tour_id ";
         }
-        $query .= "WHERE 1=1 ";
+        $query .= "WHERE tours.publication_status = 'published' ";
         $params = [];
 
         if (!empty($search)) {
-            $query .= " AND (title LIKE :search OR location LIKE :search OR category LIKE :search)";
-            $params[':search'] = '%' . $search . '%';
+            $query .= " AND (title LIKE :search_title OR location LIKE :search_location OR category LIKE :search_category)";
+            $params[':search_title'] = '%' . $search . '%';
+            $params[':search_location'] = '%' . $search . '%';
+            $params[':search_category'] = '%' . $search . '%';
         }
         if (!empty($destination)) {
-            $query .= " AND location = :destination";
+            $query .= " AND (location LIKE :destination_like OR EXISTS (
+                SELECT 1 FROM tour_destinations_link tdl
+                INNER JOIN destinations d ON d.id = tdl.destination_id
+                WHERE tdl.tour_id = tours.id AND d.name = :destination
+            ))";
             $params[':destination'] = $destination;
+            $params[':destination_like'] = '%' . $destination . '%';
         }
         if (!empty($type)) {
             $query .= " AND (category = :type_name OR category_id IN (SELECT id FROM tour_categories WHERE slug = :type_slug))";
@@ -422,11 +436,11 @@ class TourDAL {
         }
         if (!empty($duration)) {
             if ($duration === 'short') {
-                $query .= " AND duration LIKE '%1 - 3 Days%'";
+                $query .= " AND CAST(SUBSTRING_INDEX(duration, ' ', 1) AS UNSIGNED) BETWEEN 1 AND 3";
             } elseif ($duration === 'medium') {
-                $query .= " AND (duration LIKE '%4%' OR duration LIKE '%5%' OR duration LIKE '%6%' OR duration LIKE '%7%')";
+                $query .= " AND CAST(SUBSTRING_INDEX(duration, ' ', 1) AS UNSIGNED) BETWEEN 4 AND 7";
             } elseif ($duration === 'long') {
-                $query .= " AND (duration LIKE '%8%' OR duration LIKE '%9%' OR duration LIKE '%10%')";
+                $query .= " AND CAST(SUBSTRING_INDEX(duration, ' ', 1) AS UNSIGNED) >= 8";
             }
         }
         if ($wishlistUserId) {

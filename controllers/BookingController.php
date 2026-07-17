@@ -77,6 +77,10 @@ class BookingController {
                 header('Location: tours.php');
                 exit();
             }
+            if (($tour['pricing_status'] ?? 'confirmed') === 'quote_required') {
+                header('Location: customize-tour.php?source_tour_id=' . (int)$tourId . '&message=quote_required');
+                exit();
+            }
         }
         
         require_once __DIR__ . '/../views/client/book_tour.php';

@@ -92,7 +92,7 @@ include_once __DIR__ . '/partials/header.php';
                 <?php
                     $badge = $hotel['tier'] ? ucfirst($hotel['tier']) : 'PREMIUM';
                     $detailsUrl = 'hotel-details.php?id=' . (int)$hotel['id'];
-                    $img = $hotel['main_image'] ?: (!empty($hotel['gallery_images'][0]) ? $hotel['gallery_images'][0] : 'assets/images/placeholder.jpg');
+                    $img = $hotel['main_image'] ?: (!empty($hotel['gallery_images'][0]) ? $hotel['gallery_images'][0] : 'assets/images/home.webp');
                 ?>
                 <article class="vt-card">
                     <a href="<?php echo $detailsUrl; ?>" class="vt-card__link" aria-label="Open <?php echo hotel_h($hotel['name']); ?>"></a>
