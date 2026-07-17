@@ -152,7 +152,7 @@ $pageTitle = 'Manage Tours';
                                                     </div>
                                                 </td>
                                                 <td data-label="Location"><?= htmlspecialchars($t['location']) ?></td>
-                                                <td data-label="Price">LKR <?= number_format($t['price'], 2) ?></td>
+                                                <td data-label="Price"><?php if (($t['pricing_status'] ?? 'confirmed') === 'quote_required'): ?><span class="badge bg-info text-dark">Quote required</span><?php else: ?><?= htmlspecialchars($t['currency'] ?? 'LKR') ?> <?= number_format($t['price'], 2) ?><?php endif; ?></td>
                                                 <td data-label="Duration"><?= htmlspecialchars($t['duration']) ?></td>
                                                 <td data-label="Actions" class="text-end pe-4" style="display:flex; justify-content:flex-end; gap:5px;">
                                                     <a href="admin_tours.php?action=edit&id=<?= $t['id'] ?>" class="btn btn-sm btn-outline-primary" style="border-radius:6px;"><i class="fas fa-edit"></i></a>

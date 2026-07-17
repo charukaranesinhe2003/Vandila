@@ -1,0 +1,442 @@
+[
+  {
+    "document_key": "pdf_01",
+    "filename": "DMC rate sheet for Summer 26 - Water Garden Sigiriya.pdf",
+    "relative_path": "DMC rate sheet for Summer 26 - Water Garden Sigiriya.pdf",
+    "file_size_bytes": 997569,
+    "page_count": 7,
+    "sha256": "b5cc08abdb73cd7367d04f697bd2abd0dc88426e131f4cabbd23ab213ac29760",
+    "normalized_text_sha256": "cb6611187d96f6ff827d3f21ac6266a7ebbea5e66407773d47a62c4b5a5b0019",
+    "text_extraction_succeeded": true,
+    "tables_detected": true,
+    "table_count_by_page": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      1,
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "processing_status": "Successfully processed",
+    "extraction_warnings": [],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_01.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_01_pages_01-04.jpg",
+      "data/pdf_extraction/contact_sheets/pdf_01_pages_05-07.jpg"
+    ]
+  },
+  {
+    "document_key": "pdf_02",
+    "filename": "DMC rate sheet for Winter 26.27 - Water Garden Sigiriya.pdf",
+    "relative_path": "DMC rate sheet for Winter 26.27 - Water Garden Sigiriya.pdf",
+    "file_size_bytes": 1021900,
+    "page_count": 8,
+    "sha256": "5867075c203639eb95b7a30701e8bc91b6f2d38bb2424e0dcbb778509f11e84e",
+    "normalized_text_sha256": "2c4b75d5a965b35c02d955f2992fa14a0db5f3de98201d71ae72131896b8ff4f",
+    "text_extraction_succeeded": true,
+    "tables_detected": true,
+    "table_count_by_page": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "processing_status": "Successfully processed",
+    "extraction_warnings": [],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_02.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_02_pages_01-04.jpg",
+      "data/pdf_extraction/contact_sheets/pdf_02_pages_05-08.jpg"
+    ]
+  },
+  {
+    "document_key": "pdf_03",
+    "filename": "DMC_Rate_Sheet_for_Summer_26_&_Winter_26_27_Glenross_Living.pdf",
+    "relative_path": "DMC_Rate_Sheet_for_Summer_26_&_Winter_26_27_Glenross_Living.pdf",
+    "file_size_bytes": 1185855,
+    "page_count": 8,
+    "sha256": "0649de54dab7b63003ba2631ccf0b059c55ea19e38294945998ded9715c22198",
+    "normalized_text_sha256": "6488638e973b1a47f3d1fc5af55eb606058a42ec86401915ef07e5d84f9ac554",
+    "text_extraction_succeeded": true,
+    "tables_detected": true,
+    "table_count_by_page": [
+      0,
+      2,
+      2,
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "processing_status": "Successfully processed",
+    "extraction_warnings": [],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_03.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_03_pages_01-04.jpg",
+      "data/pdf_extraction/contact_sheets/pdf_03_pages_05-08.jpg"
+    ]
+  },
+  {
+    "document_key": "pdf_04",
+    "filename": "DMC_Rate_Sheet_for_Summer_27_&_Winter_27_28_Glenross_Living.pdf",
+    "relative_path": "DMC_Rate_Sheet_for_Summer_27_&_Winter_27_28_Glenross_Living.pdf",
+    "file_size_bytes": 1186151,
+    "page_count": 8,
+    "sha256": "0abe6f9351f5fdafc68bba477c0571a0ec4894e8d3aee6bb2202cc2078c4479a",
+    "normalized_text_sha256": "ce0793deff73e644c9d02afd2089df83faf9f5532cb6223c164a906b51e20009",
+    "text_extraction_succeeded": true,
+    "tables_detected": true,
+    "table_count_by_page": [
+      0,
+      2,
+      2,
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "processing_status": "Successfully processed",
+    "extraction_warnings": [],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_04.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_04_pages_01-04.jpg",
+      "data/pdf_extraction/contact_sheets/pdf_04_pages_05-08.jpg"
+    ]
+  },
+  {
+    "document_key": "pdf_05",
+    "filename": "Grand Hotel - Winter 26-27 and summer 2027.pdf",
+    "relative_path": "Grand Hotel - Winter 26-27 and summer 2027.pdf",
+    "file_size_bytes": 803037,
+    "page_count": 2,
+    "sha256": "9be15215b8867a0ff89164689977135a91087d426ff689b036271c6f71d87fc3",
+    "normalized_text_sha256": "3d0f1cc729536599aa424ef1974b1969647b80e3545cfbaf6b2a5f7bece14a73",
+    "text_extraction_succeeded": true,
+    "tables_detected": false,
+    "table_count_by_page": [
+      0,
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      1,
+      1
+    ],
+    "processing_status": "Partially processed",
+    "extraction_warnings": [
+      "No extractable text on page(s): 1, 2"
+    ],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_05.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_05_pages_01-02.jpg"
+    ]
+  },
+  {
+    "document_key": "pdf_06",
+    "filename": "Nilaveli winter 26,-27.pdf",
+    "relative_path": "Nilaveli winter 26,-27.pdf",
+    "file_size_bytes": 1061765,
+    "page_count": 3,
+    "sha256": "e6fdfe0d74d1ce572aac1ba695253290aa9480a8b20d19e07c678dec07d0d3d4",
+    "normalized_text_sha256": "c0febf3880a2fddf138c2da7165027496a45e3188627e194865e8130296a4279",
+    "text_extraction_succeeded": true,
+    "tables_detected": false,
+    "table_count_by_page": [
+      0,
+      0,
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      1,
+      1,
+      1
+    ],
+    "processing_status": "Partially processed",
+    "extraction_warnings": [
+      "No extractable text on page(s): 1, 2, 3"
+    ],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_06.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_06_pages_01-03.jpg"
+    ]
+  },
+  {
+    "document_key": "pdf_07",
+    "filename": "Summer_2026_ALL_MARKET_DMC_CONTRACT_THE_BLUE_WATER_HOTEL_&_SPA.pdf",
+    "relative_path": "Summer_2026_ALL_MARKET_DMC_CONTRACT_THE_BLUE_WATER_HOTEL_&_SPA.pdf",
+    "file_size_bytes": 531704,
+    "page_count": 8,
+    "sha256": "d683a752e63b1327d533c80923d43ea9cbb6ea88a97e69a74fc0dbbad9164e30",
+    "normalized_text_sha256": "5b9e2d4d983c7d163ab23916b0ee54ea6978c628a5e06dd15e8fd8ab7416351f",
+    "text_extraction_succeeded": true,
+    "tables_detected": true,
+    "table_count_by_page": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      2,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "processing_status": "Partially processed",
+    "extraction_warnings": [
+      "No extractable text on page(s): 6, 7"
+    ],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_07.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_07_pages_01-04.jpg",
+      "data/pdf_extraction/contact_sheets/pdf_07_pages_05-08.jpg"
+    ]
+  },
+  {
+    "document_key": "pdf_08",
+    "filename": "Vandila Tours - Summer.pdf",
+    "relative_path": "Vandila Tours - Summer.pdf",
+    "file_size_bytes": 321622,
+    "page_count": 3,
+    "sha256": "7b8b6a4b67b7d27b6dc53af29843a2593f05550f7333d7e5ad566e18ed6dd69c",
+    "normalized_text_sha256": "1fbd401b3e0d9d331dc4153f93c3aa07e9608cdfbd362c6e69549892b9c73113",
+    "text_extraction_succeeded": true,
+    "tables_detected": true,
+    "table_count_by_page": [
+      4,
+      3,
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      1,
+      0,
+      0
+    ],
+    "processing_status": "Successfully processed",
+    "extraction_warnings": [],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_08.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_08_pages_01-03.jpg"
+    ]
+  },
+  {
+    "document_key": "pdf_09",
+    "filename": "Vandila Tours - Winter.pdf",
+    "relative_path": "Vandila Tours - Winter.pdf",
+    "file_size_bytes": 310277,
+    "page_count": 4,
+    "sha256": "853cbcfc44b016d6e1ddfef2f9dad2032748d8cbdcaa633c017a77eb33f9b313",
+    "normalized_text_sha256": "e9e94b8388652c1f28ccf5a47d241aa908c9bf54e0e36fa075b9ad753f635204",
+    "text_extraction_succeeded": true,
+    "tables_detected": true,
+    "table_count_by_page": [
+      6,
+      5,
+      1,
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "processing_status": "Successfully processed",
+    "extraction_warnings": [],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_09.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_09_pages_01-04.jpg"
+    ]
+  },
+  {
+    "document_key": "pdf_10",
+    "filename": "winter 26-27 All Market rates - Fairview Hotel.pdf",
+    "relative_path": "winter 26-27 All Market rates - Fairview Hotel.pdf",
+    "file_size_bytes": 245776,
+    "page_count": 1,
+    "sha256": "bec7cf39806175d971d1353ef4f2c469266479f53c7c91ff68c7ff62f61df195",
+    "normalized_text_sha256": "47514ba2a91ef8f8c6baff1c19dde4ecd3c924dc4d16d28e43defdb162065511",
+    "text_extraction_succeeded": true,
+    "tables_detected": false,
+    "table_count_by_page": [
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      1
+    ],
+    "processing_status": "Successfully processed",
+    "extraction_warnings": [],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_10.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_10_pages_01-01.jpg"
+    ]
+  },
+  {
+    "document_key": "pdf_11",
+    "filename": "winter 26-27 All Market rates - Royal Palms Beach Hotel.pdf",
+    "relative_path": "winter 26-27 All Market rates - Royal Palms Beach Hotel.pdf",
+    "file_size_bytes": 340146,
+    "page_count": 1,
+    "sha256": "ba933bcc176b5aab6ae4ff8cdf5d68c4aa9006532eaa1db23579cc56fc5ec380",
+    "normalized_text_sha256": "0a87cc9b076bdd535671aabfa8ab430fddd4265f03e5b6e447dfe608c2d5de56",
+    "text_extraction_succeeded": true,
+    "tables_detected": false,
+    "table_count_by_page": [
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      1
+    ],
+    "processing_status": "Successfully processed",
+    "extraction_warnings": [],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_11.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_11_pages_01-01.jpg"
+    ]
+  },
+  {
+    "document_key": "pdf_12",
+    "filename": "winter 26-27 All Market rates - TangerineBeach Hotel.pdf",
+    "relative_path": "winter 26-27 All Market rates - TangerineBeach Hotel.pdf",
+    "file_size_bytes": 346486,
+    "page_count": 1,
+    "sha256": "5679f66dfc20f54c59bbeed32840673f03f48eabb2b5a26f8983445131dc5201",
+    "normalized_text_sha256": "76d8e069a5b4855cc6e261392d61feabdac970ae7f49d51bec587d54dc3b667a",
+    "text_extraction_succeeded": true,
+    "tables_detected": false,
+    "table_count_by_page": [
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      1
+    ],
+    "processing_status": "Successfully processed",
+    "extraction_warnings": [],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_12.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_12_pages_01-01.jpg"
+    ]
+  },
+  {
+    "document_key": "pdf_13",
+    "filename": "Winter_2026_2027_ALL_MARKET_DMC_CONTRACT_THE_BLUE_WATER_HOTEL_&.pdf",
+    "relative_path": "Winter_2026_2027_ALL_MARKET_DMC_CONTRACT_THE_BLUE_WATER_HOTEL_&.pdf",
+    "file_size_bytes": 630674,
+    "page_count": 9,
+    "sha256": "e451a34484e3399bf5c2e307feeef7d36e5bf04755f112514640d6745348700a",
+    "normalized_text_sha256": "3b4e7134c804493733988fee1d4d162336de9fe1ba58a878b1fcb71b506dd31f",
+    "text_extraction_succeeded": true,
+    "tables_detected": true,
+    "table_count_by_page": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "images_detected": true,
+    "image_count_by_page": [
+      2,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "processing_status": "Partially processed",
+    "extraction_warnings": [
+      "No extractable text on page(s): 7, 8"
+    ],
+    "duplicate_document_possibility": false,
+    "text_file": "data/pdf_extraction/text/pdf_13.txt",
+    "contact_sheets": [
+      "data/pdf_extraction/contact_sheets/pdf_13_pages_01-04.jpg",
+      "data/pdf_extraction/contact_sheets/pdf_13_pages_05-08.jpg",
+      "data/pdf_extraction/contact_sheets/pdf_13_pages_09-09.jpg"
+    ]
+  }
+]

@@ -11,7 +11,10 @@ function td_h($value) {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
-$gallery = !empty($tour['gallery_images']) ? array_values($tour['gallery_images']) : [$tour['cover_image']];
+$fallbackImage = 'assets/images/home.webp';
+$gallery = !empty($tour['gallery_images']) ? array_values(array_filter($tour['gallery_images'])) : [];
+if (!$gallery) $gallery = [!empty($tour['cover_image']) ? $tour['cover_image'] : $fallbackImage];
+$quoteRequired = ($tour['pricing_status'] ?? 'confirmed') === 'quote_required';
 $adultPrice = (float)$tour['price'];
 
 // Calculate extra cost for default hotel rooms
@@ -37,7 +40,7 @@ $wechat = 'Vandila Tours';
 include_once __DIR__ . '/partials/header.php';
 ?>
 
-<section class="td-hero" style="background-image:url('<?php echo td_h($tour['cover_image']); ?>')">
+<section class="td-hero" style="background-image:url('<?php echo td_h($tour['cover_image'] ?: $fallbackImage); ?>')">
     <div class="td-hero__shade"></div>
     <div class="td-wrap td-hero__content">
         <nav><a href="index.php">Home</a><i class="fas fa-chevron-right"></i><a href="tours.php">Tours</a><i class="fas fa-chevron-right"></i><span><?php echo td_h($tour['title']); ?></span></nav>
@@ -49,9 +52,10 @@ include_once __DIR__ . '/partials/header.php';
             <span><i class="fas fa-users"></i><?php echo td_h($tour['group_size']); ?></span>
         </div>
         <aside class="td-hero-price">
-            <span>From</span>
-            <strong data-lkr="<?php echo td_h($adultPrice); ?>"><?php echo vt_money($adultPrice); ?></strong>
-            <small>Per Person</small>
+            <span><?php echo $quoteRequired ? 'Flexible private tour' : 'From'; ?></span>
+            <strong<?php echo $quoteRequired ? '' : ' data-lkr="' . td_h($adultPrice) . '"'; ?>><?php echo $quoteRequired ? 'Request a quote' : vt_money($adultPrice); ?></strong>
+            <small><?php echo $quoteRequired ? 'Priced after dates and services are confirmed' : 'Per Person'; ?></small>
+            <?php if (!$quoteRequired): ?>
             <label class="td-currency-switcher">
                 <span>Currency</span>
                 <select data-currency-select aria-label="Tour currency">
@@ -62,6 +66,7 @@ include_once __DIR__ . '/partials/header.php';
                     <?php endforeach; ?>
                 </select>
             </label>
+            <?php endif; ?>
             <a href="javascript:void(0);" data-open-availability>Check Availability</a>
         </aside>
     </div>
@@ -640,7 +645,7 @@ include_once __DIR__ . '/partials/header.php';
                 <i class="far fa-calendar-days"></i>
                 <div>
                     <h3>Ready to Explore Sri Lanka's Heritage?</h3>
-                    <p>Book this tour now and create memories that last a lifetime.</p>
+                    <p>Request date-matched hotels, services and a transparent written quotation.</p>
                 </div>
                 <button type="button" data-open-availability>Enquire Now</button>
             </div>
@@ -663,11 +668,18 @@ include_once __DIR__ . '/partials/header.php';
                     <section>
                         <h4>Day <?php echo td_h($day['day'] ?? ''); ?>: <?php echo td_h($day['title'] ?? ''); ?></h4>
                         <p><?php echo td_h($day['description'] ?? ''); ?></p>
+                        <?php if (!empty($day['starting_location']) || !empty($day['ending_location'])): ?>
+                            <p><strong>Route:</strong> <?php echo td_h($day['starting_location'] ?? ''); ?> → <?php echo td_h($day['ending_location'] ?? ''); ?></p>
+                        <?php endif; ?>
+                        <?php if (!empty($day['activities'])): ?><p><strong>Activities:</strong> <?php echo td_h(implode(' • ', $day['activities'])); ?></p><?php endif; ?>
+                        <?php if (!empty($day['hotel'])): ?><p><strong>Stay:</strong> <?php echo td_h($day['hotel']); ?><?php echo !empty($day['room_category']) ? ' — ' . td_h($day['room_category']) : ''; ?></p><?php endif; ?>
+                        <?php if (isset($day['approximate_driving_distance_km'])): ?><p><strong>Travel:</strong> about <?php echo td_h($day['approximate_driving_distance_km']); ?> km / <?php echo td_h($day['approximate_travel_time'] ?? ''); ?></p><?php endif; ?>
+                        <?php if (!empty($day['important_notes'])): ?><p><strong>Note:</strong> <?php echo td_h($day['important_notes']); ?></p><?php endif; ?>
                     </section>
                 <?php endforeach; ?>
                 <h3>Legal Notes</h3>
                 <ol>
-                    <?php foreach (($tour['legal_notes'] ?? []) as $note): ?><li><?php echo td_h($note); ?></li><?php endforeach; ?>
+                    <?php foreach (($tour['legal_notes'] ?? []) as $label => $note): ?><li><?php echo is_string($label) ? '<strong>' . td_h(ucwords(str_replace('_', ' ', $label))) . ':</strong> ' : ''; ?><?php echo td_h($note); ?></li><?php endforeach; ?>
                 </ol>
             </div>
         </article>
@@ -748,9 +760,10 @@ include_once __DIR__ . '/partials/header.php';
         </div>
 
         <div class="td-booking-card">
-            <span>Price Per Person</span>
-            <strong data-lkr="<?php echo td_h($adultPrice); ?>"><?php echo vt_money($adultPrice); ?></strong>
-            <small>Child price: <span data-lkr="<?php echo td_h($childPrice); ?>"><?php echo vt_money($childPrice); ?></span></small>
+            <span><?php echo $quoteRequired ? 'Tailored Pricing' : 'Price Per Person'; ?></span>
+            <strong<?php echo $quoteRequired ? '' : ' data-lkr="' . td_h($adultPrice) . '"'; ?>><?php echo $quoteRequired ? 'Request a quote' : vt_money($adultPrice); ?></strong>
+            <small><?php echo $quoteRequired ? 'Hotels, transport and activities are date-matched before pricing.' : 'Child price: <span data-lkr="' . td_h($childPrice) . '">' . vt_money($childPrice) . '</span>'; ?></small>
+            <?php if (!$quoteRequired): ?>
             <label class="td-booking-currency">Currency
                 <select data-currency-select aria-label="Booking currency">
                     <?php foreach (vt_currency_options() as $code => $meta): ?>
@@ -760,10 +773,11 @@ include_once __DIR__ . '/partials/header.php';
                     <?php endforeach; ?>
                 </select>
             </label>
+            <?php endif; ?>
             <label>Adults<input id="adults" type="number" min="1" value="2"></label>
             <label>Children<input id="children" type="number" min="0" value="0"></label>
             <label>Travel Date<input id="travelDate" type="date"></label>
-            <div class="td-total"><span>Total Estimate</span><strong id="totalPrice" data-lkr="<?php echo td_h($adultPrice * 2); ?>"><?php echo td_h(vt_currency_service()->format($adultPrice * 2)); ?></strong></div>
+            <div class="td-total"><span><?php echo $quoteRequired ? 'Price status' : 'Total Estimate'; ?></span><strong id="totalPrice"<?php echo $quoteRequired ? '' : ' data-lkr="' . td_h($adultPrice * 2) . '"'; ?>><?php echo $quoteRequired ? 'Pending tailored quote' : td_h(vt_currency_service()->format($adultPrice * 2)); ?></strong></div>
             <button type="button" data-open-availability>Check Availability</button>
             <button type="button" id="downloadDoc">Download Itinerary (PDF)</button>
         </div>
@@ -781,10 +795,10 @@ include_once __DIR__ . '/partials/header.php';
 
 <section class="td-trust">
     <div class="td-wrap">
-        <div><i class="fas fa-shield-dollar"></i><strong>Best Price Guarantee</strong><span>No hidden fees.</span></div>
-        <div><i class="far fa-calendar-check"></i><strong>Flexible Booking</strong><span>Easy date changes.</span></div>
-        <div><i class="far fa-user-star"></i><strong>Trusted Local Experts</strong><span>Experienced guides.</span></div>
-        <div><i class="fas fa-headset"></i><strong>24/7 Support</strong><span>We are here anytime.</span></div>
+        <div><i class="fas fa-shield-dollar"></i><strong>Transparent Quotation</strong><span>Confirmed services are itemized.</span></div>
+        <div><i class="far fa-calendar-check"></i><strong>Flexible Planning</strong><span>Dates are checked before confirmation.</span></div>
+        <div><i class="far fa-user-star"></i><strong>Local Operations</strong><span>Sri Lanka-based route planning.</span></div>
+        <div><i class="fas fa-headset"></i><strong>Trip Support</strong><span>Contact details are supplied at confirmation.</span></div>
     </div>
 </section>
 
@@ -859,6 +873,7 @@ include_once __DIR__ . '/partials/header.php';
 <script>
 const baseAdultPrice = <?php echo json_encode((float)$tour['price']); ?>;
 const baseChildPrice = <?php echo json_encode(!empty($tour['child_price_same_as_adult']) ? (float)$tour['price'] : (float)($tour['child_price'] ?: (float)$tour['price'] * 0.7)); ?>;
+const quoteRequired = <?php echo $quoteRequired ? 'true' : 'false'; ?>;
 const tourTitle = <?php echo json_encode($tour['title']); ?>;
 const whatsAppNumber = <?php echo json_encode($whatsapp); ?>;
 const wechatId = <?php echo json_encode($wechat); ?>;
@@ -1386,6 +1401,11 @@ window.closeHotelModal = function() {
 
 function updatePrice() {
   const state = bookingState();
+  if (quoteRequired) {
+      const totalNode = document.getElementById('totalPrice');
+      if (totalNode) totalNode.textContent = 'Pending tailored quote';
+      return;
+  }
   
   const formattedLkr = window.VandilaCurrencyApi ? window.VandilaCurrencyApi.formatFromLkr(state.total) : 'LKR ' + new Intl.NumberFormat('en-US').format(state.total);
   
@@ -1407,14 +1427,14 @@ function updatePrice() {
 
 function openAvailability() {
   const state = bookingState();
-  const totalText = window.VandilaCurrencyApi ? window.VandilaCurrencyApi.formatFromLkr(state.total) : 'LKR ' + new Intl.NumberFormat('en-US').format(state.total);
+  const totalText = quoteRequired ? 'Tailored quote required' : (window.VandilaCurrencyApi ? window.VandilaCurrencyApi.formatFromLkr(state.total) : 'LKR ' + new Intl.NumberFormat('en-US').format(state.total));
 
   const fields = {
     'Tour': tourTitle,
     'Travel Date': state.date,
     'Adults': state.adults,
     'Children': state.children,
-    'Estimated Total': totalText
+    [quoteRequired ? 'Pricing' : 'Estimated Total']: totalText
   };
 
   // Append hotel selections

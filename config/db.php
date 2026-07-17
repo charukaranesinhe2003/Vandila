@@ -19,6 +19,6 @@ try {
     $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (\PDOException $e) {
     // In production, log the error instead of displaying it.
-    die("Database connection failed. Please ensure your XAMPP MySQL server is running and you have created a database named 'jtours_db'. Error: " . $e->getMessage());
+    die("Database connection failed. Please ensure your XAMPP MySQL server is running and you have created a database named 'vandila_tours_db'. Error: " . $e->getMessage());
 }
 ?>

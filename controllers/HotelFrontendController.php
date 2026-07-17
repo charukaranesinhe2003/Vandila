@@ -59,7 +59,7 @@ class HotelFrontendController {
     private function getConnectedTours($hotelId) {
         global $pdo;
         $stmt = $pdo->prepare("
-            SELECT DISTINCT t.id, t.title, t.duration, t.price, t.cover_image, t.location
+            SELECT DISTINCT t.id, t.title, t.duration, t.price, t.pricing_status, t.cover_image, t.location
             FROM tours t
             INNER JOIN tour_hotel_options tho ON tho.tour_id = t.id
             WHERE tho.hotel_id = ? AND COALESCE(tho.is_active, 1) = 1
@@ -68,9 +68,6 @@ class HotelFrontendController {
         ");
         $stmt->execute([$hotelId]);
         $tours = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        if (!$tours) {
-            $tours = $pdo->query("SELECT id, title, duration, price, cover_image, location FROM tours ORDER BY id DESC LIMIT 3")->fetchAll(PDO::FETCH_ASSOC);
-        }
         return $tours ?: [];
     }
 }

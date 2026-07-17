@@ -7,8 +7,8 @@ class TourBLL {
         $this->tourDAL = $tourDAL;
     }
 
-    public function getAllTours($search = '', $destination = '', $type = '', $duration = '', $sortBy = '', $wishlistUserId = null, $limit = 6, $offset = 0) {
-        $tours = $this->tourDAL->getAllTours($search, $destination, $type, $duration, $sortBy, $wishlistUserId, $limit, $offset);
+    public function getAllTours($search = '', $destination = '', $type = '', $duration = '', $sortBy = '', $wishlistUserId = null, $limit = 6, $offset = 0, $includeUnpublished = false) {
+        $tours = $this->tourDAL->getAllTours($search, $destination, $type, $duration, $sortBy, $wishlistUserId, $limit, $offset, $includeUnpublished);
         
         // We can do any formatting here if necessary, but returning them directly is fine for the grid
         return $tours;

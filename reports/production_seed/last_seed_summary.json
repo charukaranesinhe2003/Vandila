@@ -1,0 +1,20 @@
+{
+    "inserted": 0,
+    "updated": 32,
+    "skipped": 35,
+    "failed": 0,
+    "destinations_created": 0,
+    "hotels_created": 0,
+    "rooms_created": 0,
+    "rooms_updated": 43,
+    "offers_created": 0,
+    "offers_updated": 17,
+    "rates_created": 0,
+    "rates_updated": 255,
+    "supplements_created": 0,
+    "supplements_updated": 106,
+    "tours_created": 0,
+    "tours_updated": 21,
+    "itinerary_days_created": 178,
+    "hotel_assignments_created": 77
+}

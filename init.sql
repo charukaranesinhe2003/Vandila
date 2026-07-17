@@ -1,8 +1,7 @@
 -- init.sql
 -- Run this in your phpMyAdmin (http://localhost/phpmyadmin) to create the schema.
-
-CREATE DATABASE IF NOT EXISTS jtours_db;
-USE jtours_db;
+CREATE DATABASE IF NOT EXISTS vandila_tours_db;
+USE vandila_tours_db;
 
 -- 1. Users Table (Clients & Admins)
 CREATE TABLE IF NOT EXISTS users (

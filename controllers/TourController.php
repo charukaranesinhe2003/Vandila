@@ -100,7 +100,9 @@ class TourController {
                 $title = htmlspecialchars($tour['title']);
                 $subtitle = htmlspecialchars($tour['subtitle'] ?? $tour['location']);
                 $image = htmlspecialchars($tour['cover_image'] ?? 'assets/images/placeholder.jpg');
-                $price = vt_money((float)$tour['price']);
+                $price = ($tour['pricing_status'] ?? 'confirmed') === 'quote_required'
+                    ? 'Request a tailored quote'
+                    : vt_money((float)$tour['price']);
                 $durationStr = htmlspecialchars($tour['duration']);
                 $ratingStr = $tour['avg_rating'] > 0 ? $tour['avg_rating'] . ' (' . $tour['review_count'] . ')' : 'New';
                 
@@ -143,7 +145,7 @@ class TourController {
                             <i class=\"fas fa-map-marker-alt\" style=\"color: var(--accent-green); margin-top: 3px;\"></i>
                             <span>{$subtitle}</span>
                         </div>
-                        <div class=\"tour-price\" style=\"border-top: 1px solid #eef2f6; padding-top: 12px; font-size: 0.85rem; color: #64748b;\">From <strong style=\"color: var(--primary-blue); font-size: 1.05rem;\">{$price}</strong></div>
+                        <div class=\"tour-price\" style=\"border-top: 1px solid #eef2f6; padding-top: 12px; font-size: 0.85rem; color: #64748b;\"><strong style=\"color: var(--primary-blue); font-size: 1.05rem;\">{$price}</strong></div>
                     </div>
                 </div>
                 ";

@@ -1,6 +1,5 @@
 -- seed_tours.sql
-
-USE jtours_db;
+USE vandila_tours_db;
 
 INSERT INTO tours (id, title, subtitle, location, price, special_offer, group_size, duration, overview, cover_image, gallery_images, highlights, itinerary, inclusions, exclusions, important_info, category, is_popular, is_best_seller) VALUES 
 (1, 'Golden Triangle Tour - India', 'Delhi, Agra, Jaipur', 'India', 95000.00, NULL, '2 - 15 People', '6 Days / 5 Nights', 'Experience the rich history and culture of India with our Golden Triangle tour covering Delhi, Agra, and Jaipur.', 'assets/images/india.jpg', '["assets/images/india.jpg", "assets/images/cricket.jpg", "assets/images/hero-bg.jpg"]', '["Visit Taj Mahal", "Explore Amber Fort", "Rickshaw ride in Old Delhi"]', '[]', '["Accommodation", "Breakfast", "Transport"]', '["Flights", "Personal expenses"]', '["Valid visa required", "Respect local customs"]', 'Adventure', TRUE, FALSE),

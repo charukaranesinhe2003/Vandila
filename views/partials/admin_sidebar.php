@@ -13,6 +13,7 @@ $requestUri = $_SERVER['REQUEST_URI'] ?? '';
         <a href="admin_tour_categories.php" class="nav-item <?php echo ($currentPage == 'admin_tour_categories.php') ? 'active' : ''; ?>"><i class="fas fa-tags"></i> Tour Categories</a>
         <a href="admin_accounts.php" class="nav-item <?php echo ($currentPage == 'admin_accounts.php') ? 'active' : ''; ?>"><i class="fas fa-user-shield"></i> Admin Accounts</a>
         <a href="admin_hotels.php" class="nav-item <?php echo ($currentPage == 'admin_hotels.php') ? 'active' : ''; ?>"><i class="fas fa-bed"></i> Hotels</a>
+        <a href="admin_hotel_offers.php" class="nav-item <?php echo ($currentPage == 'admin_hotel_offers.php') ? 'active' : ''; ?>"><i class="fas fa-file-contract"></i> Hotel Offers</a>
         <a href="admin_bookings.php" class="nav-item <?php echo ($currentPage == 'admin_bookings.php') ? 'active' : ''; ?>"><i class="far fa-calendar-check"></i> Bookings</a>
         <a href="admin_destinations.php" class="nav-item <?= strpos($requestUri, 'admin_destinations') !== false ? 'active' : '' ?>">
             <i class="fas fa-map-marker-alt"></i> <span>Destinations</span>

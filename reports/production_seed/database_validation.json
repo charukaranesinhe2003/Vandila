@@ -1,0 +1,158 @@
+{
+    "generated_at": "2026-07-16T14:23:36+02:00",
+    "passed": true,
+    "counts": {
+        "source_documents": 13,
+        "hotels": 11,
+        "hotel_rooms": 43,
+        "hotel_offers": 17,
+        "hotel_offer_rates": 255,
+        "hotel_offer_supplements": 106,
+        "destinations": 41,
+        "tours": 33,
+        "tour_places": 255,
+        "tour_hotel_options": 77,
+        "seeded_tours": 21,
+        "seeded_destinations": 29
+    },
+    "itinerary_days": 178,
+    "checks": [
+        {
+            "name": "All 13 PDFs recorded",
+            "passed": true,
+            "details": 13
+        },
+        {
+            "name": "All PDFs successfully processed",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "All PDFs visually verified",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No duplicate source hashes",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No duplicate destination slugs",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No duplicate tour slugs",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No duplicate offer keys",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No duplicate rate keys",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "Valid offer date ranges",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "Valid rate date ranges",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "Valid positive hotel rates",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "Every rate traces to source and page",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No orphan rooms",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No orphan offers",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No orphan tour destination links",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No orphan tour places",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No orphan hotel assignments",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "Seed includes at least 20 tours",
+            "passed": true,
+            "details": 21
+        },
+        {
+            "name": "Seed includes at least 25 destinations total",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "All seeded tours are quote-required",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No unsupported public selling prices",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No fake image paths in seeded tours",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "No generic room price misuse",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "Hotel offers require manual contract activation",
+            "passed": true,
+            "details": null
+        },
+        {
+            "name": "All itinerary days complete and ordered",
+            "passed": true,
+            "details": 178
+        },
+        {
+            "name": "Every supported overnight stop has hotel assignment",
+            "passed": true,
+            "details": []
+        },
+        {
+            "name": "No Unicode replacement characters in seeded tours",
+            "passed": true,
+            "details": 0
+        }
+    ],
+    "errors": [],
+    "warnings": []
+}
