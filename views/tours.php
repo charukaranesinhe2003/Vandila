@@ -2,7 +2,10 @@
 $body_class = 'page-tours';
 $page_title = 'Tours - Vandila Tours';
 $extra_css = ['assets/css/tours.css'];
-$heroImage = 'assets/images/teastate.webp';
+
+require_once __DIR__ . '/../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('tours', 'Curated Experiences', 'Our Tours', '', 'assets/images/teastate.webp');
+$heroImage = $bannerData['image_path'];
 
 function tour_h($value) {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
@@ -30,20 +33,25 @@ foreach (($tourCategories ?? []) as $category) {
 include_once __DIR__ . '/partials/header.php';
 ?>
 
+<?php if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('tours', $bannerData); ?>
 <section class="tours-hero is-ready">
     <div class="tours-hero-bg" style="background-image:url('<?php echo tour_h($heroImage); ?>')"></div>
     <div class="tours-hero-overlay"></div>
     <div class="tours-hero-glow" aria-hidden="true"></div>
     <div class="container tours-hero-content">
-        <span class="tours-hero-kicker tours-anim" data-anim="fade-up">Curated Experiences</span>
-        <h1 class="tours-anim" data-anim="fade-up" data-delay="80">Our Tours</h1>
+        <span class="tours-hero-kicker tours-anim" data-anim="fade-up"><?= htmlspecialchars($bannerData['eyebrow']) ?></span>
+        <h1 class="tours-anim" data-anim="fade-up" data-delay="80"><?= htmlspecialchars($bannerData['title']) ?></h1>
         <div class="tours-gold-line tours-anim" data-anim="line" data-delay="160"></div>
         <nav class="tours-breadcrumb tours-anim" data-anim="fade-up" data-delay="180" aria-label="Breadcrumb">
             <a href="index.php">Home</a>
             <i class="fas fa-chevron-right" aria-hidden="true"></i>
             <span>Tours</span>
         </nav>
-        <p class="tours-anim" data-anim="fade-up" data-delay="220">Explore our handpicked Sri Lanka tours or let us craft a custom journey just for you.</p>
+        <?php if (!empty($bannerData['subtitle'])): ?>
+            <p class="tours-anim" data-anim="fade-up" data-delay="220" style="margin-top:20px; font-size:1.1rem; opacity:0.9; max-width:600px;"><?= nl2br(htmlspecialchars($bannerData['subtitle'])) ?></p>
+        <?php else: ?>
+            <p class="tours-anim" data-anim="fade-up" data-delay="220">Explore our handpicked Sri Lanka tours or let us craft a custom journey just for you.</p>
+        <?php endif; ?>
     </div>
     <div class="tours-hero-scroll" aria-hidden="true"><span></span></div>
 </section>
@@ -160,11 +168,7 @@ include_once __DIR__ . '/partials/header.php';
                             </div>
                             <p><?php echo tour_h($tour['subtitle']); ?></p>
                             <div class="vt-price">
-                                <?php if (($tour['pricing_status'] ?? 'confirmed') === 'quote_required'): ?>
-                                    <span><strong>Request a tailored quote</strong></span>
-                                <?php else: ?>
                                     <span>From <strong><?php echo vt_money((float)$tour['price']); ?></strong></span>
-                                <?php endif; ?>
                                 <a href="<?php echo $detailsUrl; ?>" class="tours-card-cta" aria-label="View tour"><i class="fas fa-arrow-right"></i></a>
                             </div>
                         </div>

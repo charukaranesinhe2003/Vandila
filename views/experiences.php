@@ -1,5 +1,8 @@
 <?php
-$body_class='page-experiences';$page_title='Traveler Experiences | Vandila Tours';$extra_css=['assets/css/experiences.css'];$hero_image='assets/images/experiencebanner.webp';
+$body_class='page-experiences';$page_title='Traveler Experiences | Vandila Tours';$extra_css=['assets/css/experiences.css'];
+require_once __DIR__ . '/../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('experiences', 'Real People. Real Journeys.', 'Traveler<br>Experiences', 'Honest stories, unforgettable places, and the moments that made Sri Lanka feel extraordinary.', 'assets/images/experiencebanner.webp');
+$hero_image = $bannerData['image_path'];
 $e=static fn($value)=>htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');
 $old=static fn($name,$fallback='')=>htmlspecialchars((string)($formValues[$name]??$fallback),ENT_QUOTES,'UTF-8');
 $initials=static function($name){$parts=preg_split('/\s+/',trim((string)$name));return strtoupper(substr($parts[0]??'T',0,1).substr($parts[1]??'',0,1));};
@@ -67,16 +70,17 @@ $card=function(array $item,bool $featured=false)use($e,$initials,$storyPayload,$
 <?php endif; };
 include_once __DIR__.'/partials/header.php';
 ?>
+<?php if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('experiences', $bannerData, '.experience-hero-bg'); ?>
 <main>
     <section class="experience-hero is-ready">
         <div class="experience-hero-bg" style="background-image:url('<?= $e($hero_image) ?>');"></div>
         <div class="experience-hero-overlay"></div>
         <div class="experience-hero-glow" aria-hidden="true"></div>
         <div class="container experience-hero__content">
-            <span class="eyebrow exp-anim" data-anim="fade-up">Real People. Real Journeys.</span>
-            <h1 class="exp-anim" data-anim="fade-up" data-delay="80">Traveler<br>Experiences</h1>
+            <span class="eyebrow exp-anim" data-anim="fade-up"><?= $bannerData['eyebrow'] ?></span>
+            <h1 class="exp-anim" data-anim="fade-up" data-delay="80"><?= $bannerData['title'] ?></h1>
             <div class="exp-gold-line exp-anim" data-anim="line" data-delay="140"></div>
-            <p class="exp-anim" data-anim="fade-up" data-delay="180">Honest stories, unforgettable places, and the moments that made Sri Lanka feel extraordinary.</p>
+            <p class="exp-anim" data-anim="fade-up" data-delay="180"><?= $bannerData['subtitle'] ?></p>
             <div class="hero-actions exp-anim" data-anim="fade-up" data-delay="240">
                 <a class="exp-btn exp-btn--gold" href="#share-experience">Share Your Experience <i class="fas fa-arrow-right"></i></a>
                 <a class="exp-btn exp-btn--glass" href="#story-collection">Explore Stories</a>

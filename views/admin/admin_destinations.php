@@ -224,6 +224,32 @@ function closeModal() {
     document.getElementById('destModal').style.display = 'none';
 }
 
+// Auto-open modal with AI draft data if available
+<?php if (isset($_GET['from_ai']) && !empty($_SESSION['ai_draft_data']) && $_SESSION['ai_draft_data']['entity_type'] === 'destination'): ?>
+document.addEventListener('DOMContentLoaded', function() {
+    const draft = <?php echo json_encode($_SESSION['ai_draft_data']); ?>;
+    
+    if (draft.operation === 'update' && draft.record_id) {
+        document.getElementById('modalTitle').textContent = 'Edit Destination (AI Draft)';
+        document.getElementById('destId').value = draft.record_id;
+    } else {
+        document.getElementById('modalTitle').textContent = 'Add Destination (AI Draft)';
+        document.getElementById('destId').value = '';
+    }
+    
+    const fields = draft.fields || {};
+    if (fields.name) document.getElementById('destName').value = fields.name;
+    if (fields.header_text) document.getElementById('destHeader').value = fields.header_text;
+    if (fields.description) document.getElementById('destDesc').value = fields.description;
+    
+    document.getElementById('destModal').style.display = 'flex';
+});
+<?php 
+// Clear draft after use
+unset($_SESSION['ai_draft_data']);
+endif; 
+?>
+
 function editDestination(dest) {
     document.getElementById('modalTitle').textContent = 'Edit Destination';
     document.getElementById('destId').value = dest.id;

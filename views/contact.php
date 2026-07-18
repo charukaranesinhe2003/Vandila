@@ -3,22 +3,28 @@ $body_class = 'page-contact';
 $page_title = 'Contact Us - Vandila Tours';
 $extra_css = ['assets/css/contact.css'];
 $e = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
-$heroImage = file_exists(__DIR__ . '/../assets/images/gallery/gal-galle.webp')
+$defaultImage = file_exists(__DIR__ . '/../assets/images/gallery/gal-galle.webp')
     ? 'assets/images/gallery/gal-galle.webp'
     : 'assets/images/contact-lighthouse-hero.webp';
+
+require_once __DIR__ . '/../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('contact', 'Vandila Tours', 'Contact Us', 'We would love to hear from you. Our local team is ready to help plan your perfect Sri Lanka adventure.', $defaultImage);
+$heroImage = $bannerData['image_path'];
+
 include_once __DIR__ . '/partials/header.php';
 ?>
 
+<?php if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('contact', $bannerData, '.contact-hero-bg'); ?>
 <main>
     <section class="contact-hero is-ready">
         <div class="contact-hero-bg" style="background-image:url('<?= $e($heroImage) ?>');"></div>
         <div class="contact-hero-overlay"></div>
         <div class="contact-hero-glow" aria-hidden="true"></div>
         <div class="container contact-hero-content">
-            <span class="contact-hero-kicker contact-anim" data-anim="fade-up">Vandila Tours</span>
-            <h1 class="contact-anim" data-anim="fade-up" data-delay="80">Contact Us</h1>
+            <span class="contact-hero-kicker contact-anim" data-anim="fade-up"><?= $bannerData['eyebrow'] ?></span>
+            <h1 class="contact-anim" data-anim="fade-up" data-delay="80"><?= $bannerData['title'] ?></h1>
             <div class="contact-gold-line contact-anim" data-anim="line" data-delay="140"></div>
-            <p class="contact-anim" data-anim="fade-up" data-delay="180">We would love to hear from you. Our local team is ready to help plan your perfect Sri Lanka adventure.</p>
+            <p class="contact-anim" data-anim="fade-up" data-delay="180"><?= $bannerData['subtitle'] ?></p>
             <div class="contact-hero-features contact-anim" data-anim="fade-up" data-delay="240">
                 <span><i class="far fa-clock"></i> Open 24/7</span>
                 <span><i class="fas fa-headset"></i> Quick response</span>

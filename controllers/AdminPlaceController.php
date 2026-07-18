@@ -19,6 +19,8 @@ class AdminPlaceController {
 
     public function create() {
         $allDestinations = $this->destDAL->getAllDestinations();
+        $place = null;
+        $this->applyAiDraftData($place);
         require __DIR__ . '/../views/admin/place_form.php';
     }
 
@@ -29,7 +31,26 @@ class AdminPlaceController {
             exit;
         }
         $allDestinations = $this->destDAL->getAllDestinations();
+        $this->applyAiDraftData($place);
         require __DIR__ . '/../views/admin/place_form.php';
+    }
+
+    private function applyAiDraftData(&$place) {
+        if (!isset($_GET['from_ai']) || empty($_SESSION['ai_draft_data'])) {
+            return;
+        }
+
+        $draft = $_SESSION['ai_draft_data'];
+        if ($draft['entity_type'] !== 'place' && $draft['entity_type'] !== 'activity') {
+            return;
+        }
+
+        $fields = $draft['fields'] ?? [];
+
+        if ($place === null) $place = [];
+        foreach ($fields as $key => $val) {
+            $place[$key] = is_array($val) ? json_encode($val) : $val;
+        }
     }
 
     public function save() {

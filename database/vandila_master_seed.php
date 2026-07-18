@@ -160,14 +160,14 @@ try {
         'yala' => 'tangerine' // Fallback
     ];
 
-    $tourStmt = $pdo->prepare("INSERT INTO tours (title, slug, location, price, currency, duration, overview, cover_image, gallery_images, category, is_popular) VALUES (?, ?, ?, ?, 'USD', ?, 'Experience the best of Sri Lanka with Vandila Tours.', ?, ?, ?, 1)");
+    $tourStmt = $pdo->prepare("INSERT INTO tours (title, location, price, duration, overview, cover_image, gallery_images, category, is_popular) VALUES (?, ?, ?, ?, 'Experience the best of Sri Lanka with Vandila Tours.', ?, ?, ?, 1)");
     $tourDestStmt = $pdo->prepare("INSERT INTO tour_destinations (tour_id, destination_id, sort_order) VALUES (?, ?, ?)");
     
     $tourPlaceStmt = $pdo->prepare("INSERT INTO tour_places (tour_id, destination_id, place_id, place_name, day_number, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)");
     $tourHotelStmt = $pdo->prepare("INSERT INTO tour_hotel_options (tour_id, tour_place_id, destination_id, hotel_id, room_id, day_number, option_label, is_default, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1)");
 
     foreach ($tours as $t) {
-        $tourStmt->execute([$t['title'], $t['slug'], $t['location'], $t['price'], $t['days'].' Days', 'assets/images/tours/'.$t['img'], json_encode(['assets/images/tours/'.$t['img']]), $t['cat']]);
+        $tourStmt->execute([$t['title'], $t['location'], $t['price'], $t['days'].' Days', 'assets/images/tours/'.$t['img'], json_encode(['assets/images/tours/'.$t['img']]), $t['cat']]);
         $tId = $pdo->lastInsertId();
         
         $dayNumber = 1;

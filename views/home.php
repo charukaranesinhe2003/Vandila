@@ -3,23 +3,28 @@ $body_class = 'page-home';
 $page_title = 'Vandila Tours - Island of Wonders, Memories for Life';
 $extra_css = ['assets/css/experiences.css'];
 include_once __DIR__ . '/../helpers/ImageHelper.php';
+require_once __DIR__ . '/../helpers/BannerHelper.php';
 
-$heroBannerDir = __DIR__ . '/../assets/images/home-banner';
-$heroBannerFiles = [
-    'banner-1.webp',
-    'banner-2.webp',
-    'banner-3.webp',
-    'banner-4.webp',
-];
-$heroBanners = [];
-foreach ($heroBannerFiles as $file) {
-    $absolute = $heroBannerDir . DIRECTORY_SEPARATOR . $file;
-    if (is_file($absolute)) {
-        $heroBanners[] = 'assets/images/home-banner/' . $file;
+$homeBannerData = BannerHelper::getBanner('home', 'WELCOME TO SRI LANKA', 'Island of Wonders,<br><span class="text-gold">Memories for Life</span>', 'From ancient wonders to golden beaches, lush tea hills to wildlife safaris &ndash; experience the magic of Sri Lanka with comfort, trust &amp; unforgettable moments.');
+
+if ($homeBannerData['has_custom'] && !empty($homeBannerData['banners'])) {
+    $heroBanners = [];
+    foreach ($homeBannerData['banners'] as $b) {
+        $heroBanners[] = !empty($b['image_path']) ? $b['image_path'] : $homeBannerData['image_path'];
     }
-}
-if (!$heroBanners) {
-    $heroBanners[] = ImageHelper::getWebpPath('assets/images/home.webp');
+} else {
+    $heroBannerDir = __DIR__ . '/../assets/images/home-banner';
+    $heroBannerFiles = ['banner-1.webp', 'banner-2.webp', 'banner-3.webp', 'banner-4.webp'];
+    $heroBanners = [];
+    foreach ($heroBannerFiles as $file) {
+        $absolute = $heroBannerDir . DIRECTORY_SEPARATOR . $file;
+        if (is_file($absolute)) {
+            $heroBanners[] = 'assets/images/home-banner/' . $file;
+        }
+    }
+    if (!$heroBanners) {
+        $heroBanners[] = ImageHelper::getWebpPath('assets/images/home.webp');
+    }
 }
 
 include_once __DIR__ . '/partials/header.php';
@@ -35,6 +40,11 @@ include_once __DIR__ . '/partials/header.php';
     z-index: 2;
 }
 </style>
+<?php
+if ($homeBannerData['has_custom']) {
+    echo BannerHelper::renderBannerCSS('home', $homeBannerData, '.home-hero-slide');
+}
+?>
 
 <script>
     (function () {
@@ -160,9 +170,9 @@ include_once __DIR__ . '/partials/header.php';
         <section class="hero hero-intro">
             <div class="container">
                 <div class="hero-content">
-                    <span class="hero-eyebrow">WELCOME TO SRI LANKA</span>
-                    <h1>Island of Wonders,<br><span class="text-gold">Memories for Life</span></h1>
-                    <p class="hero-lead">From ancient wonders to golden beaches, lush tea hills to wildlife safaris &ndash; experience the magic of Sri Lanka with comfort, trust &amp; unforgettable moments.</p>
+                    <span class="hero-eyebrow"><?= $homeBannerData['eyebrow'] ?></span>
+                    <h1><?= $homeBannerData['title'] ?></h1>
+                    <p class="hero-lead"><?= $homeBannerData['subtitle'] ?></p>
                     <div class="hero-actions">
                         <a href="tours.php" class="hero-btn-primary">Explore Tours <i class="fas fa-chevron-right"></i></a>
                         <a href="customize-tour.php" class="hero-btn-secondary">Custom Trip Planner <i class="far fa-edit"></i></a>

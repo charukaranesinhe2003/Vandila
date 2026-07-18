@@ -85,6 +85,9 @@ class AdminHotelController
             $hotel = null;
             $hotel_rooms = [];
         }
+        
+        $this->applyAiDraftData($hotel, $hotel_rooms);
+        
         require __DIR__ . '/../views/admin/hotel_form.php';
     }
 
@@ -110,9 +113,31 @@ class AdminHotelController
                 header('Location: admin_hotels.php?error=notfound');
                 exit;
             }
-            $hotel_rooms = $this->tourBLL->getHotelRooms($id);
         }
+        
+        $this->applyAiDraftData($hotel, $hotel_rooms);
+        
         require __DIR__ . '/../views/admin/hotel_form.php';
+    }
+
+    private function applyAiDraftData(&$hotel, &$hotel_rooms) {
+        if (!isset($_GET['from_ai']) || empty($_SESSION['ai_draft_data'])) {
+            return;
+        }
+
+        $draft = $_SESSION['ai_draft_data'];
+        if ($draft['entity_type'] !== 'hotel') {
+            return;
+        }
+
+        $fields = $draft['fields'] ?? [];
+
+        if ($hotel === null) $hotel = [];
+        foreach ($fields as $key => $val) {
+            $hotel[$key] = $val;
+        }
+
+        // Room arrays might need special parsing depending on schema, but basic mapping works for now.
     }
 
     public function handleDelete($id)

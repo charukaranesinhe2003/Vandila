@@ -2,7 +2,10 @@
 $body_class = 'page-destinations';
 $page_title = 'Destinations - Vandila Tours';
 $extra_css = ['assets/css/destinations.css'];
-$heroImage = 'assets/images/destination.webp';
+
+require_once __DIR__ . '/../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('destinations', 'Discover Sri Lanka', 'Explore Our<br><span>Destinations</span>', 'Discover breathtaking places across Sri Lanka — from golden beaches and ancient cities to wildlife havens and misty highlands.', 'assets/images/destination.webp');
+$heroImage = $bannerData['image_path'];
 
 function dest_h($value) {
     if (function_exists('jtours_prefer_modern_image')) {
@@ -18,15 +21,16 @@ function dest_tags($value) {
 include_once __DIR__ . '/partials/header.php';
 ?>
 
+<?php if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('destinations', $bannerData, '.dest-hero-bg'); ?>
 <section class="dest-hero is-ready">
     <div class="dest-hero-bg" style="background-image:url('<?php echo dest_h($heroImage); ?>')"></div>
     <div class="dest-hero-overlay"></div>
     <div class="dest-hero-glow" aria-hidden="true"></div>
     <div class="container dest-hero-content">
-        <span class="dest-hero-kicker dest-anim" data-anim="fade-up">Discover Sri Lanka</span>
-        <h1 class="dest-anim" data-anim="fade-up" data-delay="80">Explore Our<br><span>Destinations</span></h1>
+        <span class="dest-hero-kicker dest-anim" data-anim="fade-up"><?= $bannerData['eyebrow'] ?></span>
+        <h1 class="dest-anim" data-anim="fade-up" data-delay="80"><?= $bannerData['title'] ?></h1>
         <div class="dest-gold-line dest-anim" data-anim="line" data-delay="160"></div>
-        <p class="dest-anim" data-anim="fade-up" data-delay="220">Discover breathtaking places across Sri Lanka — from golden beaches and ancient cities to wildlife havens and misty highlands.</p>
+        <p class="dest-anim" data-anim="fade-up" data-delay="220"><?= $bannerData['subtitle'] ?></p>
     </div>
     <div class="dest-hero-scroll" aria-hidden="true"><span></span></div>
 </section>

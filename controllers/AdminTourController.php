@@ -36,6 +36,9 @@ class AdminTourController {
         global $pdo;
         $allGlobalPlaces = $pdo->query("SELECT id, name, type FROM places WHERE is_active = 1 ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
         $tourCategories = $this->categoryDAL->getAll();
+        
+        $this->applyAiDraftData($tour, $tour_destination_ids, $tour_places, $tour_hotel_options);
+
         require_once __DIR__ . '/../views/admin/tour_form.php';
     }
 
@@ -67,6 +70,8 @@ class AdminTourController {
         $allGlobalPlaces = $pdo->query("SELECT id, name, type FROM places WHERE is_active = 1 ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
         $tourCategories = $this->categoryDAL->getAll();
         
+        $this->applyAiDraftData($tour, $tour_destination_ids, $tour_places, $tour_hotel_options);
+        
         require_once __DIR__ . '/../views/admin/tour_form.php';
     }
 
@@ -80,25 +85,84 @@ class AdminTourController {
         }
     }
 
+    private function applyAiDraftData(&$tour, &$tour_destination_ids, &$tour_places, &$tour_hotel_options) {
+        if (!isset($_GET['from_ai']) || empty($_SESSION['ai_draft_data'])) {
+            return;
+        }
+
+        $draft = $_SESSION['ai_draft_data'];
+        if ($draft['entity_type'] !== 'tour') {
+            return;
+        }
+
+        $fields = $draft['fields'] ?? [];
+
+        // Map basic and JSON array fields
+        if ($tour === null) $tour = [];
+        foreach ($fields as $key => $val) {
+            if ($key !== 'destination_names' && $key !== 'route_places') {
+                $tour[$key] = $val;
+            }
+        }
+
+        // Map destination names to IDs
+        if (!empty($fields['destination_names'])) {
+            global $pdo;
+            $names = array_map('trim', explode(',', $fields['destination_names']));
+            $tour_destination_ids = [];
+            foreach ($names as $name) {
+                if (empty($name)) continue;
+                $stmt = $pdo->prepare("SELECT id FROM destinations WHERE name LIKE ? LIMIT 1");
+                $stmt->execute(['%' . $name . '%']);
+                $id = $stmt->fetchColumn();
+                if ($id) {
+                    $tour_destination_ids[] = $id;
+                }
+            }
+        }
+
+        // Map route places
+        if (!empty($fields['route_places']) && is_array($fields['route_places'])) {
+            global $pdo;
+            $tour_places = [];
+            foreach ($fields['route_places'] as $rp) {
+                $placeName = $rp['place_name'] ?? '';
+                if (empty($placeName)) continue;
+                
+                $placeObj = [
+                    'place_name' => $placeName,
+                    'place_type' => $rp['place_type'] ?? 'visit',
+                    'nights' => $rp['nights'] ?? 0,
+                    'place_id' => null,
+                    'id' => 'draft_' . uniqid() // mock ID for UI
+                ];
+
+                // Attempt to match place_id
+                $stmt = $pdo->prepare("SELECT id FROM places WHERE name LIKE ? LIMIT 1");
+                $stmt->execute(['%' . $placeName . '%']);
+                $pid = $stmt->fetchColumn();
+                if ($pid) {
+                    $placeObj['place_id'] = $pid;
+                }
+
+                $tour_places[] = $placeObj;
+            }
+        }
+
+        // Clear draft so it doesn't persist forever, unless we want them to refresh. 
+        // We'll leave it for now in case they refresh the page by accident, 
+        // it will get overwritten on next AI import anyway.
+    }
+
     private function processSave($id = null) {
         global $pdo;
         $existingTour = $id ? $this->tourBLL->getTourById($id) : null;
         
         $title = $_POST['title'] ?? '';
-        $slug = trim($_POST['slug'] ?? '');
-        if ($slug === '') {
-            $slug = strtolower(trim((string)preg_replace('/[^a-z0-9]+/i', '-', $title), '-'));
-        }
         $subtitle = $_POST['subtitle'] ?? '';
         $location = $_POST['location'] ?? '';
         $default_pickup_location = $_POST['default_pickup_location'] ?? '';
         $price = $_POST['price'] ?? 0;
-        $currency = in_array(($_POST['currency'] ?? 'LKR'), ['LKR','USD','EUR','GBP'], true) ? $_POST['currency'] : 'LKR';
-        $pricing_status = in_array(($_POST['pricing_status'] ?? 'confirmed'), ['confirmed','estimated_inactive','quote_required'], true) ? $_POST['pricing_status'] : 'confirmed';
-        $publication_status = in_array(($_POST['publication_status'] ?? 'published'), ['draft','published','archived'], true) ? $_POST['publication_status'] : 'published';
-        $seo_title = trim($_POST['seo_title'] ?? '');
-        $seo_description = trim($_POST['seo_description'] ?? '');
-        $seo_keywords = trim($_POST['seo_keywords'] ?? '');
         $child_price_same_as_adult = isset($_POST['child_price_same_as_adult']) ? 1 : 0;
         $child_price = $child_price_same_as_adult ? $price : ($_POST['child_price'] ?? $price);
         $special_offer = $_POST['special_offer'] ?? '';
@@ -204,30 +268,30 @@ class AdminTourController {
         if ($id) {
             // Update
             $sql = "UPDATE tours SET 
-                title=?, slug=?, subtitle=?, location=?, default_pickup_location=?, price=?, currency=?, pricing_status=?, publication_status=?, child_price=?, child_price_same_as_adult=?, special_offer=?, group_size=?, duration=?, 
+                title=?, subtitle=?, location=?, default_pickup_location=?, price=?, child_price=?, child_price_same_as_adult=?, special_offer=?, group_size=?, duration=?, 
                 overview=?, category=?, category_id=?, is_popular=?, is_best_seller=?, 
-                cover_image=?, gallery_images=?, highlights=?, itinerary=?, inclusions=?, exclusions=?, important_info=?, fixed_dates=?, seo_title=?, seo_description=?, seo_keywords=?
+                cover_image=?, gallery_images=?, highlights=?, itinerary=?, inclusions=?, exclusions=?, important_info=?, fixed_dates=?
                 WHERE id=?";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
-                $title, $slug, $subtitle, $location, $default_pickup_location, $price, $currency, $pricing_status, $publication_status, $child_price, $child_price_same_as_adult, $special_offer, $group_size, $duration,
+                $title, $subtitle, $location, $default_pickup_location, $price, $child_price, $child_price_same_as_adult, $special_offer, $group_size, $duration,
                 $overview, $category, $category_id ?: null, $is_popular, $is_best_seller,
-                $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates, $seo_title, $seo_description, $seo_keywords,
+                $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates,
                 $id
             ]);
             $tour_id = $id;
         } else {
             // Insert
             $sql = "INSERT INTO tours (
-                title, slug, subtitle, location, default_pickup_location, price, currency, pricing_status, publication_status, child_price, child_price_same_as_adult, special_offer, group_size, duration, 
+                title, subtitle, location, default_pickup_location, price, child_price, child_price_same_as_adult, special_offer, group_size, duration, 
                 overview, category, category_id, is_popular, is_best_seller, 
-                cover_image, gallery_images, highlights, itinerary, inclusions, exclusions, important_info, fixed_dates, seo_title, seo_description, seo_keywords
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                cover_image, gallery_images, highlights, itinerary, inclusions, exclusions, important_info, fixed_dates
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
-                $title, $slug, $subtitle, $location, $default_pickup_location, $price, $currency, $pricing_status, $publication_status, $child_price, $child_price_same_as_adult, $special_offer, $group_size, $duration,
+                $title, $subtitle, $location, $default_pickup_location, $price, $child_price, $child_price_same_as_adult, $special_offer, $group_size, $duration,
                 $overview, $category, $category_id ?: null, $is_popular, $is_best_seller,
-                $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates, $seo_title, $seo_description, $seo_keywords
+                $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates
             ]);
             $tour_id = $pdo->lastInsertId();
         }

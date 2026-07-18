@@ -2,18 +2,22 @@
 $body_class = 'page-about';
 $page_title = 'About Us - Vandila Tours';
 $extra_css = ['assets/css/about.css'];
+require_once __DIR__ . '/../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('about', 'Vandila Tours', 'About Us', 'We are a Sri Lanka based travel company passionate about sharing the beauty, culture and genuine hospitality of our island with the world.', 'assets/images/about/about-hero.webp');
+
 include_once __DIR__ . '/partials/header.php';
 ?>
 
+<?php if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('about', $bannerData); ?>
 <section class="about-hero is-ready">
-    <div class="about-hero-bg" style="background-image: url('assets/images/about/about-hero.webp');"></div>
+    <div class="about-hero-bg" style="background-image: url('<?= htmlspecialchars($bannerData['image_path']) ?>');"></div>
     <div class="about-hero-overlay"></div>
     <div class="about-hero-glow" aria-hidden="true"></div>
     <div class="container about-hero-content">
-        <span class="about-hero-kicker about-anim" data-anim="fade-up">Vandila Tours</span>
-        <h1 class="about-anim" data-anim="fade-up" data-delay="80">About Us</h1>
+        <span class="about-hero-kicker about-anim" data-anim="fade-up"><?= $bannerData['eyebrow'] ?></span>
+        <h1 class="about-anim" data-anim="fade-up" data-delay="80"><?= $bannerData['title'] ?></h1>
         <div class="about-gold-line about-anim" data-anim="line" data-delay="160"></div>
-        <p class="about-anim" data-anim="fade-up" data-delay="220">We are a Sri Lanka based travel company passionate about sharing the beauty, culture and genuine hospitality of our island with the world.</p>
+        <p class="about-anim" data-anim="fade-up" data-delay="220"><?= $bannerData['subtitle'] ?></p>
     </div>
     <div class="about-hero-scroll" aria-hidden="true"><span></span></div>
 </section>

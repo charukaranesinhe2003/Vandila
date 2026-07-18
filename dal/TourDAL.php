@@ -307,7 +307,7 @@ class TourDAL {
             $query .= "INNER JOIN wishlists w ON tours.id = w.tour_id ";
         }
         
-        $query .= $includeUnpublished ? "WHERE 1=1 " : "WHERE tours.publication_status = 'published' ";
+        $query .= "WHERE 1=1 ";
         $params = [];
 
         if (!empty($search)) {
@@ -354,9 +354,9 @@ class TourDAL {
             } elseif ($sortBy === 'Popular') {
                 $query .= " ORDER BY is_popular DESC, id ASC";
             } elseif ($sortBy === 'Price: Low to High') {
-                $query .= " ORDER BY (pricing_status <> 'confirmed') ASC, price ASC";
+                $query .= " ORDER BY price ASC";
             } elseif ($sortBy === 'Price: High to Low') {
-                $query .= " ORDER BY (pricing_status <> 'confirmed') ASC, price DESC";
+                $query .= " ORDER BY price DESC";
             } else {
                 $query .= $this->recommendedOrderSql();
             }
@@ -411,7 +411,7 @@ class TourDAL {
         if ($wishlistUserId) {
             $query .= "INNER JOIN wishlists w ON tours.id = w.tour_id ";
         }
-        $query .= "WHERE tours.publication_status = 'published' ";
+        $query .= "WHERE 1=1 ";
         $params = [];
 
         if (!empty($search)) {

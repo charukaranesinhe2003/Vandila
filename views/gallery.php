@@ -2,24 +2,28 @@
 $body_class = 'page-gallery';
 $page_title = 'Gallery - Vandila Tours';
 $extra_css = ['assets/css/gallery.css'];
+
+require_once __DIR__ . '/../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('gallery', 'Sri Lanka through our lens', 'Moments from<br>the Island', 'Beaches, wildlife, tea country, and ancient wonders — curated travel photography from journeys across Sri Lanka.', 'assets/images/gallery/gal-hero.webp');
+$heroImage = $bannerData['image_path'];
+
 $activeCategory = $selectedCategory ?: 'All';
 $e = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
-$heroImage = 'assets/images/gallery/gal-hero.webp';
 $totalPhotos = is_array($galleryImages ?? null) ? count($galleryImages) : 0;
 
 include_once __DIR__ . '/partials/header.php';
 ?>
-
+<?php if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('gallery', $bannerData, '.gallery-hero-bg'); ?>
 <main>
     <section class="gallery-hero is-ready">
         <div class="gallery-hero-bg" style="background-image:url('<?= $e($heroImage) ?>');"></div>
         <div class="gallery-hero-overlay"></div>
         <div class="gallery-hero-glow" aria-hidden="true"></div>
         <div class="container gallery-hero-content">
-            <span class="gallery-hero-kicker gal-anim" data-anim="fade-up">Sri Lanka through our lens</span>
-            <h1 class="gal-anim" data-anim="fade-up" data-delay="80">Moments from<br>the Island</h1>
+            <span class="gallery-hero-kicker gal-anim" data-anim="fade-up"><?= $bannerData['eyebrow'] ?></span>
+            <h1 class="gal-anim" data-anim="fade-up" data-delay="80"><?= $bannerData['title'] ?></h1>
             <div class="gallery-gold-line gal-anim" data-anim="line" data-delay="140"></div>
-            <p class="gal-anim" data-anim="fade-up" data-delay="180">Beaches, wildlife, tea country, and ancient wonders — curated travel photography from journeys across Sri Lanka.</p>
+            <p class="gal-anim" data-anim="fade-up" data-delay="180"><?= $bannerData['subtitle'] ?></p>
             <div class="gallery-hero-actions gal-anim" data-anim="fade-up" data-delay="240">
                 <a class="gallery-gold-btn" href="#gallery-grid">Browse Gallery <i class="fas fa-arrow-right"></i></a>
                 <a class="gallery-ghost-btn" href="#story-collections">Explore Stories</a>

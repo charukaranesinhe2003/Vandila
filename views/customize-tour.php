@@ -2,6 +2,14 @@
 $page_title = 'Craft Your Perfect Journey - Vandila Tours';
 $body_class = 'page-customize-tour';
 $extra_css = ['assets/css/customize-tour.css'];
+$defaultImage = file_exists(__DIR__ . '/../assets/images/gallery/gal-hero.webp')
+    ? 'assets/images/gallery/gal-hero.webp'
+    : 'assets/images/contact-lighthouse-hero.webp';
+
+require_once __DIR__ . '/../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('customize-tour', 'Custom trip planner', 'Craft Your Perfect<br>Journey', 'Tell us your travel preferences and our local experts will design a personalized Sri Lanka itinerary just for you.', $defaultImage);
+$heroImage = $bannerData['image_path'];
+
 include_once __DIR__ . '/partials/header.php';
 
 $h = fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
@@ -10,21 +18,19 @@ $categories = ['Classic Sri Lanka', 'Wildlife & Safari', 'Culture & Heritage', '
 $interests = ['Wildlife & Safaris', 'Beaches & Relaxation', 'Culture & Heritage', 'Nature & Hiking', 'Adventure Sports', 'Local Food & Culinary', 'City Life & Shopping'];
 $dietary = ['Vegetarian', 'Vegan', 'Halal', 'Gluten-Free', 'Pescatarian'];
 $purposes = ['Family Vacation', 'Honeymoon', 'Anniversary', 'Birthday', 'Solo Adventure', 'Friend Group'];
-$heroImage = file_exists(__DIR__ . '/../assets/images/gallery/gal-hero.webp')
-    ? 'assets/images/gallery/gal-hero.webp'
-    : 'assets/images/contact-lighthouse-hero.webp';
 ?>
 
+<?php if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('customize-tour', $bannerData, '.custom-hero-bg'); ?>
 <main>
     <section class="custom-hero is-ready">
         <div class="custom-hero-bg" style="background-image:url('<?= $h($heroImage) ?>');"></div>
         <div class="custom-hero-overlay"></div>
         <div class="custom-hero-glow" aria-hidden="true"></div>
         <div class="container custom-hero-content">
-            <span class="custom-hero-kicker custom-anim" data-anim="fade-up">Custom trip planner</span>
-            <h1 class="custom-anim" data-anim="fade-up" data-delay="80">Craft Your Perfect<br>Journey</h1>
+            <span class="custom-hero-kicker custom-anim" data-anim="fade-up"><?= $bannerData['eyebrow'] ?></span>
+            <h1 class="custom-anim" data-anim="fade-up" data-delay="80"><?= $bannerData['title'] ?></h1>
             <div class="custom-gold-line custom-anim" data-anim="line" data-delay="140"></div>
-            <p class="custom-anim" data-anim="fade-up" data-delay="180">Tell us your travel preferences and our local experts will design a personalized Sri Lanka itinerary just for you.</p>
+            <p class="custom-anim" data-anim="fade-up" data-delay="180"><?= $bannerData['subtitle'] ?></p>
             <div class="custom-hero-chips custom-anim" data-anim="fade-up" data-delay="240">
                 <span><i class="far fa-pen-to-square"></i> Tailor-made itineraries</span>
                 <span><i class="far fa-user"></i> Local experts</span>

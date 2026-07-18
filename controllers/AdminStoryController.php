@@ -22,8 +22,25 @@ class AdminStoryController {
         }
 
         $editingStory = null;
+        
+        // Handle AI drafts for stories
+        if (isset($_GET['from_ai']) && !empty($_SESSION['ai_draft_data']) && $_SESSION['ai_draft_data']['entity_type'] === 'story') {
+            $draft = $_SESSION['ai_draft_data'];
+            $editingStory = $draft['fields'] ?? [];
+            if ($draft['operation'] === 'update' && $draft['record_id']) {
+                $_GET['edit'] = $draft['record_id'];
+                $existing = $this->dal->getStoryById($draft['record_id']);
+                if ($existing) {
+                    $editingStory = array_merge($existing, $editingStory);
+                }
+            } else {
+                $_GET['edit'] = -1; // Force the UI to show the form
+            }
+            unset($_SESSION['ai_draft_data']);
+        }
+
         $editId = isset($_GET['edit']) ? (int)$_GET['edit'] : 0;
-        if ($editId > 0) {
+        if ($editId > 0 && empty($editingStory)) {
             $editingStory = $this->dal->getStoryById($editId);
             if (!$editingStory) {
                 $_SESSION['admin_story_error'] = 'Story not found.';
