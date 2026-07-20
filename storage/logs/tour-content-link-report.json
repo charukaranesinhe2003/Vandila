@@ -1,0 +1,335 @@
+{
+    "mode": "import",
+    "generated_at": "2026-07-20T12:08:59+02:00",
+    "summary": {
+        "tours_evaluated": 24,
+        "destinations_evaluated": 22,
+        "destination_links_added": 26,
+        "stories_connected": 9,
+        "story_tour_links": 32,
+        "stories_without_confident_tour": 1
+    },
+    "destination_links_added": [
+        {
+            "tour_id": 26,
+            "tour": "The Ancient Palaces & Royal Kingdoms Explorer",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 27,
+            "tour": "The Forgotten Northern Palaces Trail",
+            "destination_id": 38,
+            "destination": "Sigiriya",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 27,
+            "tour": "The Forgotten Northern Palaces Trail",
+            "destination_id": 40,
+            "destination": "Dambulla",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 27,
+            "tour": "The Forgotten Northern Palaces Trail",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 27,
+            "tour": "The Forgotten Northern Palaces Trail",
+            "destination_id": 35,
+            "destination": "North Western Kingdoms",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 28,
+            "tour": "The Transitional Kingdoms of the North West",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 28,
+            "tour": "The Transitional Kingdoms of the North West",
+            "destination_id": 35,
+            "destination": "North Western Kingdoms",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 30,
+            "tour": "The Grand Island Royal Circuit",
+            "destination_id": 38,
+            "destination": "Sigiriya",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 30,
+            "tour": "The Grand Island Royal Circuit",
+            "destination_id": 53,
+            "destination": "Trincomalee",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 30,
+            "tour": "The Grand Island Royal Circuit",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 30,
+            "tour": "The Grand Island Royal Circuit",
+            "destination_id": 36,
+            "destination": "Jaffna & The North",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 31,
+            "tour": "The Southern Royals & Coast Tour",
+            "destination_id": 37,
+            "destination": "The Kingdom of Rohana",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 33,
+            "tour": "The Eastern Palaces & Shores",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 35,
+            "tour": "The Royal Honeymoon Escape",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 36,
+            "tour": "The Hydrology & Gardens Circuit",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 37,
+            "tour": "The Eastern King's Route",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 40,
+            "tour": "The East-West Kingdom Traverse",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 41,
+            "tour": "The Rock Fortresses & Rubber Estates",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 41,
+            "tour": "The Rock Fortresses & Rubber Estates",
+            "destination_id": 35,
+            "destination": "North Western Kingdoms",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 42,
+            "tour": "Echoes of the Chola Empire",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 43,
+            "tour": "The Royal Matriarchs Route",
+            "destination_id": 41,
+            "destination": "Kandy",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 43,
+            "tour": "The Royal Matriarchs Route",
+            "destination_id": 37,
+            "destination": "The Kingdom of Rohana",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 45,
+            "tour": "The Ultimate Palace Mega-Circuit",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 46,
+            "tour": "The Twin Capitals Discovery",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 47,
+            "tour": "The Wild South & Coast Expedition",
+            "destination_id": 37,
+            "destination": "The Kingdom of Rohana",
+            "reason": "Matched tour content, route, or accommodation"
+        },
+        {
+            "tour_id": 49,
+            "tour": "The Ultimate Nature & Culture Circuit",
+            "destination_id": 34,
+            "destination": "Cultural Triangle",
+            "reason": "Matched tour content, route, or accommodation"
+        }
+    ],
+    "story_links": [
+        {
+            "story": "The Rise and Fall of the Sky Palace",
+            "story_slug": "the-rise-and-fall-of-the-sky-palace",
+            "tour_ids": [
+                26,
+                27,
+                30,
+                35,
+                36,
+                40,
+                45,
+                46
+            ],
+            "tours": [
+                "The Ancient Palaces & Royal Kingdoms Explorer",
+                "The Forgotten Northern Palaces Trail",
+                "The Grand Island Royal Circuit",
+                "The Royal Honeymoon Escape",
+                "The Hydrology & Gardens Circuit",
+                "The East-West Kingdom Traverse",
+                "The Ultimate Palace Mega-Circuit",
+                "The Twin Capitals Discovery"
+            ]
+        },
+        {
+            "story": "The Sitawaka Kingdom",
+            "story_slug": "the-sitawaka-kingdom",
+            "tour_ids": [
+                29
+            ],
+            "tours": [
+                "The Coastal & Colonial Kingdoms Trail"
+            ]
+        },
+        {
+            "story": "Saliya and Asokamala",
+            "story_slug": "saliya-and-asokamala",
+            "tour_ids": [
+                30,
+                36
+            ],
+            "tours": [
+                "The Grand Island Royal Circuit",
+                "The Hydrology & Gardens Circuit"
+            ]
+        },
+        {
+            "story": "The Golden Age of Polonnaruwa",
+            "story_slug": "the-golden-age-of-polonnaruwa",
+            "tour_ids": [
+                26,
+                30,
+                33,
+                37,
+                40,
+                42,
+                45,
+                46
+            ],
+            "tours": [
+                "The Ancient Palaces & Royal Kingdoms Explorer",
+                "The Grand Island Royal Circuit",
+                "The Eastern Palaces & Shores",
+                "The Eastern King's Route",
+                "The East-West Kingdom Traverse",
+                "Echoes of the Chola Empire",
+                "The Ultimate Palace Mega-Circuit",
+                "The Twin Capitals Discovery"
+            ]
+        },
+        {
+            "story": "The Princess and the Tsunami",
+            "story_slug": "the-princess-and-the-tsunami",
+            "tour_ids": [
+                31,
+                43
+            ],
+            "tours": [
+                "The Southern Royals & Coast Tour",
+                "The Royal Matriarchs Route"
+            ]
+        },
+        {
+            "story": "The Architecture of Geoffrey Bawa",
+            "story_slug": "the-architecture-of-geoffrey-bawa",
+            "tour_ids": [
+                38,
+                44
+            ],
+            "tours": [
+                "The Colonial Governor's Trail",
+                "The Aristocrat's Weekend"
+            ]
+        },
+        {
+            "story": "The Fall of the Kandyan Kingdom",
+            "story_slug": "the-fall-of-the-kandyan-kingdom",
+            "tour_ids": [
+                26,
+                30,
+                32,
+                39,
+                45,
+                48
+            ],
+            "tours": [
+                "The Ancient Palaces & Royal Kingdoms Explorer",
+                "The Grand Island Royal Circuit",
+                "The Highland Monarchs Journey",
+                "The Kandyan Royals & Tea Barons Journey",
+                "The Ultimate Palace Mega-Circuit",
+                "Peaks, Trains, and Tea Trails"
+            ]
+        },
+        {
+            "story": "The Queens of Sri Lanka",
+            "story_slug": "the-queens-of-sri-lanka",
+            "tour_ids": [
+                31,
+                43
+            ],
+            "tours": [
+                "The Southern Royals & Coast Tour",
+                "The Royal Matriarchs Route"
+            ]
+        },
+        {
+            "story": "The Great Elephant Gathering",
+            "story_slug": "the-great-elephant-gathering",
+            "tour_ids": [
+                49
+            ],
+            "tours": [
+                "The Ultimate Nature & Culture Circuit"
+            ]
+        }
+    ],
+    "rollback_file": "F:\\CHANDILA\\Vandila\\Vandila_tours/storage/backups/tour-content-links-rollback-20260720-120859.sql"
+}

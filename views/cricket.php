@@ -2,16 +2,19 @@
 $body_class = 'page-cricket';
 $page_title = 'Cricket Tours - Vandila Tours';
 $extra_css = ['assets/css/tours.css'];
+require_once __DIR__ . '/../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('cricket', 'Sports & Adventure', 'Cricket Tours', 'Follow your passion for cricket across the globe with curated match-day journeys and destination experiences.', 'assets/images/cricket.webp');
 include_once __DIR__ . '/partials/header.php';
 ?>
 
-<section class="vt-hero" style="background-image:url('assets/images/cricket.webp')">
+<?php if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('cricket', $bannerData, '.vt-hero'); ?>
+<section class="vt-hero" style="background-image:url('<?= htmlspecialchars($bannerData['image_path']) ?>')">
     <div class="vt-hero__shade"></div>
     <div class="vt-wrap vt-hero__content">
         <p class="vt-eyebrow"><i class="fas fa-baseball-ball"></i> Sports & Adventure</p>
-        <h1>Cricket Tours</h1>
+        <h1><?= $bannerData['title'] ?></h1>
         <nav aria-label="Breadcrumb"><a href="index.php">Home</a><i class="fas fa-chevron-right"></i><span>Cricket Tours</span></nav>
-        <p>Follow your passion for cricket across the globe with curated match-day journeys and destination experiences.</p>
+        <p><?= $bannerData['subtitle'] ?></p>
     </div>
 </section>
 

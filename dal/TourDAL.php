@@ -98,6 +98,19 @@ class TourDAL {
     }
 
     private function seedDefaultTours(): void {
+        $this->pdo->exec("CREATE TABLE IF NOT EXISTS app_seed_status (seed_name VARCHAR(100) PRIMARY KEY, seeded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM app_seed_status WHERE seed_name = 'tours'");
+        $stmt->execute();
+        if ((int)$stmt->fetchColumn() > 0) {
+            return;
+        }
+
+        $count = (int)$this->pdo->query("SELECT COUNT(*) FROM tours")->fetchColumn();
+        if ($count > 0) {
+            $this->pdo->exec("INSERT IGNORE INTO app_seed_status (seed_name) VALUES ('tours')");
+            return;
+        }
+
         foreach ($this->defaultTours() as $tour) {
             $stmt = $this->pdo->prepare("SELECT id FROM tours WHERE title = ? LIMIT 1");
             $stmt->execute([$tour['title']]);
@@ -162,6 +175,8 @@ class TourDAL {
                  :whatsapp_qr, :wechat_qr)";
             $this->pdo->prepare($sql)->execute($params);
         }
+        
+        $this->pdo->exec("INSERT IGNORE INTO app_seed_status (seed_name) VALUES ('tours')");
     }
 
     private function defaultTours(): array {
@@ -309,6 +324,10 @@ class TourDAL {
         
         $query .= "WHERE 1=1 ";
         $params = [];
+
+        if (!$includeUnpublished) {
+            $query .= " AND publication_status = 'published'";
+        }
 
         if (!empty($search)) {
             $query .= " AND (title LIKE :search_title OR location LIKE :search_location OR category LIKE :search_category)";

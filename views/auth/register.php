@@ -1,4 +1,9 @@
-<?php include_once 'views/partials/header.php'; ?>
+<?php
+require_once __DIR__ . '/../../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('register', 'Join Vandila Tours', 'Create Your Account', 'Save favourite tours and request personalized journeys.', 'assets/images/auth-bg.webp');
+include_once 'views/partials/header.php';
+if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('register', $bannerData, '.auth-section');
+?>
 
 <style>
     @media (max-width: 991px) {

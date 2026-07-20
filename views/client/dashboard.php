@@ -8,6 +8,8 @@ if (!isset($_SESSION['user_id']) || (isset($_SESSION['user_role']) && $_SESSION[
 $clientName = $_SESSION['user_name'] ?? 'Client';
 $profilePhoto = $_SESSION['profile_photo'] ?? '';
 $avatarUrl = $profilePhoto ? $profilePhoto : 'https://ui-avatars.com/api/?name=' . urlencode($clientName) . '&background=0b2559&color=fff';
+require_once __DIR__ . '/../../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('client-dashboard', 'Welcome', 'Your Travel Dashboard', 'Manage bookings, payments, quotes and travel plans in one place.', 'assets/images/dashboard-hero-new.webp');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -19,6 +21,8 @@ $avatarUrl = $profilePhoto ? $profilePhoto : 'https://ui-avatars.com/api/?name='
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/css/dashboard.css') : 'assets/css/dashboard.css'); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/css/banner-runtime.css') : 'assets/css/banner-runtime.css'); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/css/banner-shade.css') : 'assets/css/banner-shade.css'); ?>">
     <style>
         .welcome-banner {
             background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 58, 138, 0.85) 100%);
@@ -169,6 +173,7 @@ $avatarUrl = $profilePhoto ? $profilePhoto : 'https://ui-avatars.com/api/?name='
             <div class="content-wrapper">
                 
                 <!-- Welcome Banner -->
+                <?php if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('client-dashboard', $bannerData, '.welcome-banner'); ?>
                 <div class="welcome-banner">
                     <div class="welcome-text">
                         <h2>Welcome back, <?php echo htmlspecialchars(explode(' ', trim($clientName))[0]); ?>!</h2>
@@ -385,6 +390,7 @@ $avatarUrl = $profilePhoto ? $profilePhoto : 'https://ui-avatars.com/api/?name='
         document.querySelector('.sidebar').classList.toggle('active');
     });
 </script>
+<script src="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/js/banner-runtime.js') : 'assets/js/banner-runtime.js'); ?>" defer></script>
 
 </body>
 </html>

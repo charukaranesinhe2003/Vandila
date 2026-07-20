@@ -900,19 +900,25 @@
 }
 
 .page-home .testimonials-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
+  width: 11px;
+  height: 11px;
+  min-width: 11px;
+  min-height: 11px;
+  flex: 0 0 11px;
+  border-radius: 50%;
   border: none;
   padding: 0;
   background: rgba(255, 255, 255, 0.25);
   cursor: pointer;
-  transition: width 0.25s ease, background 0.25s ease;
+  appearance: none;
+  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .page-home .testimonials-dot.is-active {
-  width: 28px;
-  background: var(--accent-green);
+  width: 11px;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
+  transform: scale(1.18);
 }
 
 /* Divider between testimonials and footer */

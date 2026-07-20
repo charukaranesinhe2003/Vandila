@@ -688,6 +688,10 @@ body:not(.page-home) {
 }
 
 .story-collections-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
   margin-bottom: 22px;
 }
 
@@ -709,20 +713,144 @@ body:not(.page-home) {
   line-height: 1.05;
 }
 
-.story-collections-grid {
+.story-carousel-shell {
+  position: relative;
+}
+
+.story-carousel-control {
+  position: absolute;
+  top: 50%;
+  z-index: 6;
+  width: 52px;
+  height: 52px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  place-items: center;
+  border: 1px solid rgba(200, 143, 50, 0.5);
+  border-radius: 50%;
+  background: #fff;
+  color: #b87920;
+  box-shadow: 0 12px 28px rgba(24, 20, 14, 0.14);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.story-carousel-control--prev {
+  left: -70px;
+}
+
+.story-carousel-control--next {
+  right: -70px;
+}
+
+.story-carousel-control:hover,
+.story-carousel-control:focus-visible {
+  background: #c88f32;
+  color: #fff;
+  box-shadow: 0 14px 32px rgba(184, 121, 32, 0.28);
+  transform: translateY(-50%) scale(1.06);
+  outline: none;
+}
+
+.story-carousel-control:disabled {
+  opacity: 0.3;
+}
+
+.story-collections-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+}
+
+.story-collections-scroll:focus-visible {
+  outline: 3px solid rgba(200, 143, 50, 0.32);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.story-collections-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.story-collections-grid {
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
   gap: 24px;
 }
 
 .story-collection-card {
   position: relative;
+  flex: 0 0 calc((100% - 72px) / 4);
   min-height: 320px;
   overflow: hidden;
   border-radius: 8px;
   background-size: cover;
   background-position: center;
   box-shadow: 0 16px 34px rgba(8, 15, 25, 0.14);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.story-carousel-indicators {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 26px;
+}
+
+.story-carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.story-carousel-dot {
+  width: 11px;
+  height: 11px;
+  min-width: 11px;
+  min-height: 11px;
+  flex: 0 0 11px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #d9c7a8;
+  cursor: pointer;
+  appearance: none;
+  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.story-carousel-dot:hover {
+  transform: scale(1.25);
+}
+
+.story-carousel-dot.is-active {
+  background: #c88f32;
+  box-shadow: 0 0 0 3px rgba(200, 143, 50, 0.14);
+  transform: scale(1.18);
+}
+
+.story-carousel-dot:focus-visible {
+  outline: 3px solid rgba(200, 143, 50, 0.3);
+  outline-offset: 4px;
+}
+
+.story-carousel-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .story-collection-card::after {
@@ -1981,19 +2109,25 @@ body.page-home .home-hero-dots {
 }
 
 body.page-home .home-hero-dot {
-  width: 28px;
-  height: 3px;
+  width: 11px;
+  height: 11px;
+  min-width: 11px;
+  min-height: 11px;
+  flex: 0 0 11px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.32);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
   cursor: pointer;
-  transition: width 0.35s ease, background 0.25s ease;
+  appearance: none;
+  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 body.page-home .home-hero-dot.is-active {
-  width: 44px;
-  background: #cfa15a;
+  width: 11px;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
+  transform: scale(1.18);
 }
 
 @media (max-width: 768px) {
@@ -2007,12 +2141,10 @@ body.page-home .home-hero-dot.is-active {
     height: 36px;
   }
 
-  body.page-home .home-hero-dot {
-    width: 22px;
-  }
-
+  body.page-home .home-hero-dot,
   body.page-home .home-hero-dot.is-active {
-    width: 34px;
+    width: 11px;
+    height: 11px;
   }
 }
 
@@ -2873,7 +3005,7 @@ body.page-home .home-story-collections {
 }
 
 body.page-home .home-story-collections .story-collections-head,
-body.page-home .home-story-collections .story-collections-grid {
+body.page-home .home-story-collections .story-carousel-shell {
   width: min(1240px, calc(100% - 40px));
   margin-left: auto;
   margin-right: auto;
@@ -2933,11 +3065,40 @@ body.page-home .btn-gold {
 }
 
 body.page-home .tours-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(18px, 2.5vw, 28px);
+  --tour-carousel-gap: clamp(18px, 2.5vw, 28px);
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--tour-carousel-gap);
+}
+
+body.page-home .home-tour-carousel {
+  position: relative;
+}
+
+body.page-home .home-tour-carousel-viewport {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+}
+
+body.page-home .home-tour-carousel-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+body.page-home .home-tour-carousel-viewport:focus-visible {
+  outline: 3px solid rgba(200, 143, 50, 0.32);
+  outline-offset: 6px;
+  border-radius: var(--home-radius);
 }
 
 body.page-home .tour-card {
+  flex: 0 0 calc((100% - var(--tour-carousel-gap) - var(--tour-carousel-gap) - var(--tour-carousel-gap)) / 4);
+  display: flex;
+  flex-direction: column;
   border-radius: var(--home-radius);
   border: 1px solid var(--home-line);
   background: #fff;
@@ -2945,6 +3106,22 @@ body.page-home .tour-card {
   overflow: hidden;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+body.page-home .tour-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+body.page-home .tour-price {
+  margin-top: auto;
+}
+
+body.page-home .home-tour-carousel-indicators {
+  margin-top: 28px;
 }
 
 body.page-home .tour-card:hover {
@@ -3317,8 +3494,8 @@ body.page-home .trust-item-text h4 {
 }
 
 @media (max-width: 1100px) {
-  body.page-home .tours-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  body.page-home .tour-card {
+    flex-basis: calc((100% - var(--tour-carousel-gap)) / 2);
   }
 }
 
@@ -3387,8 +3564,8 @@ body.page-home .trust-item-text h4 {
     height: 38px;
   }
 
-  body.page-home .tours-grid {
-    grid-template-columns: 1fr;
+  body.page-home .tour-card {
+    flex-basis: min(86vw, 360px);
   }
 }
 

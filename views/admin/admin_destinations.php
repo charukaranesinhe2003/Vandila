@@ -141,7 +141,7 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
                             ?> Tours
                         </td>
                         <td data-label="Actions" style="display:flex; justify-content:flex-end;">
-                            <button class="action-btn edit" onclick='editDestination(<?php echo json_encode($dest); ?>)'><i class="fas fa-edit"></i></button>
+                            <button class="action-btn edit" onclick="editDestination(<?php echo htmlspecialchars(json_encode($dest), ENT_QUOTES, 'UTF-8'); ?>)"><i class="fas fa-edit"></i></button>
                             <button class="action-btn delete" onclick="deleteDestination(<?php echo $dest['id']; ?>)"><i class="fas fa-trash"></i></button>
                         </td>
                     </tr>
@@ -185,6 +185,12 @@ $adminName = $_SESSION['user_name'] ?? 'Administrator';
             <div class="form-group">
                 <label>Cover Image URL</label>
                 <input type="text" id="destImage" placeholder="e.g. assets/images/srilanka.webp">
+            </div>
+
+            <div class="form-group">
+                <label>Destination Gallery Images</label>
+                <textarea id="destPhotos" rows="7" placeholder="One assets/... image path per line"></textarea>
+                <p style="font-size: 0.75rem; color: var(--text-gray); margin-top: 5px;">One image path per line. Reorder the lines to change the gallery order. Existing photo names and captions are preserved.</p>
             </div>
             
             <div class="form-group">
@@ -257,6 +263,9 @@ function editDestination(dest) {
     document.getElementById('destHeader').value = dest.header_text || '';
     document.getElementById('destDesc').value = dest.description || '';
     document.getElementById('destImage').value = dest.image_url || '';
+    document.getElementById('destPhotos').value = Array.isArray(dest.photos)
+        ? dest.photos.map(photo => photo.image_path).filter(Boolean).join('\n')
+        : '';
     
     // Handle multi-select
     const select = document.getElementById('destTours');
@@ -294,6 +303,10 @@ function saveDestination(e) {
         header_text: document.getElementById('destHeader').value,
         description: document.getElementById('destDesc').value,
         image_url: document.getElementById('destImage').value,
+        photo_paths: document.getElementById('destPhotos').value
+            .split(/\r?\n/)
+            .map(path => path.trim())
+            .filter(Boolean),
         selected_tours: selectedTours
     };
     

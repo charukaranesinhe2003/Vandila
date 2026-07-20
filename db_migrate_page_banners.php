@@ -1,30 +1,26 @@
 <?php
-require_once __DIR__ . '/config/init.php';
-global $pdo;
+declare(strict_types=1);
 
-$sql = "
-CREATE TABLE IF NOT EXISTS `page_banners` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `page_slug` varchar(50) NOT NULL,
-  `image_path` varchar(255) DEFAULT NULL,
-  `mobile_image_path` varchar(255) DEFAULT NULL,
-  `focal_x` float DEFAULT 50,
-  `focal_y` float DEFAULT 50,
-  `mobile_focal_x` float DEFAULT 50,
-  `mobile_focal_y` float DEFAULT 50,
-  `title` varchar(255) DEFAULT NULL,
-  `subtitle` text DEFAULT NULL,
-  `eyebrow` varchar(255) DEFAULT NULL,
-  `sort_order` int(11) DEFAULT 0,
-  `updated_at` timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_page_slug` (`page_slug`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-";
+require_once __DIR__ . '/config/init.php';
+require_once __DIR__ . '/dal/PageBannerDAL.php';
+
+$isCli = PHP_SAPI === 'cli';
+$isAdmin = !empty($_SESSION['user_id']) && ($_SESSION['user_role'] ?? '') === 'ADMIN';
+if (!$isCli && !$isAdmin) {
+    http_response_code(403);
+    exit('Administrator access required.');
+}
+
+header_remove('X-Powered-By');
+header('Content-Type: text/plain; charset=utf-8');
 
 try {
-    $pdo->exec($sql);
-    echo "page_banners table created successfully.\n";
-} catch (PDOException $e) {
-    echo "Error creating table: " . $e->getMessage() . "\n";
+    global $pdo;
+    new PageBannerDAL($pdo);
+    echo "Banner Studio schema is ready. Existing page_banners data was preserved.\n";
+} catch (Throwable $error) {
+    error_log('Banner migration failed: ' . $error->getMessage());
+    http_response_code(500);
+    echo "Banner Studio migration failed. Check the server error log.\n";
+    exit(1);
 }

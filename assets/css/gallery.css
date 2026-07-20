@@ -458,9 +458,13 @@
 }
 
 .page-gallery .story-collections-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: nowrap;
   gap: 18px;
+}
+
+.page-gallery .story-collection-card {
+  flex-basis: calc((100% - 54px) / 4);
 }
 
 .page-gallery .story-collection-card {
@@ -599,7 +603,7 @@
 .page-gallery .gallery-modal {
   position: fixed;
   inset: 0;
-  z-index: 2000;
+  z-index: 5000;
   display: grid;
   place-items: center;
   padding: 24px;
@@ -614,8 +618,10 @@
 .page-gallery .gallery-modal-dialog {
   position: relative;
   z-index: 1;
-  width: min(1020px, 100%);
-  max-height: min(760px, 92vh);
+  width: min(980px, 100%);
+  height: min(720px, calc(100dvh - 48px));
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.8fr);
   overflow: hidden;
@@ -627,11 +633,14 @@
 .page-gallery .gallery-modal-dialog > img {
   width: 100%;
   height: 100%;
-  min-height: 420px;
+  min-width: 0;
+  min-height: 0;
   object-fit: cover;
 }
 
 .page-gallery .gallery-modal-info {
+  min-width: 0;
+  min-height: 0;
   padding: 28px 26px;
   overflow: auto;
 }
@@ -688,7 +697,7 @@
   position: absolute;
   top: 14px;
   right: 14px;
-  z-index: 2;
+  z-index: 3;
   width: 40px;
   height: 40px;
   display: grid;
@@ -767,13 +776,41 @@
     grid-template-columns: 1fr;
   }
 
+  .page-gallery .gallery-modal-dialog {
+    height: min(680px, calc(100dvh - 40px));
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
+    grid-template-rows: minmax(220px, 42%) minmax(0, 1fr);
+  }
+
   .page-gallery .gallery-modal-dialog > img {
-    min-height: 260px;
-    max-height: 320px;
+    min-height: 0;
+    max-height: none;
   }
 }
 
 @media (max-width: 640px) {
+  .page-gallery .gallery-modal {
+    padding: 12px;
+  }
+
+  .page-gallery .gallery-modal-dialog {
+    width: 100%;
+    height: calc(100dvh - 24px);
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    grid-template-rows: minmax(190px, 40%) minmax(0, 1fr);
+  }
+
+  .page-gallery .gallery-modal-info {
+    padding: 22px 20px;
+  }
+
+  .page-gallery .gallery-modal-close {
+    top: 10px;
+    right: 10px;
+  }
+
   .page-gallery .container {
     padding-left: 18px;
     padding-right: 18px;

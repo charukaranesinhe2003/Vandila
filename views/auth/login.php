@@ -1,4 +1,9 @@
-<?php include_once 'views/partials/header.php'; ?>
+<?php
+require_once __DIR__ . '/../../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('login', 'Welcome back', 'Continue Your Journey', 'Sign in to manage your bookings, quotes and travel plans.', 'assets/images/auth-bg.webp');
+include_once 'views/partials/header.php';
+if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('login', $bannerData, '.auth-section');
+?>
 
 <style>
     @media (max-width: 991px) {

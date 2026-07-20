@@ -113,6 +113,9 @@ if ($homeBannerData['has_custom']) {
             updateIntroProgress();
             document.body.classList.add('is-ready');
 
+            // Published/draft Banner Studio slides are managed by the shared runtime.
+            if (document.documentElement.dataset.vtHomeRuntime === '1') return;
+
             var slides = Array.prototype.slice.call(document.querySelectorAll('[data-hero-slide]'));
             var dots = Array.prototype.slice.call(document.querySelectorAll('[data-hero-dot]'));
             if (slides.length < 2) return;
@@ -264,7 +267,14 @@ if ($homeBannerData['has_custom']) {
             </div>
         </div>
         
-        <div class="tours-grid">
+        <div class="home-tour-carousel" data-tour-carousel>
+            <?php if (count($featuredTours) > 1): ?>
+                <button class="story-carousel-control story-carousel-control--prev home-tour-carousel-control" type="button" data-tour-prev aria-label="Show previous featured tours">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </button>
+            <?php endif; ?>
+            <div class="home-tour-carousel-viewport" data-tour-rail tabindex="0" aria-label="Featured tours. Use the arrow keys or controls to browse.">
+            <div class="tours-grid">
             <?php if (!empty($featuredTours)): ?>
                 <?php foreach ($featuredTours as $tour): 
                     // Determine tag styling
@@ -289,7 +299,7 @@ if ($homeBannerData['has_custom']) {
                 ?>
                 <div class="tour-card" onclick="window.location.href='tour-details.php?id=<?= $tour['id'] ?>'" style="cursor: pointer;">
                     <div class="tour-img">
-                        <img src="<?= htmlspecialchars($tour['cover_image'] ?? 'assets/images/home.webp') ?>" alt="<?= htmlspecialchars($tour['title']) ?>">
+                        <img src="<?= htmlspecialchars(!empty($tour['cover_image']) ? $tour['cover_image'] : 'assets/images/home.webp') ?>" alt="<?= htmlspecialchars($tour['title']) ?>">
                         <span class="tour-tag" style="<?= $tagStyle ?>"><?= $tagLabel ?></span>
                     </div>
                     <div class="tour-content">
@@ -306,7 +316,20 @@ if ($homeBannerData['has_custom']) {
             <?php else: ?>
                 <p>No featured tours available at the moment.</p>
             <?php endif; ?>
+            </div>
+            </div>
+            <?php if (count($featuredTours) > 1): ?>
+                <button class="story-carousel-control story-carousel-control--next home-tour-carousel-control" type="button" data-tour-next aria-label="Show next featured tours">
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            <?php endif; ?>
         </div>
+        <?php if (count($featuredTours) > 1): ?>
+            <div class="story-carousel-indicators home-tour-carousel-indicators">
+                <div class="story-carousel-dots" data-tour-dots aria-label="Choose featured tour page"></div>
+                <span class="story-carousel-status" data-tour-status aria-live="polite">Tour page 1</span>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
 

@@ -9,9 +9,13 @@ function dd_h($value) {
 
 $heroImage = $destination['hero_image'] ?: $destination['banner_image'] ?: $destination['image_url'];
 $shortName = preg_replace('/\s+National Park$/', '', (string)($destination['name'] ?? ''));
+require_once __DIR__ . '/../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('destination-detail', 'Discover Sri Lanka', (string)$destination['name'], (string)$destination['description'], (string)$heroImage, 'destination', (int)$destination['id']);
+$heroImage = $bannerData['image_path'];
 include_once __DIR__ . '/partials/header.php';
 ?>
 
+<?php if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('destination-detail', $bannerData, '.dd-hero-bg'); ?>
 <section class="dd-hero is-ready">
     <div class="dd-hero-bg" style="background-image:url('<?php echo dd_h($heroImage); ?>')"></div>
     <div class="dd-hero-overlay"></div>
@@ -28,9 +32,9 @@ include_once __DIR__ . '/partials/header.php';
             <i class="fas fa-chevron-right" aria-hidden="true"></i>
             <span><?php echo dd_h($destination['name']); ?></span>
         </nav>
-        <h1 class="dd-anim" data-anim="fade-up" data-delay="80"><?php echo dd_h($destination['name']); ?></h1>
+        <h1 class="dd-anim" data-anim="fade-up" data-delay="80"><?php echo $bannerData['title']; ?></h1>
         <div class="dd-gold-line dd-anim" data-anim="line" data-delay="140"></div>
-        <p class="dd-anim" data-anim="fade-up" data-delay="180"><?php echo dd_h($destination['description']); ?></p>
+        <p class="dd-anim" data-anim="fade-up" data-delay="180"><?php echo $bannerData['subtitle']; ?></p>
         <div class="dd-best-for dd-anim" data-anim="fade-up" data-delay="220">
             <i class="fas fa-star"></i>
             <span><strong>Best For</strong><?php echo dd_h($destination['best_for']); ?></span>

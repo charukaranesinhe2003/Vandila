@@ -167,11 +167,17 @@ class AdminTourController {
         $child_price = $child_price_same_as_adult ? $price : ($_POST['child_price'] ?? $price);
         $special_offer = $_POST['special_offer'] ?? '';
         $group_size = $_POST['group_size'] ?? '';
+        $start_end_location = $_POST['start_end_location'] ?? '';
+        $transport = $_POST['transport'] ?? '';
+        $best_time_to_visit = $_POST['best_time_to_visit'] ?? '';
         $duration = $_POST['duration'] ?? '';
+        $nights = $_POST['nights'] ?? '';
         $overview = $_POST['overview'] ?? '';
         $category_id = (int)($_POST['category_id'] ?? 0);
         $selectedCategory = $category_id > 0 ? $this->categoryDAL->getById($category_id) : null;
         $category = $selectedCategory['name'] ?? '';
+        $tour_type = $_POST['tour_type'] ?? '';
+        $badge_label = $_POST['badge_label'] ?? '';
         $is_popular = isset($_POST['is_popular']) ? 1 : 0;
         $is_best_seller = isset($_POST['is_best_seller']) ? 1 : 0;
 
@@ -268,14 +274,14 @@ class AdminTourController {
         if ($id) {
             // Update
             $sql = "UPDATE tours SET 
-                title=?, subtitle=?, location=?, default_pickup_location=?, price=?, child_price=?, child_price_same_as_adult=?, special_offer=?, group_size=?, duration=?, 
-                overview=?, category=?, category_id=?, is_popular=?, is_best_seller=?, 
+                title=?, subtitle=?, location=?, default_pickup_location=?, price=?, child_price=?, child_price_same_as_adult=?, special_offer=?, group_size=?,
+                start_end_location=?, transport=?, best_time_to_visit=?, duration=?, nights=?, overview=?, category=?, category_id=?, tour_type=?, badge_label=?, is_popular=?, is_best_seller=?, 
                 cover_image=?, gallery_images=?, highlights=?, itinerary=?, inclusions=?, exclusions=?, important_info=?, fixed_dates=?
                 WHERE id=?";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
-                $title, $subtitle, $location, $default_pickup_location, $price, $child_price, $child_price_same_as_adult, $special_offer, $group_size, $duration,
-                $overview, $category, $category_id ?: null, $is_popular, $is_best_seller,
+                $title, $subtitle, $location, $default_pickup_location, $price, $child_price, $child_price_same_as_adult, $special_offer, $group_size,
+                $start_end_location, $transport, $best_time_to_visit, $duration, $nights, $overview, $category, $category_id ?: null, $tour_type, $badge_label, $is_popular, $is_best_seller,
                 $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates,
                 $id
             ]);
@@ -283,14 +289,14 @@ class AdminTourController {
         } else {
             // Insert
             $sql = "INSERT INTO tours (
-                title, subtitle, location, default_pickup_location, price, child_price, child_price_same_as_adult, special_offer, group_size, duration, 
-                overview, category, category_id, is_popular, is_best_seller, 
+                title, subtitle, location, default_pickup_location, price, child_price, child_price_same_as_adult, special_offer, group_size,
+                start_end_location, transport, best_time_to_visit, duration, nights, overview, category, category_id, tour_type, badge_label, is_popular, is_best_seller,
                 cover_image, gallery_images, highlights, itinerary, inclusions, exclusions, important_info, fixed_dates
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
-                $title, $subtitle, $location, $default_pickup_location, $price, $child_price, $child_price_same_as_adult, $special_offer, $group_size, $duration,
-                $overview, $category, $category_id ?: null, $is_popular, $is_best_seller,
+                $title, $subtitle, $location, $default_pickup_location, $price, $child_price, $child_price_same_as_adult, $special_offer, $group_size,
+                $start_end_location, $transport, $best_time_to_visit, $duration, $nights, $overview, $category, $category_id ?: null, $tour_type, $badge_label, $is_popular, $is_best_seller,
                 $cover_image, $gallery_json, $highlights, $itinerary_json, $inclusions, $exclusions, $important_info, $fixed_dates
             ]);
             $tour_id = $pdo->lastInsertId();
@@ -308,12 +314,13 @@ class AdminTourController {
         }
 
         // Process Tour Places & associated Hotels
-        $pdo->prepare("DELETE FROM tour_places WHERE tour_id = ?")->execute([$tour_id]);
         $pdo->prepare("DELETE FROM tour_hotel_options WHERE tour_id = ?")->execute([$tour_id]);
+        $pdo->prepare("DELETE FROM tour_places WHERE tour_id = ?")->execute([$tour_id]);
         
         if (isset($_POST['places']) && is_array($_POST['places'])) {
             $stmt = $pdo->prepare("INSERT INTO tour_places (tour_id, destination_id, place_name, latitude, longitude, sort_order, place_type, nights, place_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            $hotelStmt = $pdo->prepare("INSERT INTO tour_hotel_options (tour_id, tour_place_id, hotel_id, room_id, is_default) VALUES (?, ?, ?, ?, ?)");
+            $hotelStmt = $pdo->prepare("INSERT INTO tour_hotel_options (tour_id, tour_place_id, hotel_id, room_id, nights, meal_plan, option_label, tier, sort_order, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $roomStmt = $pdo->prepare("SELECT r.hotel_id, r.room_name, r.tier, h.name AS hotel_name, h.meal_plan FROM hotel_rooms r JOIN hotels h ON h.id = r.hotel_id WHERE r.id = ? LIMIT 1");
             
             foreach ($_POST['places'] as $index => $place) {
                 if (!empty(trim($place['place_name'] ?? '')) || !empty($place['place_id'])) {
@@ -335,13 +342,25 @@ class AdminTourController {
                     
                     if (($place['place_type'] ?? '') == 'hotel' && !empty($place['room_ids']) && is_array($place['room_ids'])) {
                         $defaultRoomId = $place['default_room_id'] ?? null;
-                        foreach ($place['room_ids'] as $rId) {
+                        foreach ($place['room_ids'] as $roomIndex => $rId) {
                             if (!empty($rId)) {
                                 $is_default = ($rId == $defaultRoomId) ? 1 : 0;
-                                // We don't have hotel_id easily accessible, but we can set it to null or fetch it.
-                                // It's better to fetch it, or just pass it as null since room_id handles it.
-                                // Actually, let's keep it null.
-                                $hotelStmt->execute([$tour_id, $place_id, null, $rId, $is_default]);
+                                $roomStmt->execute([(int)$rId]);
+                                $roomMeta = $roomStmt->fetch(PDO::FETCH_ASSOC);
+                                if (!empty($roomMeta['hotel_id'])) {
+                                    $hotelStmt->execute([
+                                        $tour_id,
+                                        $place_id,
+                                        (int)$roomMeta['hotel_id'],
+                                        (int)$rId,
+                                        max(0, (int)($place['nights'] ?? 1)),
+                                        $roomMeta['meal_plan'] ?? '',
+                                        ($roomMeta['hotel_name'] ?? 'Hotel') . ' - ' . ($roomMeta['room_name'] ?? 'Room'),
+                                        $roomMeta['tier'] ?? 'gold',
+                                        (int)$roomIndex,
+                                        $is_default
+                                    ]);
+                                }
                             }
                         }
                     }

@@ -1,0 +1,152 @@
+{
+    "mode": "dry-run",
+    "generated_at": "2026-07-20T12:09:20+02:00",
+    "summary": {
+        "tours_evaluated": 24,
+        "destinations_evaluated": 22,
+        "destination_links_added": 0,
+        "stories_connected": 9,
+        "story_tour_links": 32,
+        "stories_without_confident_tour": 1
+    },
+    "destination_links_added": [],
+    "story_links": [
+        {
+            "story": "The Rise and Fall of the Sky Palace",
+            "story_slug": "the-rise-and-fall-of-the-sky-palace",
+            "tour_ids": [
+                26,
+                27,
+                30,
+                35,
+                36,
+                40,
+                45,
+                46
+            ],
+            "tours": [
+                "The Ancient Palaces & Royal Kingdoms Explorer",
+                "The Forgotten Northern Palaces Trail",
+                "The Grand Island Royal Circuit",
+                "The Royal Honeymoon Escape",
+                "The Hydrology & Gardens Circuit",
+                "The East-West Kingdom Traverse",
+                "The Ultimate Palace Mega-Circuit",
+                "The Twin Capitals Discovery"
+            ]
+        },
+        {
+            "story": "The Sitawaka Kingdom",
+            "story_slug": "the-sitawaka-kingdom",
+            "tour_ids": [
+                29
+            ],
+            "tours": [
+                "The Coastal & Colonial Kingdoms Trail"
+            ]
+        },
+        {
+            "story": "Saliya and Asokamala",
+            "story_slug": "saliya-and-asokamala",
+            "tour_ids": [
+                30,
+                36
+            ],
+            "tours": [
+                "The Grand Island Royal Circuit",
+                "The Hydrology & Gardens Circuit"
+            ]
+        },
+        {
+            "story": "The Golden Age of Polonnaruwa",
+            "story_slug": "the-golden-age-of-polonnaruwa",
+            "tour_ids": [
+                26,
+                30,
+                33,
+                37,
+                40,
+                42,
+                45,
+                46
+            ],
+            "tours": [
+                "The Ancient Palaces & Royal Kingdoms Explorer",
+                "The Grand Island Royal Circuit",
+                "The Eastern Palaces & Shores",
+                "The Eastern King's Route",
+                "The East-West Kingdom Traverse",
+                "Echoes of the Chola Empire",
+                "The Ultimate Palace Mega-Circuit",
+                "The Twin Capitals Discovery"
+            ]
+        },
+        {
+            "story": "The Princess and the Tsunami",
+            "story_slug": "the-princess-and-the-tsunami",
+            "tour_ids": [
+                31,
+                43
+            ],
+            "tours": [
+                "The Southern Royals & Coast Tour",
+                "The Royal Matriarchs Route"
+            ]
+        },
+        {
+            "story": "The Architecture of Geoffrey Bawa",
+            "story_slug": "the-architecture-of-geoffrey-bawa",
+            "tour_ids": [
+                38,
+                44
+            ],
+            "tours": [
+                "The Colonial Governor's Trail",
+                "The Aristocrat's Weekend"
+            ]
+        },
+        {
+            "story": "The Fall of the Kandyan Kingdom",
+            "story_slug": "the-fall-of-the-kandyan-kingdom",
+            "tour_ids": [
+                26,
+                30,
+                32,
+                39,
+                45,
+                48
+            ],
+            "tours": [
+                "The Ancient Palaces & Royal Kingdoms Explorer",
+                "The Grand Island Royal Circuit",
+                "The Highland Monarchs Journey",
+                "The Kandyan Royals & Tea Barons Journey",
+                "The Ultimate Palace Mega-Circuit",
+                "Peaks, Trains, and Tea Trails"
+            ]
+        },
+        {
+            "story": "The Queens of Sri Lanka",
+            "story_slug": "the-queens-of-sri-lanka",
+            "tour_ids": [
+                31,
+                43
+            ],
+            "tours": [
+                "The Southern Royals & Coast Tour",
+                "The Royal Matriarchs Route"
+            ]
+        },
+        {
+            "story": "The Great Elephant Gathering",
+            "story_slug": "the-great-elephant-gathering",
+            "tour_ids": [
+                49
+            ],
+            "tours": [
+                "The Ultimate Nature & Culture Circuit"
+            ]
+        }
+    ],
+    "rollback_file": null
+}

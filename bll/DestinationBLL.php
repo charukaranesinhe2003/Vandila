@@ -8,7 +8,12 @@ class DestinationBLL {
     }
 
     public function getAllDestinations() {
-        return $this->dal->getAllDestinations();
+        $destinations = $this->dal->getAllDestinations();
+        foreach ($destinations as &$destination) {
+            $destination['photos'] = $this->dal->getPhotosByDestinationId((int)$destination['id']);
+        }
+        unset($destination);
+        return $destinations;
     }
 
     public function getDestinationPageData(array $filters = []): array {
@@ -74,7 +79,11 @@ class DestinationBLL {
         if (!$id || !is_numeric($id)) {
             return null;
         }
-        return $this->dal->getDestinationById($id);
+        $destination = $this->dal->getDestinationById($id);
+        if ($destination) {
+            $destination['photos'] = $this->dal->getPhotosByDestinationId((int)$id);
+        }
+        return $destination;
     }
     
     public function getDestinationByName($name) {
@@ -96,6 +105,9 @@ class DestinationBLL {
 
         try {
             $id = $this->dal->createDestination($data);
+            if (array_key_exists('photo_paths', $data)) {
+                $this->dal->syncPhotoPaths((int)$id, $data['photo_paths'], $data['name']);
+            }
             return ['success' => true, 'id' => $id];
         } catch (Exception $e) {
             return ['success' => false, 'error' => 'Database error: ' . $e->getMessage()];
@@ -116,6 +128,9 @@ class DestinationBLL {
 
         try {
             $this->dal->updateDestination($id, $data);
+            if (array_key_exists('photo_paths', $data)) {
+                $this->dal->syncPhotoPaths((int)$id, $data['photo_paths'], $data['name']);
+            }
             return ['success' => true];
         } catch (Exception $e) {
             return ['success' => false, 'error' => 'Database error: ' . $e->getMessage()];

@@ -145,6 +145,11 @@ table {
 }
 
 @media (max-width: 1023px) {
+  .story-collection-card,
+  .page-gallery .story-collection-card {
+    flex-basis: calc((100% - 20px) / 2);
+  }
+
   .main-header {
     position: fixed;
     top: 0;
@@ -394,6 +399,29 @@ table {
 
   body {
     font-size: 15px;
+  }
+
+  .story-collections-head {
+    align-items: center;
+  }
+
+  .story-carousel-control {
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.94);
+  }
+
+  .story-carousel-control--prev {
+    left: 8px;
+  }
+
+  .story-carousel-control--next {
+    right: 8px;
+  }
+
+  .story-collection-card,
+  .page-gallery .story-collection-card {
+    flex-basis: min(84vw, 340px);
   }
 
   .main-header .nav-links {
@@ -820,4 +848,42 @@ table {
     min-width: 0 !important;
     overflow-wrap: anywhere;
   }
+}
+
+/* Keep all public carousel indicators circular. This intentionally overrides
+   the global 48px touch-button minimum without changing navigation buttons. */
+.story-carousel-dot,
+body.page-home .home-hero-dot,
+.page-home .testimonials-dot {
+  box-sizing: border-box !important;
+  width: 11px !important;
+  height: 11px !important;
+  min-width: 11px !important;
+  min-height: 11px !important;
+  max-width: 11px !important;
+  max-height: 11px !important;
+  flex: 0 0 11px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
+
+.story-carousel-dot.is-active,
+body.page-home .home-hero-dot.is-active,
+.page-home .testimonials-dot.is-active {
+  width: 11px !important;
+  height: 11px !important;
+}
+
+.featured-slider-dots span {
+  width: 11px !important;
+  height: 11px !important;
+  flex: 0 0 11px !important;
+  border-radius: 50% !important;
+}
+
+.story-carousel__dots span {
+  width: 10px !important;
+  height: 10px !important;
+  flex: 0 0 10px !important;
+  border-radius: 50% !important;
 }

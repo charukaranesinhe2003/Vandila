@@ -37,6 +37,8 @@ if (!function_exists('vt_asset_url')) {
         <?php endforeach; ?>
     <?php endif; ?>
     <link rel="stylesheet" href="<?php echo htmlspecialchars(vt_asset_url('assets/css/responsive.css')); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(vt_asset_url('assets/css/banner-runtime.css')); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(vt_asset_url('assets/css/banner-shade.css')); ?>">
 </head>
 <body<?php echo !empty($body_class) ? ' class="' . htmlspecialchars($body_class) . '"' : ''; ?>>
 

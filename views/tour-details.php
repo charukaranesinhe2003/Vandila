@@ -37,15 +37,18 @@ $adultPrice += $hotelExtraCost;
 $childPrice = !empty($tour['child_price_same_as_adult']) ? $adultPrice : (float)($tour['child_price'] ?: $adultPrice * 0.7);
 $whatsapp = '94776288279';
 $wechat = 'Vandila Tours';
+require_once __DIR__ . '/../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('tour-detail', 'Signature Journey', (string)$tour['title'], (string)$tour['subtitle'], (string)($tour['cover_image'] ?: $fallbackImage), 'tour', (int)$tour['id']);
 include_once __DIR__ . '/partials/header.php';
 ?>
 
-<section class="td-hero" style="background-image:url('<?php echo td_h($tour['cover_image'] ?: $fallbackImage); ?>')">
+<?php if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('tour-detail', $bannerData, '.td-hero'); ?>
+<section class="td-hero" style="background-image:url('<?php echo td_h($bannerData['image_path']); ?>')">
     <div class="td-hero__shade"></div>
     <div class="td-wrap td-hero__content">
         <nav><a href="index.php">Home</a><i class="fas fa-chevron-right"></i><a href="tours.php">Tours</a><i class="fas fa-chevron-right"></i><span><?php echo td_h($tour['title']); ?></span></nav>
-        <h1><?php echo td_h($tour['title']); ?></h1>
-        <p><?php echo td_h($tour['subtitle']); ?></p>
+        <h1><?php echo $bannerData['title']; ?></h1>
+        <p><?php echo $bannerData['subtitle']; ?></p>
         <div class="td-hero__meta">
             <span><i class="fas fa-location-dot"></i><?php echo td_h($tour['tour_type'] ?: $tour['category']); ?></span>
             <span><i class="far fa-clock"></i><?php echo td_h($tour['duration']); ?></span>
@@ -587,17 +590,23 @@ include_once __DIR__ . '/partials/header.php';
                     bottom: 24px;
                 }
                 .td-swiper-coverflow .swiper-pagination-bullet {
-                    width: 9px;
-                    height: 9px;
+                    width: 11px;
+                    height: 11px;
+                    min-width: 11px;
+                    min-height: 11px;
+                    border-radius: 50%;
                     background: #9da3aa;
                     opacity: .55;
-                    transition: width .3s ease, opacity .3s ease, background .3s ease;
+                    transition: transform .3s ease, opacity .3s ease, background .3s ease, box-shadow .3s ease;
                 }
                 .td-swiper-coverflow .swiper-pagination-bullet-active {
-                    width: 24px;
-                    border-radius: 999px;
+                    width: 11px;
+                    height: 11px;
+                    border-radius: 50%;
                     opacity: 1;
                     background: var(--vt-gold, #c58d32);
+                    box-shadow: 0 0 0 3px rgba(197, 141, 50, .18);
+                    transform: scale(1.18);
                 }
                 @media(max-width: 700px) {
                     .td-coverflow-wrapper {

@@ -20,19 +20,23 @@ $introTitle = (string)($galleryStory['intro_title'] ?: ($galleryStory['subtitle'
 $ctaLabel = (string)($galleryStory['cta_label'] ?: 'Plan Your Trip');
 $tourLabel = trim(str_ireplace([' Wonders', ' Escapes', ' Moments'], '', $topic)) ?: $topic;
 
+require_once __DIR__ . '/../helpers/BannerHelper.php';
+$bannerData = BannerHelper::getBanner('gallery-story', 'Featured Story Collection', $topic, (string)($galleryStory['description'] ?? ''), $bannerImage, 'story', (int)$galleryStory['id']);
+$bannerImage = $bannerData['image_path'];
 include_once __DIR__ . '/partials/header.php';
 ?>
 
 <main>
+    <?php if ($bannerData['has_custom']) echo BannerHelper::renderBannerCSS('gallery-story', $bannerData, '.gs-hero-bg'); ?>
     <section class="gs-hero is-ready">
         <div class="gs-hero-bg" style="background-image:url('<?= $e($bannerImage) ?>');"></div>
         <div class="gs-hero-overlay"></div>
         <div class="gs-hero-glow" aria-hidden="true"></div>
         <div class="container gs-hero-content">
-            <span class="gs-hero-kicker gs-anim" data-anim="fade-up">Featured Story Collection</span>
-            <h1 class="gs-anim" data-anim="fade-up" data-delay="80"><?= $e($topic) ?></h1>
+            <span class="gs-hero-kicker gs-anim" data-anim="fade-up"><?= $e($bannerData['eyebrow']) ?></span>
+            <h1 class="gs-anim" data-anim="fade-up" data-delay="80"><?= $bannerData['title'] ?></h1>
             <div class="gs-gold-line gs-anim" data-anim="line" data-delay="140"></div>
-            <p class="gs-anim" data-anim="fade-up" data-delay="180"><?= $e($galleryStory['description'] ?? '') ?></p>
+            <p class="gs-anim" data-anim="fade-up" data-delay="180"><?= $bannerData['subtitle'] ?></p>
             <div class="gs-hero-actions gs-anim" data-anim="fade-up" data-delay="240">
                 <a href="#story-tours" class="gs-gold-btn">Explore <?= $e($tourLabel) ?> Tours <i class="fas fa-arrow-right"></i></a>
                 <a href="#story-photos" class="gs-outline-btn">View Photo Story <i class="far fa-image"></i></a>

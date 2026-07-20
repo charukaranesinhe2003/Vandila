@@ -145,7 +145,7 @@ class PageController {
         $experienceCards = $destinationData['experienceCards'];
 
         $galleryBLL = new GalleryBLL(new GalleryDAL($pdo));
-        $galleryStories = array_slice($galleryBLL->getGalleryData('All')['stories'], 0, 3);
+        $galleryStories = $galleryBLL->getGalleryData('All')['stories'];
 
         require_once __DIR__ . '/../views/destinations.php';
     }

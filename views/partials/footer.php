@@ -105,6 +105,9 @@ window.VandilaTripContactConfig = <?php echo json_encode(vt_trip_contact_config(
 <script src="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/js/currency.js') : 'assets/js/currency.js'); ?>" defer></script>
 <script src="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/js/trip-contact.js') : 'assets/js/trip-contact.js'); ?>" defer></script>
 <script src="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/js/responsive.js') : 'assets/js/responsive.js'); ?>" defer></script>
+<script src="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/js/story-collections.js') : 'assets/js/story-collections.js'); ?>" defer></script>
+<script src="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/js/tour-carousel.js') : 'assets/js/tour-carousel.js'); ?>" defer></script>
+<script src="<?php echo htmlspecialchars(function_exists('vt_asset_url') ? vt_asset_url('assets/js/banner-runtime.js') : 'assets/js/banner-runtime.js'); ?>" defer></script>
 <script>
 (function() {
     var form = document.getElementById('footerNewsletterForm');

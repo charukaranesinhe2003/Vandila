@@ -94,12 +94,16 @@ class GalleryDAL {
     }
 
     private function seedDefaultsIfEmpty(): void {
+        $this->pdo->exec("CREATE TABLE IF NOT EXISTS app_seed_status (seed_name VARCHAR(100) PRIMARY KEY, seeded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM app_seed_status WHERE seed_name = 'gallery'");
+        $stmt->execute();
+        if ((int)$stmt->fetchColumn() > 0) {
+            return;
+        }
+
         $count = (int)$this->pdo->query("SELECT COUNT(*) FROM gallery_images")->fetchColumn();
         if ($count > 0) {
-            $this->seedMissingDefaultStories();
-            $storyIds = $this->getStoryIds();
-            $this->seedTours($storyIds);
-            $this->seedSupplementalStoryImages($storyIds);
+            $this->pdo->exec("INSERT IGNORE INTO app_seed_status (seed_name) VALUES ('gallery')");
             return;
         }
 
@@ -151,6 +155,8 @@ class GalleryDAL {
 
         $this->seedTours($storyIds);
         $this->seedSupplementalStoryImages($storyIds);
+        
+        $this->pdo->exec("INSERT IGNORE INTO app_seed_status (seed_name) VALUES ('gallery')");
     }
 
     private function getStoryIds(): array {
@@ -506,7 +512,7 @@ class GalleryDAL {
         $stmt = $this->pdo->prepare("
             SELECT t.id
             FROM gallery_story_tours gst
-            INNER JOIN tours t ON t.title = gst.title
+            INNER JOIN tours t ON t.title COLLATE utf8mb4_unicode_ci = gst.title COLLATE utf8mb4_unicode_ci
             WHERE gst.story_id = ?
             ORDER BY gst.sort_order ASC, gst.id ASC
         ");
@@ -577,8 +583,27 @@ class GalleryDAL {
     }
 
     public function deleteStory(int $id): bool {
-        $stmt = $this->pdo->prepare("DELETE FROM gallery_stories WHERE id = ?");
-        return $stmt->execute([$id]);
+        $this->pdo->beginTransaction();
+        try {
+            // Detach images
+            $stmt1 = $this->pdo->prepare("UPDATE gallery_images SET story_id = NULL WHERE story_id = ?");
+            $stmt1->execute([$id]);
+
+            // Remove connected tours
+            $stmt2 = $this->pdo->prepare("DELETE FROM gallery_story_tours WHERE story_id = ?");
+            $stmt2->execute([$id]);
+
+            // Delete the story itself
+            $stmt3 = $this->pdo->prepare("DELETE FROM gallery_stories WHERE id = ?");
+            $stmt3->execute([$id]);
+
+            $this->pdo->commit();
+            return true;
+        } catch (Exception $e) {
+            $this->pdo->rollBack();
+            error_log("Error deleting story: " . $e->getMessage());
+            return false;
+        }
     }
 
     public function getImagesByStoryId(int $storyId): array {

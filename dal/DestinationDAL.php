@@ -85,6 +85,19 @@ class DestinationDAL {
     }
 
     private function seedDefaults(): void {
+        $this->pdo->exec("CREATE TABLE IF NOT EXISTS app_seed_status (seed_name VARCHAR(100) PRIMARY KEY, seeded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM app_seed_status WHERE seed_name = 'destinations'");
+        $stmt->execute();
+        if ((int)$stmt->fetchColumn() > 0) {
+            return;
+        }
+
+        $count = (int)$this->pdo->query("SELECT COUNT(*) FROM destinations")->fetchColumn();
+        if ($count > 0) {
+            $this->pdo->exec("INSERT IGNORE INTO app_seed_status (seed_name) VALUES ('destinations')");
+            return;
+        }
+
         foreach ($this->defaultDestinations() as $destination) {
             $id = $this->upsertDestination($destination);
             $this->seedChildRows($id, $destination['photos'], 'destination_photos', [
@@ -94,6 +107,8 @@ class DestinationDAL {
                 'title', 'category', 'duration', 'route', 'description', 'price_label', 'cover_image', 'sort_order'
             ]);
         }
+        
+        $this->pdo->exec("INSERT IGNORE INTO app_seed_status (seed_name) VALUES ('destinations')");
     }
 
     private function upsertDestination(array $destination): int {
@@ -376,7 +391,31 @@ class DestinationDAL {
 
     public function getAllDestinations() {
         $stmt = $this->pdo->query("SELECT * FROM destinations ORDER BY sort_order ASC, id ASC");
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $destinations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Keep the destination admin form in sync with the relationship table
+        // written by the tour admin form. The JSON column remains supported for
+        // backwards compatibility, but the link table is the canonical source.
+        $links = [];
+        try {
+            $linkRows = $this->pdo->query("SELECT destination_id, tour_id FROM tour_destinations_link ORDER BY destination_id, sort_order, id")
+                ->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($linkRows as $link) {
+                $links[(int)$link['destination_id']][] = (int)$link['tour_id'];
+            }
+        } catch (PDOException $e) {
+            // Older installations may not have the link table yet.
+        }
+
+        foreach ($destinations as &$destination) {
+            $id = (int)$destination['id'];
+            if (isset($links[$id])) {
+                $destination['selected_tours'] = json_encode(array_values(array_unique($links[$id])));
+            }
+        }
+        unset($destination);
+
+        return $destinations;
     }
 
     public function getDisplayDestinations(array $filters = []): array {
@@ -420,10 +459,136 @@ class DestinationDAL {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Synchronize the admin form's ordered image-path list without replacing
+     * metadata on rows that already exist. This keeps imported names, captions,
+     * aspect ratios, and creation dates intact when an admin only reorders them.
+     */
+    public function syncPhotoPaths(int $destinationId, $paths, string $destinationName): void {
+        if (!is_array($paths)) {
+            throw new InvalidArgumentException('Destination photo paths must be an array.');
+        }
+
+        $normalized = [];
+        foreach ($paths as $path) {
+            $path = str_replace('\\', '/', trim((string)$path));
+            if ($path === '') {
+                continue;
+            }
+            if (strpos($path, '..') !== false || !preg_match('#^assets/[A-Za-z0-9._/ -]+$#', $path)) {
+                throw new InvalidArgumentException('Invalid destination photo path: ' . $path);
+            }
+            $normalized[$path] = true;
+        }
+        $paths = array_keys($normalized);
+
+        $existing = $this->getPhotosByDestinationId($destinationId);
+        $existingByPath = [];
+        foreach ($existing as $photo) {
+            $existingByPath[$photo['image_path']] = $photo;
+        }
+
+        $startedTransaction = !$this->pdo->inTransaction();
+        if ($startedTransaction) {
+            $this->pdo->beginTransaction();
+        }
+
+        try {
+            if ($paths) {
+                $placeholders = implode(',', array_fill(0, count($paths), '?'));
+                $delete = $this->pdo->prepare("DELETE FROM destination_photos WHERE destination_id = ? AND image_path NOT IN ({$placeholders})");
+                $delete->execute(array_merge([$destinationId], $paths));
+            } else {
+                $delete = $this->pdo->prepare("DELETE FROM destination_photos WHERE destination_id = ?");
+                $delete->execute([$destinationId]);
+            }
+
+            $update = $this->pdo->prepare("UPDATE destination_photos SET sort_order = ? WHERE id = ?");
+            $insert = $this->pdo->prepare(
+                "INSERT INTO destination_photos
+                 (destination_id, name, location, description, image_path, aspect_ratio, sort_order)
+                 VALUES (?, ?, ?, ?, ?, 1.00, ?)"
+            );
+
+            foreach ($paths as $index => $path) {
+                $sortOrder = $index + 1;
+                if (isset($existingByPath[$path])) {
+                    $update->execute([$sortOrder, $existingByPath[$path]['id']]);
+                    continue;
+                }
+
+                $label = pathinfo($path, PATHINFO_FILENAME);
+                $label = trim(preg_replace('/[-_]+/', ' ', preg_replace('/-[a-f0-9]{12}$/i', '', $label)));
+                $insert->execute([
+                    $destinationId,
+                    $label !== '' ? ucwords($label) : $destinationName,
+                    $destinationName,
+                    '',
+                    $path,
+                    $sortOrder,
+                ]);
+            }
+
+            if ($startedTransaction) {
+                $this->pdo->commit();
+            }
+        } catch (Throwable $e) {
+            if ($startedTransaction && $this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
     public function getToursByDestinationId(int $destinationId): array {
+        try {
+            $stmt = $this->pdo->prepare("
+                SELECT t.id, t.title, COALESCE(NULLIF(t.category, ''), 'Featured') AS category,
+                       COALESCE(NULLIF(t.duration, ''), 'Flexible') AS duration,
+                       COALESCE(NULLIF(t.location, ''), 'Sri Lanka') AS route,
+                       COALESCE(NULLIF(t.subtitle, ''), NULLIF(t.overview, ''), 'Explore this curated Vandila Tours experience.') AS description,
+                       CONCAT('LKR ', FORMAT(COALESCE(t.price, 0), 0)) AS price_label,
+                       COALESCE(NULLIF(t.cover_image, ''), 'assets/images/home.webp') AS cover_image,
+                       l.sort_order
+                FROM tour_destinations_link l
+                INNER JOIN tours t ON t.id = l.tour_id
+                WHERE l.destination_id = ?
+                ORDER BY l.sort_order ASC, t.id ASC
+            ");
+            $stmt->execute([$destinationId]);
+            $tours = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            if ($tours) {
+                return $tours;
+            }
+        } catch (PDOException $e) {
+            // Fall back to legacy destination cards on older schemas.
+        }
+
         $stmt = $this->pdo->prepare("SELECT * FROM destination_tours WHERE destination_id = ? ORDER BY sort_order ASC, id ASC");
         $stmt->execute([$destinationId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    private function syncSelectedTours(int $destinationId, $tourIds): void {
+        if (!is_array($tourIds)) {
+            $tourIds = [];
+        }
+        $tourIds = array_values(array_unique(array_filter(array_map('intval', $tourIds), static fn($id) => $id > 0)));
+
+        try {
+            $delete = $this->pdo->prepare("DELETE FROM tour_destinations_link WHERE destination_id = ?");
+            $delete->execute([$destinationId]);
+
+            $insert = $this->pdo->prepare("
+                INSERT INTO tour_destinations_link (tour_id, destination_id, sort_order)
+                VALUES (?, ?, ?)
+            ");
+            foreach ($tourIds as $index => $tourId) {
+                $insert->execute([$tourId, $destinationId, $index]);
+            }
+        } catch (PDOException $e) {
+            // Preserve compatibility with installations that only use selected_tours JSON.
+        }
     }
 
     public function getCategories(): array {
@@ -472,7 +637,9 @@ class DestinationDAL {
             ':image_url' => $data['image_url'] ?? null,
             ':selected_tours' => isset($data['selected_tours']) ? json_encode($data['selected_tours']) : null
         ]);
-        return $this->pdo->lastInsertId();
+        $id = (int)$this->pdo->lastInsertId();
+        $this->syncSelectedTours($id, $data['selected_tours'] ?? []);
+        return $id;
     }
 
     public function updateDestination($id, $data) {
@@ -482,7 +649,7 @@ class DestinationDAL {
                 description = :description, image_url = :image_url, selected_tours = :selected_tours
                 WHERE id = :id";
         $stmt = $this->pdo->prepare($sql);
-        return $stmt->execute([
+        $result = $stmt->execute([
             ':id' => $id,
             ':slug' => $data['slug'],
             ':name' => $data['name'],
@@ -491,11 +658,30 @@ class DestinationDAL {
             ':image_url' => $data['image_url'] ?? null,
             ':selected_tours' => isset($data['selected_tours']) ? json_encode($data['selected_tours']) : null
         ]);
+        if ($result) {
+            $this->syncSelectedTours((int)$id, $data['selected_tours'] ?? []);
+        }
+        return $result;
     }
 
     public function deleteDestination($id) {
-        $stmt = $this->pdo->prepare("DELETE FROM destinations WHERE id = :id");
-        return $stmt->execute([':id' => $id]);
+        $this->pdo->beginTransaction();
+        try {
+            $stmt1 = $this->pdo->prepare("DELETE FROM destination_photos WHERE destination_id = :id");
+            $stmt1->execute([':id' => $id]);
+
+            $stmt2 = $this->pdo->prepare("DELETE FROM destination_tours WHERE destination_id = :id");
+            $stmt2->execute([':id' => $id]);
+
+            $stmt3 = $this->pdo->prepare("DELETE FROM destinations WHERE id = :id");
+            $result = $stmt3->execute([':id' => $id]);
+
+            $this->pdo->commit();
+            return $result;
+        } catch (Exception $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
     }
 
     private function slugify(string $value): string {

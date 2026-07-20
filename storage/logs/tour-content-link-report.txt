@@ -1,0 +1,49 @@
+Vandila tour relationship report
+Mode: import
+Generated: 2026-07-20T12:08:59+02:00
+
+Tours evaluated: 24
+Destinations evaluated: 22
+Destination links added: 26
+Stories connected: 9
+Story tour links: 32
+Stories without confident tour: 1
+
+DESTINATION LINKS ADDED
+- The Ancient Palaces & Royal Kingdoms Explorer -> Cultural Triangle
+- The Forgotten Northern Palaces Trail -> Sigiriya
+- The Forgotten Northern Palaces Trail -> Dambulla
+- The Forgotten Northern Palaces Trail -> Cultural Triangle
+- The Forgotten Northern Palaces Trail -> North Western Kingdoms
+- The Transitional Kingdoms of the North West -> Cultural Triangle
+- The Transitional Kingdoms of the North West -> North Western Kingdoms
+- The Grand Island Royal Circuit -> Sigiriya
+- The Grand Island Royal Circuit -> Trincomalee
+- The Grand Island Royal Circuit -> Cultural Triangle
+- The Grand Island Royal Circuit -> Jaffna & The North
+- The Southern Royals & Coast Tour -> The Kingdom of Rohana
+- The Eastern Palaces & Shores -> Cultural Triangle
+- The Royal Honeymoon Escape -> Cultural Triangle
+- The Hydrology & Gardens Circuit -> Cultural Triangle
+- The Eastern King's Route -> Cultural Triangle
+- The East-West Kingdom Traverse -> Cultural Triangle
+- The Rock Fortresses & Rubber Estates -> Cultural Triangle
+- The Rock Fortresses & Rubber Estates -> North Western Kingdoms
+- Echoes of the Chola Empire -> Cultural Triangle
+- The Royal Matriarchs Route -> Kandy
+- The Royal Matriarchs Route -> The Kingdom of Rohana
+- The Ultimate Palace Mega-Circuit -> Cultural Triangle
+- The Twin Capitals Discovery -> Cultural Triangle
+- The Wild South & Coast Expedition -> The Kingdom of Rohana
+- The Ultimate Nature & Culture Circuit -> Cultural Triangle
+
+STORY LINKS
+- The Rise and Fall of the Sky Palace: The Ancient Palaces & Royal Kingdoms Explorer; The Forgotten Northern Palaces Trail; The Grand Island Royal Circuit; The Royal Honeymoon Escape; The Hydrology & Gardens Circuit; The East-West Kingdom Traverse; The Ultimate Palace Mega-Circuit; The Twin Capitals Discovery
+- The Sitawaka Kingdom: The Coastal & Colonial Kingdoms Trail
+- Saliya and Asokamala: The Grand Island Royal Circuit; The Hydrology & Gardens Circuit
+- The Golden Age of Polonnaruwa: The Ancient Palaces & Royal Kingdoms Explorer; The Grand Island Royal Circuit; The Eastern Palaces & Shores; The Eastern King's Route; The East-West Kingdom Traverse; Echoes of the Chola Empire; The Ultimate Palace Mega-Circuit; The Twin Capitals Discovery
+- The Princess and the Tsunami: The Southern Royals & Coast Tour; The Royal Matriarchs Route
+- The Architecture of Geoffrey Bawa: The Colonial Governor's Trail; The Aristocrat's Weekend
+- The Fall of the Kandyan Kingdom: The Ancient Palaces & Royal Kingdoms Explorer; The Grand Island Royal Circuit; The Highland Monarchs Journey; The Kandyan Royals & Tea Barons Journey; The Ultimate Palace Mega-Circuit; Peaks, Trains, and Tea Trails
+- The Queens of Sri Lanka: The Southern Royals & Coast Tour; The Royal Matriarchs Route
+- The Great Elephant Gathering: The Ultimate Nature & Culture Circuit
