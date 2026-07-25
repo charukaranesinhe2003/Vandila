@@ -433,12 +433,18 @@ include_once __DIR__ . '/partials/header.php';
 .stay-amenity-chip { background: #fdfbf7; border: 1px solid #f0eee5; padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; color: var(--earth-dark); display: flex; align-items: center; gap: 6px; font-weight: 500; }
 .stay-amenity-chip i { color: var(--earth-green); }
 
-.stay-modal-actions { display: flex; gap: 15px; margin-top: auto; }
+.stay-modal-actions { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: auto; }
+.stay-full-details-link { font-size: 0.95rem; font-weight: 700; color: var(--earth-green); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: color 0.3s ease; white-space: nowrap; }
+.stay-full-details-link:hover { color: var(--earth-gold); text-decoration: underline; }
 .stay-btn { padding: 14px 20px; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; text-decoration: none; text-align: center; flex: 1; transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1); display: flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid transparent; }
 .stay-btn-primary { background: var(--earth-green); color: #fff; }
 .stay-btn-primary:hover { background: #1f372a; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(44,74,59,0.25); }
 .stay-btn-secondary { background: transparent; color: var(--earth-green); border-color: #e0ddd5; }
 .stay-btn-secondary:hover { background: #f4efdc; border-color: var(--earth-gold); color: var(--earth-dark); transform: translateY(-2px); }
+.hotel-website-action { width: 100%; }
+.hotel-website-button { width: 100%; min-height: 48px; border-color: var(--earth-green); }
+.hotel-website-button:focus-visible { outline: 3px solid var(--earth-gold); outline-offset: 3px; }
+.hotel-website-button .fa-external-link-alt { font-size: 0.8em; }
 
 .stay-trust-row { display: flex; justify-content: space-between; padding: 15px 40px; background: #f8f6f0; border-top: 1px solid #e8e5dc; font-size: 0.85rem; color: var(--earth-gray); font-weight: 500; }
 .stay-trust-row i { margin-right: 5px; }
@@ -960,7 +966,7 @@ function bookingState() {
 
 // Map Logic
 const mapPlaces = <?php echo json_encode($tourPlaces ?? []); ?>;
-const allHotels = <?php echo json_encode($tourHotels ?? []); ?>;
+const allHotels = <?php echo json_encode($tourHotels ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 let layerGroup;
 let map;
 let markers = [];
@@ -1331,7 +1337,7 @@ window.renderHotelModalContent = function(roomId) {
     let amenitiesHtml = amenities.slice(0, 6).map(a => `<span class="stay-amenity-chip"><i class="fas fa-check-circle"></i> ${a}</span>`).join('');
     
     const roomPriceFormatted = window.VandilaCurrencyApi ? window.VandilaCurrencyApi.formatFromLkr(opt.price_per_night || 0) : 'LKR ' + parseFloat(opt.price_per_night || 0).toFixed(2);
-    
+
     const contentHtml = `
         <div class="stay-modal-body">
             <!-- Left Side: Gallery -->
@@ -1376,8 +1382,16 @@ window.renderHotelModalContent = function(roomId) {
                     ${amenitiesHtml}
                 </div>
                 
-                <div class="stay-modal-actions">
-                    <a href="hotel-details.php?id=${opt.hotel_id}" target="_blank" class="stay-btn stay-btn-secondary"><i class="fas fa-info-circle"></i> View Full Details</a>
+                <div class="stay-modal-actions hotel-website-action" data-hotel-website-action hidden>
+                    <a class="stay-btn stay-btn-secondary hotel-website-button"
+                       data-hotel-website-link
+                       target="_blank"
+                       rel="noopener noreferrer external"
+                       aria-label="Visit Hotel Website (opens in a new tab)">
+                        <i class="fas fa-globe" aria-hidden="true"></i>
+                        <span>Visit Hotel Website</span>
+                        <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
                 </div>
             </div>
         </div>
@@ -1390,7 +1404,29 @@ window.renderHotelModalContent = function(roomId) {
             </div>
         </div>
     `;
-    document.getElementById('hotelModalContent').innerHTML = contentHtml;
+    const modalContent = document.getElementById('hotelModalContent');
+    modalContent.innerHTML = contentHtml;
+    updateHotelWebsiteButton(modalContent, opt.official_website);
+}
+
+function updateHotelWebsiteButton(modalContent, websiteValue) {
+    const action = modalContent.querySelector('[data-hotel-website-action]');
+    const link = modalContent.querySelector('[data-hotel-website-link]');
+    if (!action || !link) return;
+
+    action.hidden = true;
+    link.removeAttribute('href');
+
+    if (typeof websiteValue !== 'string' || websiteValue.trim() === '') return;
+
+    try {
+        const website = new URL(websiteValue);
+        if (!['http:', 'https:'].includes(website.protocol)) return;
+        link.setAttribute('href', website.href);
+        action.hidden = false;
+    } catch (error) {
+        // Invalid or incomplete URLs stay hidden.
+    }
 }
 
 window.selectHotel = function(roomId) {

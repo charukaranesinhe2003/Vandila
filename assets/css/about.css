@@ -17,6 +17,10 @@
   font-family: var(--font-about-ui);
 }
 
+.page-about .about-main {
+  overflow-x: hidden;
+}
+
 .page-about .container {
   max-width: 1180px;
   padding-left: 24px;
@@ -36,7 +40,32 @@
 }
 
 .page-about .about-hero-kicker {
+  color: var(--about-gold);
+}
+
+.page-about .about-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
   color: rgba(255, 255, 255, 0.78);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.page-about .about-breadcrumb a {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.page-about .about-breadcrumb a:hover {
+  color: var(--about-gold);
+}
+
+.page-about .about-breadcrumb i {
+  font-size: 0.65rem;
+  opacity: 0.7;
 }
 
 .page-about h2 {
@@ -90,6 +119,7 @@
   align-items: flex-end;
   overflow: hidden;
   isolation: isolate;
+  background: #0d1520;
 }
 
 .page-about .about-hero-bg {
@@ -121,11 +151,15 @@
     radial-gradient(ellipse 40% 35% at 88% 20%, rgba(255, 255, 255, 0.08), transparent 65%);
 }
 
-.page-about .about-hero-content {
+.page-about .about-hero-container {
   position: relative;
   z-index: 2;
   width: 100%;
   padding: 120px 0 72px;
+}
+
+.page-about .about-hero-content {
+  width: 100%;
 }
 
 .page-about .about-hero h1 {
@@ -736,12 +770,17 @@
 
   .page-about .about-hero-overlay {
     background:
-      linear-gradient(180deg, rgba(13, 21, 32, 0.55) 0%, rgba(13, 21, 32, 0.72) 45%, rgba(13, 21, 32, 0.82) 100%);
+      linear-gradient(105deg, rgba(13, 21, 32, 0.88) 0%, rgba(13, 21, 32, 0.52) 46%, rgba(13, 21, 32, 0.22) 100%),
+      linear-gradient(180deg, rgba(13, 21, 32, 0.28) 0%, rgba(13, 21, 32, 0.62) 100%);
   }
 
-  .page-about .about-hero-content {
+  .page-about .about-hero-container {
+    padding: 110px 8px 88px;
+  }
+
+  .page-about .about-hero .about-hero-content {
+    align-items: center;
     text-align: center;
-    padding: 110px 8px 64px;
   }
 
   .page-about .about-hero .about-gold-line {
@@ -749,10 +788,13 @@
     margin-right: auto;
   }
 
+  .page-about .about-breadcrumb {
+    justify-content: center;
+  }
+
   .page-about .about-hero p {
     margin-left: auto;
     margin-right: auto;
-    max-width: 34rem;
   }
 }
 
@@ -764,12 +806,10 @@
 
   .page-about .about-hero {
     min-height: min(520px, 78vh);
-    align-items: center;
   }
 
-  .page-about .about-hero-content {
-    text-align: center;
-    padding: 108px 4px 72px;
+  .page-about .about-hero-container {
+    padding: 108px 8px 72px;
   }
 
   .page-about .about-hero h1 {
@@ -781,14 +821,8 @@
     font-size: 0.98rem;
     line-height: 1.55;
     max-width: 22rem;
-    margin-left: auto;
-    margin-right: auto;
   }
 
-  .page-about .about-hero .about-gold-line {
-    margin-left: auto;
-    margin-right: auto;
-  }
 
   .page-about .about-hero-scroll {
     bottom: 16px;

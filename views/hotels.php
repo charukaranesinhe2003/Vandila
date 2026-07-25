@@ -112,7 +112,17 @@ include_once __DIR__ . '/partials/header.php';
                         <p><?php echo hotel_h($hotel['short_description']); ?></p>
                         <div class="vt-price">
                             <span><strong><?php echo count($hotel['amenities'] ?? []) > 0 ? hotel_h(implode(' • ', array_slice($hotel['amenities'], 0, 3))) : 'Luxury Stay'; ?></strong></span>
-                            <a href="<?php echo $detailsUrl; ?>" aria-label="View hotel"><i class="fas fa-arrow-right"></i></a>
+                        </div>
+                        <div class="vt-card__actions" style="margin-top:12px; padding-top:12px; border-top:1px solid #f0eee5; position:relative; z-index:2;">
+                            <?php 
+                                $rawWebUrl = trim((string)($hotel['website_url'] ?? ''));
+                                if ($rawWebUrl !== '') {
+                                    $hotelWebUrl = preg_match('/^https?:\/\//i', $rawWebUrl) ? $rawWebUrl : 'https://' . $rawWebUrl;
+                                } else {
+                                    $hotelWebUrl = $detailsUrl;
+                                }
+                            ?>
+                            <a href="<?php echo hotel_h($hotelWebUrl); ?>" target="_blank" rel="noopener" class="vt-btn-website" style="width:100%; padding:10px 16px; border:1px solid #e0ddd5; border-radius:10px; font-weight:700; font-size:0.9rem; color:var(--earth-green,#1b4332); text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px; background:#fff; transition:all 0.3s ease;"><i class="fas fa-globe"></i> Visit Website</a>
                         </div>
                     </div>
                 </article>

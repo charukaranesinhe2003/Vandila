@@ -221,7 +221,22 @@
   document.querySelectorAll('[data-counter]').forEach(input=>{const update=()=>input.parentElement.querySelector('[data-count]').textContent=input.value.length+' / '+input.maxLength;input.addEventListener('input',update);update();});
   document.querySelectorAll('[data-format]').forEach(button=>button.addEventListener('click',()=>{const textarea=document.getElementById('fullDescription');const start=textarea.selectionStart,end=textarea.selectionEnd,selected=textarea.value.slice(start,end);const formats={bold:['<strong>','</strong>'],italic:['<em>','</em>'],insertUnorderedList:['<ul>\n<li>','</li>\n</ul>'],insertOrderedList:['<ol>\n<li>','</li>\n</ol>']};const pair=formats[button.dataset.format];textarea.setRangeText(pair[0]+selected+pair[1],start,end,'select');textarea.focus();markDirty();}));
   document.querySelectorAll('.rich-toolbar').forEach(toolbar=>{const link=document.createElement('button');link.type='button';link.setAttribute('aria-label','Add link');link.innerHTML='<i class="fas fa-link"></i>';link.addEventListener('click',()=>{const textarea=document.getElementById('fullDescription');const url=prompt('Enter the full link URL (https://…)');if(!/^https?:\/\//i.test(url||''))return;const start=textarea.selectionStart,end=textarea.selectionEnd,text=textarea.value.slice(start,end)||'Link text';textarea.setRangeText('<a href="'+url.replace(/"/g,'&quot;')+'">'+text+'</a>',start,end,'select');textarea.focus();markDirty();});toolbar.appendChild(link);});
-  document.querySelector('[data-open-url]')?.addEventListener('click',()=>{const url=form.website_url.value;if(/^https?:\/\//i.test(url))window.open(url,'_blank','noopener');else form.website_url.focus();});
+  document.querySelector('[data-open-url]')?.addEventListener('click',()=>{
+    const input=form.website_url;
+    let value=input.value.trim();
+    if(!value){input.focus();return;}
+    if(!/^[a-z][a-z0-9+.-]*:/i.test(value)) value='https://'+value.replace(/^\/+/,'');
+    try{
+      const url=new URL(value);
+      if(!['http:','https:'].includes(url.protocol)) throw new Error('Unsafe URL scheme');
+      window.open(url.href,'_blank','noopener,noreferrer');
+    }catch(error){
+      input.setCustomValidity('Enter a valid website address using http:// or https://.');
+      input.reportValidity();
+      input.addEventListener('input',()=>input.setCustomValidity(''),{once:true});
+      input.focus();
+    }
+  });
   document.querySelector('[data-delete-hotel]')?.addEventListener('click',()=>{if(confirm('Delete this hotel and all of its rooms? This cannot be undone.'))document.getElementById('deleteHotelForm').submit();});
 
   form.addEventListener('input',()=>{markDirty();sectionProgress();}); form.addEventListener('change',()=>{markDirty();sectionProgress();});

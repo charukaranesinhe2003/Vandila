@@ -6,7 +6,12 @@ $tour = is_array($tour ?? null) ? $tour : [];
 $tour_destination_ids = $tour_destination_ids ?? [];
 $tour_places = $tour_places ?? [];
 $tour_hotel_options = $tour_hotel_options ?? [];
-$allRooms = $allRooms ?? [];
+$hotelRoomCatalog = is_array($hotelRoomCatalog ?? null) ? $hotelRoomCatalog : [];
+$hotelCatalogError = (string)($hotelCatalogError ?? '');
+$allRooms = [];
+foreach ($hotelRoomCatalog as $catalogHotel) {
+    foreach (($catalogHotel['rooms'] ?? []) as $catalogRoom) $allRooms[] = $catalogRoom;
+}
 $allGlobalPlaces = $allGlobalPlaces ?? [];
 if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 global $pdo;
@@ -26,7 +31,81 @@ $actionUrl = 'admin_tours.php?action=' . ($isEdit ? 'edit&id=' . (int)$tour['id'
 $placeRooms = function ($placeId) use ($tour_hotel_options) {
     return array_values(array_filter($tour_hotel_options, function ($option) use ($placeId) { return (int)($option['tour_place_id'] ?? 0) === (int)$placeId && !empty($option['room_id']); }));
 };
-$roomById = function ($id) use ($allRooms) { foreach ($allRooms as $room) if ((int)$room['id'] === (int)$id) return $room; return null; };
+$roomById = function ($id) use ($allRooms, $tour_hotel_options) {
+    foreach ($allRooms as $room) if ((int)$room['id'] === (int)$id) return $room;
+    foreach ($tour_hotel_options as $option) {
+        if ((int)($option['room_id'] ?? 0) !== (int)$id) continue;
+        return [
+            'id' => (int)$id,
+            'hotel_name' => $option['hotel_name'] ?? 'Unavailable hotel',
+            'room_name' => $option['room_name'] ?? 'Unavailable room',
+            'price_per_night' => $option['price_per_night'] ?? 0,
+            'currency' => $option['currency'] ?? 'USD',
+            'rooms_available' => $option['rooms_available'] ?? 0,
+            'is_active' => !empty($option['room_is_active']) && !empty($option['hotel_is_active']),
+        ];
+    }
+    return null;
+};
+$renderRoomCatalog = function () use ($hotelRoomCatalog, $hotelCatalogError, $e) {
+    ob_start();
+    if ($hotelCatalogError !== ''): ?>
+        <div class="room-picker-empty room-picker-error" role="alert"><?= $e($hotelCatalogError) ?></div>
+    <?php elseif (!$hotelRoomCatalog): ?>
+        <div class="room-picker-empty" data-room-catalog-empty>No active draft or published hotels are available.</div>
+    <?php else:
+        foreach ($hotelRoomCatalog as $hotel):
+            $hotelId = (int)$hotel['hotel_id'];
+            $location = trim((string)($hotel['city'] ?: $hotel['location_name']));
+            $tier = ucfirst((string)($hotel['hotel_tier'] ?? ''));
+            $status = ucfirst((string)($hotel['hotel_status'] ?? 'draft'));
+            $hotelSearch = strtolower(implode(' ', [$hotel['hotel_name'], $location, $tier, $status]));
+            ?>
+            <section class="hotel-room-group" data-hotel-group data-hotel-search="<?= $e($hotelSearch) ?>">
+                <header class="hotel-room-group__header">
+                    <div>
+                        <strong><?= $e($hotel['hotel_name']) ?></strong>
+                        <span><?= $e(implode(' · ', array_filter([$location, $tier]))) ?></span>
+                    </div>
+                    <span class="room-status-badge room-status-badge--<?= $e(strtolower($hotel['hotel_status'])) ?>"><?= $e($status) ?></span>
+                </header>
+                <div class="hotel-room-group__rooms">
+                    <?php if (empty($hotel['rooms'])): ?>
+                        <div class="hotel-room-empty">
+                            <span>Rooms have not been configured for this hotel.</span>
+                            <a href="admin_hotels.php?action=edit&amp;id=<?= $hotelId ?>#section-rooms" target="_blank" rel="noopener">Manage rooms</a>
+                        </div>
+                    <?php else: foreach ($hotel['rooms'] as $room):
+                        $active = !empty($room['is_active']) && (int)($room['rooms_available'] ?? 0) > 0;
+                        $currency = strtoupper((string)($room['currency'] ?? 'USD'));
+                        $price = number_format((float)($room['price_per_night'] ?? 0), 2);
+                        $roomSearch = strtolower(implode(' ', [
+                            $hotel['hotel_name'], $location, $tier, $room['room_name'],
+                            $room['room_type'] ?? '', $room['tier'] ?? '', $hotel['meal_plan'] ?? ''
+                        ]));
+                        ?>
+                        <button type="button" class="hotel-room-option<?= $active ? '' : ' is-unavailable' ?>"
+                            data-room-option data-room-search-text="<?= $e($roomSearch) ?>"
+                            <?php if ($active): ?>
+                                data-add-room-option
+                                data-room-id="<?= (int)$room['id'] ?>"
+                                data-room-name="<?= $e($hotel['hotel_name'] . ' - ' . $room['room_name']) ?>"
+                                data-room-price="<?= $e($price) ?>"
+                                data-room-currency="<?= $e($currency) ?>"
+                                aria-pressed="false"
+                            <?php else: ?>disabled aria-disabled="true"<?php endif; ?>>
+                            <span><strong><?= $e($room['room_name']) ?></strong><small><?= $e($room['room_type'] ?: ucfirst($room['tier'] ?? 'Room')) ?></small></span>
+                            <span class="hotel-room-option__price"><?= $e($currency . ' ' . $price) ?><?= $active ? '' : ' · Unavailable' ?></span>
+                            <?php if ($active): ?><span class="hotel-room-option__action">Add</span><?php endif; ?>
+                        </button>
+                    <?php endforeach; endif; ?>
+                </div>
+            </section>
+        <?php endforeach; ?>
+        <div class="room-picker-empty" data-room-search-empty hidden>No matching hotels or rooms.</div>
+    <?php endif;
+    return ob_get_clean();
+};
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -118,7 +197,26 @@ $roomById = function ($id) use ($allRooms) { foreach ($allRooms as $room) if ((i
                                 <div class="route-order"><i class="fas fa-grip-vertical"></i><b><?= $index+1 ?></b></div>
                                 <div class="route-card__body"><div class="route-card__head"><div><h3 data-route-title><?= $e($place['place_name'] ?: ($type==='global'?'Global place':'Route stop')) ?></h3><span><?= $type==='hotel'?'Overnight stay':($type==='global'?'Linked place':'Custom stop') ?></span></div><div class="card-actions"><button type="button" data-route-up aria-label="Move up"><i class="fas fa-arrow-up"></i></button><button type="button" data-route-duplicate aria-label="Duplicate"><i class="far fa-copy"></i></button><button type="button" data-route-remove aria-label="Delete"><i class="far fa-trash-alt"></i></button></div></div>
                                     <div class="form-grid route-fields"><div class="field"><label>Stop type</label><select class="form-select" name="places[<?= $index ?>][place_type]" data-place-type><option value="global" <?= $type==='global'?'selected':'' ?>>Global place</option><option value="hotel" <?= $type==='hotel'?'selected':'' ?>>Hotel / stay</option><option value="custom" <?= $type==='custom'?'selected':'' ?>>Custom stop</option></select></div><div class="field" data-global-field><label>Select place</label><select class="form-select" name="places[<?= $index ?>][place_id]"><option value="">Choose place</option><?php foreach($allGlobalPlaces as $gp): ?><option value="<?= (int)$gp['id'] ?>" <?= (int)($place['place_id']??0)===(int)$gp['id']?'selected':'' ?>><?= $e($gp['name']) ?> (<?= $e(ucfirst($gp['type'])) ?>)</option><?php endforeach; ?></select></div><div class="field" data-custom-field><label>Place name</label><input class="form-control" name="places[<?= $index ?>][place_name]" value="<?= $e($place['place_name']??'') ?>"></div><div class="field" data-coordinate-field><label>Latitude</label><input class="form-control" type="number" step="0.00000001" name="places[<?= $index ?>][lat]" value="<?= $e($place['latitude']??'') ?>"></div><div class="field" data-coordinate-field><label>Longitude</label><input class="form-control" type="number" step="0.00000001" name="places[<?= $index ?>][lng]" value="<?= $e($place['longitude']??'') ?>"></div></div>
-                                    <div class="stay-editor" data-stay-editor><div class="field"><label>Nights</label><input class="form-control" type="number" min="0" name="places[<?= $index ?>][nights]" value="<?= (int)($place['nights']??1) ?>"></div><div class="room-picker"><div class="builder-heading"><div><h4>Hotel room choices</h4><p>Select one or more rooms and mark the default.</p></div><button type="button" class="btn btn-outline-primary" data-toggle-room-picker><i class="fas fa-plus"></i> Add room</button></div><div class="selected-route-rooms" data-selected-rooms><?php foreach($selected as $option): $room=$roomById($option['room_id']); if(!$room)continue; ?><div class="selected-route-room"><div><strong><?= $e($room['hotel_name'].' - '.$room['room_name']) ?></strong><span>LKR <?= $e($room['price_per_night']) ?></span><input type="hidden" name="places[<?= $index ?>][room_ids][]" value="<?= (int)$room['id'] ?>"></div><label><input type="radio" name="places[<?= $index ?>][default_room_id]" value="<?= (int)$room['id'] ?>" <?= !empty($option['is_default'])?'checked':'' ?>> Default</label><button type="button" data-remove-room><i class="far fa-trash-alt"></i></button></div><?php endforeach; ?></div><div class="room-picker-panel" data-room-picker-panel hidden><input class="form-control" type="search" placeholder="Search hotel rooms" data-room-search><div class="room-picker-results"><?php foreach($allRooms as $room): ?><button type="button" data-add-room-option data-room-id="<?= (int)$room['id'] ?>" data-room-name="<?= $e($room['hotel_name'].' - '.$room['room_name']) ?>" data-room-price="<?= $e($room['price_per_night']) ?>"><strong><?= $e($room['hotel_name']) ?></strong><span><?= $e($room['room_name']) ?> - LKR <?= $e($room['price_per_night']) ?></span></button><?php endforeach; ?></div></div></div></div>
+                                    <input type="hidden" name="places[<?= $index ?>][id]" value="<?= (int)$place['id'] ?>">
+                                    <div class="stay-editor" data-stay-editor>
+                                        <div class="field"><label>Nights</label><input class="form-control" type="number" min="0" name="places[<?= $index ?>][nights]" value="<?= (int)($place['nights']??1) ?>"></div>
+                                        <div class="room-picker">
+                                            <div class="builder-heading"><div><h4>Hotel room choices</h4><p>Select one or more rooms and mark the default.</p></div><button type="button" class="btn btn-outline-primary" data-toggle-room-picker><i class="fas fa-plus"></i> Add room</button></div>
+                                            <div class="selected-route-rooms" data-selected-rooms>
+                                                <?php foreach($selected as $option): $room=$roomById($option['room_id']); if(!$room)continue; $roomAvailable=!empty($room['is_active']) && (int)($room['rooms_available']??1)>0; $currency=strtoupper((string)($room['currency']??'USD')); ?>
+                                                    <div class="selected-route-room<?= $roomAvailable?'':' is-unavailable' ?>">
+                                                        <div><strong><?= $e($room['hotel_name'].' - '.$room['room_name']) ?></strong><span><?= $e($currency . ' ' . number_format((float)$room['price_per_night'], 2)) ?><?= $roomAvailable?'':' · Unavailable' ?></span><input type="hidden" name="places[<?= $index ?>][room_ids][]" value="<?= (int)$room['id'] ?>"></div>
+                                                        <label><input type="radio" name="places[<?= $index ?>][default_room_id]" value="<?= (int)$room['id'] ?>" <?= !empty($option['is_default'])?'checked':'' ?>> Default</label>
+                                                        <button type="button" data-remove-room aria-label="Remove room"><i class="far fa-trash-alt"></i></button>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                            <div class="room-picker-panel" data-room-picker-panel hidden>
+                                                <label class="room-picker-search-label">Search hotels and rooms<input class="form-control" type="search" placeholder="Hotel, room, location or tier" autocomplete="off" data-room-search></label>
+                                                <div class="room-picker-results" data-room-picker-results><?= $renderRoomCatalog() ?></div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </article>
                         <?php endforeach; ?>
@@ -155,7 +253,33 @@ $roomById = function ($id) use ($allRooms) { foreach ($allRooms as $room) if ((i
     </div>
 </div>
 
-<template id="routeCardTemplate"><article class="route-card" data-route-card><div class="route-order"><i class="fas fa-grip-vertical"></i><b>1</b></div><div class="route-card__body"><div class="route-card__head"><div><h3 data-route-title>New route stop</h3><span>Linked place</span></div><div class="card-actions"><button type="button" data-route-up><i class="fas fa-arrow-up"></i></button><button type="button" data-route-duplicate><i class="far fa-copy"></i></button><button type="button" data-route-remove><i class="far fa-trash-alt"></i></button></div></div><div class="form-grid route-fields"><div class="field"><label>Stop type</label><select class="form-select" name="places[__INDEX__][place_type]" data-place-type><option value="global">Global place</option><option value="hotel">Hotel / stay</option><option value="custom">Custom stop</option></select></div><div class="field" data-global-field><label>Select place</label><select class="form-select" name="places[__INDEX__][place_id]"><option value="">Choose place</option><?php foreach($allGlobalPlaces as $gp): ?><option value="<?= (int)$gp['id'] ?>"><?= $e($gp['name']) ?> (<?= $e(ucfirst($gp['type'])) ?>)</option><?php endforeach; ?></select></div><div class="field" data-custom-field><label>Place name</label><input class="form-control" name="places[__INDEX__][place_name]"></div><div class="field" data-coordinate-field><label>Latitude</label><input class="form-control" type="number" step="0.00000001" name="places[__INDEX__][lat]"></div><div class="field" data-coordinate-field><label>Longitude</label><input class="form-control" type="number" step="0.00000001" name="places[__INDEX__][lng]"></div></div><div class="stay-editor" data-stay-editor><div class="field"><label>Nights</label><input class="form-control" type="number" min="0" name="places[__INDEX__][nights]" value="1"></div><div class="room-picker"><div class="builder-heading"><div><h4>Hotel room choices</h4><p>Select one or more rooms and mark the default.</p></div><button type="button" class="btn btn-outline-primary" data-toggle-room-picker><i class="fas fa-plus"></i> Add room</button></div><div class="selected-route-rooms" data-selected-rooms></div><div class="room-picker-panel" data-room-picker-panel hidden><input class="form-control" type="search" placeholder="Search hotel rooms" data-room-search><div class="room-picker-results"><?php foreach($allRooms as $room): ?><button type="button" data-add-room-option data-room-id="<?= (int)$room['id'] ?>" data-room-name="<?= $e($room['hotel_name'].' - '.$room['room_name']) ?>" data-room-price="<?= $e($room['price_per_night']) ?>"><strong><?= $e($room['hotel_name']) ?></strong><span><?= $e($room['room_name']) ?> - LKR <?= $e($room['price_per_night']) ?></span></button><?php endforeach; ?></div></div></div></div></div></article></template>
+<template id="routeCardTemplate">
+    <article class="route-card" data-route-card>
+        <div class="route-order"><i class="fas fa-grip-vertical"></i><b>1</b></div>
+        <div class="route-card__body">
+            <div class="route-card__head"><div><h3 data-route-title>New route stop</h3><span>Linked place</span></div><div class="card-actions"><button type="button" data-route-up aria-label="Move up"><i class="fas fa-arrow-up"></i></button><button type="button" data-route-duplicate aria-label="Duplicate"><i class="far fa-copy"></i></button><button type="button" data-route-remove aria-label="Delete"><i class="far fa-trash-alt"></i></button></div></div>
+            <input type="hidden" name="places[__INDEX__][id]" value="">
+            <div class="form-grid route-fields">
+                <div class="field"><label>Stop type</label><select class="form-select" name="places[__INDEX__][place_type]" data-place-type><option value="global">Global place</option><option value="hotel">Hotel / stay</option><option value="custom">Custom stop</option></select></div>
+                <div class="field" data-global-field><label>Select place</label><select class="form-select" name="places[__INDEX__][place_id]"><option value="">Choose place</option><?php foreach($allGlobalPlaces as $gp): ?><option value="<?= (int)$gp['id'] ?>"><?= $e($gp['name']) ?> (<?= $e(ucfirst($gp['type'])) ?>)</option><?php endforeach; ?></select></div>
+                <div class="field" data-custom-field><label>Place name</label><input class="form-control" name="places[__INDEX__][place_name]"></div>
+                <div class="field" data-coordinate-field><label>Latitude</label><input class="form-control" type="number" step="0.00000001" name="places[__INDEX__][lat]"></div>
+                <div class="field" data-coordinate-field><label>Longitude</label><input class="form-control" type="number" step="0.00000001" name="places[__INDEX__][lng]"></div>
+            </div>
+            <div class="stay-editor" data-stay-editor>
+                <div class="field"><label>Nights</label><input class="form-control" type="number" min="0" name="places[__INDEX__][nights]" value="1"></div>
+                <div class="room-picker">
+                    <div class="builder-heading"><div><h4>Hotel room choices</h4><p>Select one or more rooms and mark the default.</p></div><button type="button" class="btn btn-outline-primary" data-toggle-room-picker><i class="fas fa-plus"></i> Add room</button></div>
+                    <div class="selected-route-rooms" data-selected-rooms></div>
+                    <div class="room-picker-panel" data-room-picker-panel hidden>
+                        <label class="room-picker-search-label">Search hotels and rooms<input class="form-control" type="search" placeholder="Hotel, room, location or tier" autocomplete="off" data-room-search></label>
+                        <div class="room-picker-results" data-room-picker-results><?= $renderRoomCatalog() ?></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </article>
+</template>
 <template id="dayTemplate"><article class="itinerary-card is-open" data-day-card><header data-day-toggle tabindex="0" role="button"><span>Day <b data-day-number>1</b></span><strong data-day-title>Untitled day</strong><i class="fas fa-chevron-down"></i></header><div class="itinerary-card__body"><div class="card-actions"><button type="button" data-day-up><i class="fas fa-arrow-up"></i></button><button type="button" data-day-duplicate><i class="far fa-copy"></i></button><button type="button" data-day-remove><i class="far fa-trash-alt"></i></button></div><div class="field"><label>Day title</label><input class="form-control" name="itinerary_title[]"></div><div class="field"><label>Description</label><textarea class="form-control" name="itinerary_desc[]" rows="5"></textarea></div></div></article></template>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

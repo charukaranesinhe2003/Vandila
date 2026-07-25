@@ -4,6 +4,8 @@ $page_title = 'About Us - Vandila Tours';
 $extra_css = ['assets/css/about.css'];
 require_once __DIR__ . '/../helpers/BannerHelper.php';
 $bannerData = BannerHelper::getBanner('about', 'Vandila Tours', 'About Us', 'We are a Sri Lanka based travel company passionate about sharing the beauty, culture and genuine hospitality of our island with the world.', 'assets/images/about/about-hero.webp');
+$e = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+$breadcrumbLabel = trim(strip_tags((string)$bannerData['title'])) ?: 'About Us';
 
 include_once __DIR__ . '/partials/header.php';
 ?>
@@ -13,11 +15,18 @@ include_once __DIR__ . '/partials/header.php';
     <div class="about-hero-bg" style="background-image: url('<?= htmlspecialchars($bannerData['image_path']) ?>');"></div>
     <div class="about-hero-overlay"></div>
     <div class="about-hero-glow" aria-hidden="true"></div>
-    <div class="container about-hero-content">
-        <span class="about-hero-kicker about-anim" data-anim="fade-up"><?= $bannerData['eyebrow'] ?></span>
-        <h1 class="about-anim" data-anim="fade-up" data-delay="80"><?= $bannerData['title'] ?></h1>
-        <div class="about-gold-line about-anim" data-anim="line" data-delay="160"></div>
-        <p class="about-anim" data-anim="fade-up" data-delay="220"><?= $bannerData['subtitle'] ?></p>
+    <div class="container about-hero-container">
+        <div class="about-hero-content">
+            <span class="about-hero-kicker about-anim" data-anim="fade-up"><?= $bannerData['eyebrow'] ?></span>
+            <h1 class="about-anim" data-anim="fade-up" data-delay="80"><?= $bannerData['title'] ?></h1>
+            <div class="about-gold-line about-anim" data-anim="line" data-delay="160"></div>
+            <nav class="about-breadcrumb about-anim" data-anim="fade-up" data-delay="180" aria-label="Breadcrumb">
+                <a href="index.php">Home</a>
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                <span><?= $e($breadcrumbLabel) ?></span>
+            </nav>
+            <p class="about-anim" data-anim="fade-up" data-delay="220"><?= $bannerData['subtitle'] ?></p>
+        </div>
     </div>
     <div class="about-hero-scroll" aria-hidden="true"><span></span></div>
 </section>

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../dal/TourDAL.php';
 require_once __DIR__ . '/../bll/TourBLL.php';
+require_once __DIR__ . '/../helpers/ExternalUrlHelper.php';
 
 class AdminHotelController
 {
@@ -113,6 +114,9 @@ class AdminHotelController
                 header('Location: admin_hotels.php?error=notfound');
                 exit;
             }
+            // Always reload the persisted rooms. Without this, a normal hotel
+            // edit rendered an empty room list and the next save removed them.
+            $hotel_rooms = $this->tourBLL->getHotelRooms($id);
         }
         
         $this->applyAiDraftData($hotel, $hotel_rooms);
@@ -165,7 +169,8 @@ class AdminHotelController
         $tier = $_POST['tier'] ?? 'gold';
         $latitude = trim($_POST['latitude'] ?? '');
         $longitude = trim($_POST['longitude'] ?? '');
-        $website = trim($_POST['website_url'] ?? '');
+        $websiteInput = trim($_POST['website_url'] ?? '');
+        $website = ExternalUrlHelper::normalize($websiteInput);
         $status = $_POST['publication_status'] ?? 'draft';
         $submitAction = $_POST['submit_action'] ?? 'update';
         if ($submitAction === 'draft') $status = 'draft';
@@ -181,7 +186,7 @@ class AdminHotelController
             if (trim($_POST['full_description'] ?? '') === '') $errors['full_description'] = 'Enter a full description before publishing.';
             if (trim($_POST['existing_main_image'] ?? '') === '' && empty($_FILES['main_image_file']['name'])) $errors['main_image_file'] = 'Add a cover image before publishing.';
         }
-        if ($website !== '' && !filter_var($website, FILTER_VALIDATE_URL)) $errors['website_url'] = 'Enter a complete URL beginning with http:// or https://.';
+        if ($websiteInput !== '' && $website === null) $errors['website_url'] = 'Enter a valid website address using http:// or https://.';
         if ($latitude !== '' && (!is_numeric($latitude) || $latitude < -90 || $latitude > 90)) $errors['latitude'] = 'Latitude must be between -90 and 90.';
         if ($longitude !== '' && (!is_numeric($longitude) || $longitude < -180 || $longitude > 180)) $errors['longitude'] = 'Longitude must be between -180 and 180.';
         foreach (['check_in_time' => 'check-in', 'check_out_time' => 'check-out'] as $field => $label) {
@@ -244,7 +249,7 @@ class AdminHotelController
             'meal_plan' => trim($_POST['meal_plan'] ?? ''), 'cancellation_policy' => trim($_POST['cancellation_policy'] ?? ''),
             'latitude' => $latitude === '' ? null : $latitude, 'longitude' => $longitude === '' ? null : $longitude,
             'short_description' => trim(strip_tags($_POST['short_description'] ?? '')), 'full_description' => $this->sanitizeRichText($_POST['full_description'] ?? ''),
-            'website_url' => $website, 'contact_email' => trim($_POST['contact_email'] ?? ''), 'contact_phone' => trim($_POST['contact_phone'] ?? ''),
+            'website_url' => $website ?? '', 'contact_email' => trim($_POST['contact_email'] ?? ''), 'contact_phone' => trim($_POST['contact_phone'] ?? ''),
             'is_active' => isset($_POST['is_active']) ? 1 : 0, 'publication_status' => $status, 'main_image' => $mainImage,
             'gallery_images' => $this->encode($gallery), 'gallery_alt_json' => $this->encode($galleryAlts),
             'amenities' => $this->encode($amenities), 'detail_highlights' => $this->encode($highlights), 'quick_facts' => $this->encode($quickFacts),
@@ -321,8 +326,29 @@ class AdminHotelController
         $remove = array_diff($existingIds, $submittedIds);
         if ($remove) {
             $marks = implode(',', array_fill(0, count($remove), '?'));
-            $params = array_merge([$hotelId], array_values($remove));
-            $this->pdo->prepare("DELETE FROM hotel_rooms WHERE hotel_id = ? AND id IN ($marks)")->execute($params);
+            $referencedStmt = $this->pdo->prepare(
+                "SELECT DISTINCT room_id FROM tour_hotel_options
+                 WHERE room_id IN ($marks)"
+            );
+            $referencedStmt->execute(array_values($remove));
+            $referenced = array_map('intval', $referencedStmt->fetchAll(PDO::FETCH_COLUMN));
+            $unreferenced = array_values(array_diff($remove, $referenced));
+
+            // Keep referenced room IDs stable so existing tours can show the
+            // choice as unavailable instead of silently losing it.
+            if ($referenced) {
+                $refMarks = implode(',', array_fill(0, count($referenced), '?'));
+                $this->pdo->prepare(
+                    "UPDATE hotel_rooms SET is_active = 0, rooms_available = 0
+                     WHERE hotel_id = ? AND id IN ($refMarks)"
+                )->execute(array_merge([$hotelId], $referenced));
+            }
+            if ($unreferenced) {
+                $deleteMarks = implode(',', array_fill(0, count($unreferenced), '?'));
+                $this->pdo->prepare(
+                    "DELETE FROM hotel_rooms WHERE hotel_id = ? AND id IN ($deleteMarks)"
+                )->execute(array_merge([$hotelId], $unreferenced));
+            }
         }
     }
 

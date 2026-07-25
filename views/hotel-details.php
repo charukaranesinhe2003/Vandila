@@ -34,6 +34,20 @@ function hotel_room_price_label($room) {
     return $currency . ' ' . number_format($price, 2);
 }
 
+function hotel_room_lkr($room) {
+    $price = isset($room['price_per_night']) ? (float)$room['price_per_night'] : 0;
+    if ($price <= 0) return 0.0;
+    $currency = strtoupper((string)($room['currency'] ?? 'USD'));
+    if ($currency === 'USD') {
+        $service = vt_currency_service();
+        $rates = $service->rates();
+        $usdRate = (float)($rates['USD'] ?? 0.0033);
+        return $usdRate > 0 ? $price / $usdRate : $price * 300.0;
+    }
+    return $price;
+}
+
+
 $fallbackImages = ['assets/images/home.webp', 'assets/images/contact-lighthouse-hero.webp', 'assets/images/srilanka.webp', 'assets/images/summary-train.webp', 'assets/images/dashboard-hero-new.webp'];
 $gallery = hotel_list($hotel['gallery_images'] ?? [], $fallbackImages);
 $heroImage = $hotel['main_image'] ?: ($gallery[0] ?? 'assets/images/home.webp');
@@ -147,7 +161,11 @@ $roomsForJs = array_map(function($room) {
                             <p><?php echo hotel_h($room['short_description'] ?: 'Breakfast Included'); ?></p>
                             <div class="hd-room-icons"><?php foreach (array_slice($room['amenities'] ?: $allAmenities, 0, 6) as $amenity): ?><span title="<?php echo hotel_h($amenity); ?>"><i class="fas fa-check"></i></span><?php endforeach; ?></div>
                             <?php $roomPriceLkr = hotel_room_lkr($room); ?>
-                            <strong data-lkr="<?php echo hotel_h($roomPriceLkr); ?>"><?php echo vt_money($roomPriceLkr); ?></strong><small>/ night</small>
+                            <?php if ($roomPriceLkr > 0): ?>
+                                <strong data-lkr="<?php echo hotel_h($roomPriceLkr); ?>"><?php echo vt_money($roomPriceLkr); ?></strong><small>/ night</small>
+                            <?php else: ?>
+                                <strong>Request a quote</strong>
+                            <?php endif; ?>
                             <footer><button type="button" data-room-detail="<?php echo $index; ?>">View Details</button><a href="customize-tour.php">Select Room</a></footer>
                         </div>
                     </article>

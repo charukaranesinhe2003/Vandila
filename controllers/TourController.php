@@ -3,6 +3,7 @@ require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../dal/TourDAL.php';
 require_once __DIR__ . '/../dal/TourCategoryDAL.php';
 require_once __DIR__ . '/../bll/TourBLL.php';
+require_once __DIR__ . '/../helpers/ExternalUrlHelper.php';
 
 class TourController {
     private $tourBLL;
@@ -219,6 +220,11 @@ class TourController {
         // Fetch new interactive map and hotel data
         $tourPlaces = $this->tourBLL->getTourPlaces($id);
         $tourHotels = $this->tourBLL->getTourHotelOptions($id);
+        foreach ($tourHotels as &$tourHotel) {
+            $tourHotel['official_website'] = ExternalUrlHelper::normalize($tourHotel['website_url'] ?? null);
+            unset($tourHotel['website_url']);
+        }
+        unset($tourHotel);
 
         // Group hotels by tier and day
         $hotelTiers = ['premium' => [], 'gold' => [], 'silver' => [], 'standard' => []];

@@ -118,6 +118,10 @@ class TourBLL {
         return $this->tourDAL->getAllHotelRooms();
     }
 
+    public function getHotelRoomCatalog() {
+        return $this->tourDAL->getHotelRoomCatalog();
+    }
+
     public function addReviewJson($tourId, $name, $rating, $comment) {
         return $this->tourDAL->addReviewJson($tourId, $name, $rating, $comment);
     }

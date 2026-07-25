@@ -546,16 +546,18 @@ class TourDAL {
 
     public function getTourHotelOptions($tourId) {
         $stmt = $this->pdo->prepare("
-            SELECT tho.*, h.name as hotel_name, h.type, h.tier as hotel_tier, 
+            SELECT tho.*, h.name as hotel_name, h.type, h.tier as hotel_tier,
+                   h.is_active as hotel_is_active, h.publication_status as hotel_status,
                    h.location_name, h.short_description as hotel_short_description, 
                    h.full_description as hotel_full_description, h.main_image as hotel_main_image, 
                    h.amenities as hotel_amenities, h.gallery_images as hotel_gallery_images, h.slug, h.website_url, h.latitude, h.longitude,
                    r.room_name, r.room_type, r.tier as room_tier, r.capacity_adults, r.capacity_children,
-                   r.price_per_night, r.short_description as room_short_description, r.gallery_images as room_gallery_images, r.amenities as room_amenities
+                   r.price_per_night, r.currency, r.is_active as room_is_active, r.rooms_available,
+                   r.short_description as room_short_description, r.gallery_images as room_gallery_images, r.amenities as room_amenities
             FROM tour_hotel_options tho
-            INNER JOIN hotel_rooms r ON tho.room_id = r.id
-            INNER JOIN hotels h ON r.hotel_id = h.id
-            WHERE tho.tour_id = :tour_id AND tho.is_active = 1 AND h.is_active = 1
+            LEFT JOIN hotel_rooms r ON tho.room_id = r.id
+            LEFT JOIN hotels h ON tho.hotel_id = h.id
+            WHERE tho.tour_id = :tour_id AND tho.is_active = 1
             ORDER BY tho.day_number ASC, tho.sort_order ASC
         ");
         $stmt->execute(['tour_id' => $tourId]);
@@ -592,12 +594,75 @@ class TourDAL {
     }
 
     public function getAllHotelRooms() {
-        $sql = "SELECT r.*, h.name as hotel_name, h.location_name 
-                FROM hotel_rooms r 
-                JOIN hotels h ON r.hotel_id = h.id 
-                ORDER BY h.name ASC, r.room_name ASC";
-        $stmt = $this->pdo->query($sql);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rooms = [];
+        foreach ($this->getHotelRoomCatalog() as $hotel) {
+            foreach ($hotel['rooms'] as $room) $rooms[] = $room;
+        }
+        return $rooms;
+    }
+
+    /**
+     * One-query, non-cached room catalog for the admin tour editor.
+     * Active draft and published hotels are included; archived/disabled hotels
+     * are excluded from new selections. Disabled rooms remain in the payload so
+     * an existing tour selection can be described as unavailable.
+     */
+    public function getHotelRoomCatalog() {
+        $sql = "SELECT
+                    h.id AS hotel_id, h.name AS hotel_name, h.location_name,
+                    h.city, h.tier AS hotel_tier, h.meal_plan,
+                    h.publication_status AS hotel_status, h.is_active AS hotel_is_active,
+                    r.id AS room_id, r.room_name, r.room_type, r.tier AS room_tier,
+                    r.price_per_night, COALESCE(NULLIF(r.currency, ''), 'USD') AS currency,
+                    r.capacity_adults, r.capacity_children, r.max_occupancy,
+                    r.rooms_available, r.is_active AS room_is_active
+                FROM hotels h
+                LEFT JOIN hotel_rooms r ON r.hotel_id = h.id
+                WHERE h.is_active = :active
+                  AND h.publication_status IN ('draft', 'published')
+                ORDER BY h.name ASC, r.sort_order ASC, r.room_name ASC, r.id ASC";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['active' => 1]);
+
+        $catalog = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $hotelId = (int)$row['hotel_id'];
+            if (!isset($catalog[$hotelId])) {
+                $catalog[$hotelId] = [
+                    'hotel_id' => $hotelId,
+                    'hotel_name' => (string)$row['hotel_name'],
+                    'location_name' => (string)($row['location_name'] ?? ''),
+                    'city' => (string)($row['city'] ?? ''),
+                    'hotel_tier' => (string)($row['hotel_tier'] ?? ''),
+                    'meal_plan' => (string)($row['meal_plan'] ?? ''),
+                    'hotel_status' => (string)($row['hotel_status'] ?? 'draft'),
+                    'hotel_is_active' => (bool)$row['hotel_is_active'],
+                    'rooms' => [],
+                ];
+            }
+            if ($row['room_id'] === null) continue;
+            $catalog[$hotelId]['rooms'][] = [
+                'id' => (int)$row['room_id'],
+                'hotel_id' => $hotelId,
+                'hotel_name' => (string)$row['hotel_name'],
+                'location_name' => (string)($row['location_name'] ?? ''),
+                'city' => (string)($row['city'] ?? ''),
+                'hotel_tier' => (string)($row['hotel_tier'] ?? ''),
+                'hotel_status' => (string)($row['hotel_status'] ?? 'draft'),
+                'meal_plan' => (string)($row['meal_plan'] ?? ''),
+                'room_name' => (string)$row['room_name'],
+                'room_type' => (string)($row['room_type'] ?? ''),
+                'tier' => (string)($row['room_tier'] ?? ''),
+                'price_per_night' => (float)($row['price_per_night'] ?? 0),
+                'currency' => (string)$row['currency'],
+                'capacity_adults' => (int)($row['capacity_adults'] ?? 0),
+                'capacity_children' => (int)($row['capacity_children'] ?? 0),
+                'max_occupancy' => (int)($row['max_occupancy'] ?? 0),
+                'rooms_available' => (int)($row['rooms_available'] ?? 0),
+                'is_active' => (bool)$row['room_is_active'],
+            ];
+        }
+        return array_values($catalog);
     }
 
     public function addReviewJson($tourId, $name, $rating, $comment) {

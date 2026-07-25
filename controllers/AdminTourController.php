@@ -24,15 +24,22 @@ class AdminTourController {
 
     public function handleCreate() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->processSave();
-            header("Location: admin_tours.php?msg=created");
+            $saved = $this->processSave();
+            header("Location: admin_tours.php?" . ($saved ? 'msg=created' : 'error=save_failed'));
             exit;
         }
         $tour = null; // null means new
         $tour_destination_ids = [];
         $tour_places = [];
         $tour_hotel_options = [];
-        $allRooms = $this->tourBLL->getAllHotelRooms();
+        $hotelCatalogError = '';
+        try {
+            $hotelRoomCatalog = $this->tourBLL->getHotelRoomCatalog();
+        } catch (Throwable $e) {
+            error_log('Hotel room catalog load failed: ' . $e->getMessage());
+            $hotelRoomCatalog = [];
+            $hotelCatalogError = 'Hotels and rooms could not be loaded. Please refresh the page and try again.';
+        }
         global $pdo;
         $allGlobalPlaces = $pdo->query("SELECT id, name, type FROM places WHERE is_active = 1 ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
         $tourCategories = $this->categoryDAL->getAll();
@@ -44,8 +51,8 @@ class AdminTourController {
 
     public function handleEdit($id) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->processSave($id);
-            header("Location: admin_tours.php?msg=updated");
+            $saved = $this->processSave($id);
+            header("Location: admin_tours.php?" . ($saved ? 'msg=updated' : 'action=edit&id=' . (int)$id . '&error=save_failed'));
             exit;
         }
         $tour = $this->tourBLL->getTourById($id);
@@ -66,7 +73,14 @@ class AdminTourController {
         // Fetch tour hotel options
         $tour_hotel_options = $this->tourBLL->getTourHotelOptions($id);
         
-        $allRooms = $this->tourBLL->getAllHotelRooms();
+        $hotelCatalogError = '';
+        try {
+            $hotelRoomCatalog = $this->tourBLL->getHotelRoomCatalog();
+        } catch (Throwable $e) {
+            error_log('Hotel room catalog load failed: ' . $e->getMessage());
+            $hotelRoomCatalog = [];
+            $hotelCatalogError = 'Hotels and rooms could not be loaded. Please refresh the page and try again.';
+        }
         $allGlobalPlaces = $pdo->query("SELECT id, name, type FROM places WHERE is_active = 1 ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
         $tourCategories = $this->categoryDAL->getAll();
         
@@ -156,6 +170,14 @@ class AdminTourController {
 
     private function processSave($id = null) {
         global $pdo;
+        if (
+            empty($_SESSION['csrf_token']) ||
+            empty($_POST['csrf_token']) ||
+            !hash_equals($_SESSION['csrf_token'], (string)$_POST['csrf_token'])
+        ) {
+            error_log('Tour save rejected: invalid CSRF token.');
+            return false;
+        }
         $existingTour = $id ? $this->tourBLL->getTourById($id) : null;
         
         $title = $_POST['title'] ?? '';
@@ -249,6 +271,9 @@ class AdminTourController {
         $gallery_json = json_encode($gallery_images);
 
         // Retain existing images if not updated and we are editing
+        try {
+            $pdo->beginTransaction();
+
         if ($id) {
             // Handle Cover Image
             $remove_cover = isset($_POST['remove_cover']) && $_POST['remove_cover'] == '1';
@@ -313,59 +338,130 @@ class AdminTourController {
             }
         }
 
-        // Process Tour Places & associated Hotels
-        $pdo->prepare("DELETE FROM tour_hotel_options WHERE tour_id = ?")->execute([$tour_id]);
-        $pdo->prepare("DELETE FROM tour_places WHERE tour_id = ?")->execute([$tour_id]);
-        
+        // Process Tour Places & associated Hotels. Existing place and room
+        // option IDs are updated in place so unrelated edits do not break links.
+        $existingPlaceStmt = $pdo->prepare("SELECT id FROM tour_places WHERE tour_id = ?");
+        $existingPlaceStmt->execute([$tour_id]);
+        $existingPlaceIds = array_map('intval', $existingPlaceStmt->fetchAll(PDO::FETCH_COLUMN));
+        $submittedPlaceIds = [];
+
+        $roomCatalog = [];
+        foreach ($this->tourBLL->getHotelRoomCatalog() as $catalogHotel) {
+            foreach ($catalogHotel['rooms'] as $catalogRoom) {
+                $roomCatalog[(int)$catalogRoom['id']] = $catalogRoom;
+            }
+        }
+        $existingRoomMetadata = [];
+        if ($id) {
+            $existingRoomMetaStmt = $pdo->prepare(
+                "SELECT r.id, r.hotel_id, r.room_name, r.tier, h.name AS hotel_name, h.meal_plan
+                 FROM tour_hotel_options o
+                 JOIN hotel_rooms r ON r.id = o.room_id
+                 JOIN hotels h ON h.id = o.hotel_id
+                 WHERE o.tour_id = ?"
+            );
+            $existingRoomMetaStmt->execute([$tour_id]);
+            foreach ($existingRoomMetaStmt->fetchAll(PDO::FETCH_ASSOC) as $roomMeta) {
+                $existingRoomMetadata[(int)$roomMeta['id']] = $roomMeta;
+            }
+        }
+
         if (isset($_POST['places']) && is_array($_POST['places'])) {
-            $stmt = $pdo->prepare("INSERT INTO tour_places (tour_id, destination_id, place_name, latitude, longitude, sort_order, place_type, nights, place_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            $hotelStmt = $pdo->prepare("INSERT INTO tour_hotel_options (tour_id, tour_place_id, hotel_id, room_id, nights, meal_plan, option_label, tier, sort_order, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            $roomStmt = $pdo->prepare("SELECT r.hotel_id, r.room_name, r.tier, h.name AS hotel_name, h.meal_plan FROM hotel_rooms r JOIN hotels h ON h.id = r.hotel_id WHERE r.id = ? LIMIT 1");
+            $insertPlaceStmt = $pdo->prepare("INSERT INTO tour_places (tour_id, destination_id, place_name, latitude, longitude, sort_order, place_type, nights, place_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $updatePlaceStmt = $pdo->prepare("UPDATE tour_places SET destination_id=?, place_name=?, latitude=?, longitude=?, sort_order=?, place_type=?, nights=?, place_id=?, is_active=1 WHERE id=? AND tour_id=?");
+            $existingOptionStmt = $pdo->prepare("SELECT id, room_id FROM tour_hotel_options WHERE tour_id = ? AND tour_place_id = ?");
+            $insertOptionStmt = $pdo->prepare("INSERT INTO tour_hotel_options (tour_id, tour_place_id, hotel_id, room_id, nights, meal_plan, option_label, tier, sort_order, is_default, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)");
+            $updateOptionStmt = $pdo->prepare("UPDATE tour_hotel_options SET hotel_id=?, nights=?, meal_plan=?, option_label=?, tier=?, sort_order=?, is_default=?, is_active=1 WHERE id=? AND tour_id=? AND tour_place_id=?");
             
             foreach ($_POST['places'] as $index => $place) {
                 if (!empty(trim($place['place_name'] ?? '')) || !empty($place['place_id'])) {
                     $ptype = $place['place_type'] ?? 'visit';
                     if ($ptype === 'global') $ptype = 'visit';
                     
-                    $stmt->execute([
-                        $tour_id,
-                        empty($place['destination_id']) ? null : $place['destination_id'],
+                    $placeValues = [
+                        empty($place['destination_id']) ? null : (int)$place['destination_id'],
                         trim($place['place_name'] ?? ''),
-                        $place['lat'] ?: null,
-                        $place['lng'] ?: null,
-                        $index,
+                        ($place['lat'] ?? '') === '' ? null : $place['lat'],
+                        ($place['lng'] ?? '') === '' ? null : $place['lng'],
+                        (int)$index,
                         $ptype,
-                        (int)($place['nights'] ?? 1),
-                        !empty($place['place_id']) ? (int)$place['place_id'] : null
-                    ]);
-                    $place_id = $pdo->lastInsertId();
+                        max(0, (int)($place['nights'] ?? 1)),
+                        !empty($place['place_id']) ? (int)$place['place_id'] : null,
+                    ];
+                    $submittedId = !empty($place['id']) ? (int)$place['id'] : 0;
+                    if ($submittedId && in_array($submittedId, $existingPlaceIds, true)) {
+                        $updatePlaceStmt->execute(array_merge($placeValues, [$submittedId, $tour_id]));
+                        $place_id = $submittedId;
+                    } else {
+                        $insertPlaceStmt->execute(array_merge([$tour_id], $placeValues));
+                        $place_id = (int)$pdo->lastInsertId();
+                    }
+                    $submittedPlaceIds[] = $place_id;
                     
-                    if (($place['place_type'] ?? '') == 'hotel' && !empty($place['room_ids']) && is_array($place['room_ids'])) {
-                        $defaultRoomId = $place['default_room_id'] ?? null;
-                        foreach ($place['room_ids'] as $roomIndex => $rId) {
-                            if (!empty($rId)) {
-                                $is_default = ($rId == $defaultRoomId) ? 1 : 0;
-                                $roomStmt->execute([(int)$rId]);
-                                $roomMeta = $roomStmt->fetch(PDO::FETCH_ASSOC);
-                                if (!empty($roomMeta['hotel_id'])) {
-                                    $hotelStmt->execute([
-                                        $tour_id,
-                                        $place_id,
-                                        (int)$roomMeta['hotel_id'],
-                                        (int)$rId,
-                                        max(0, (int)($place['nights'] ?? 1)),
-                                        $roomMeta['meal_plan'] ?? '',
-                                        ($roomMeta['hotel_name'] ?? 'Hotel') . ' - ' . ($roomMeta['room_name'] ?? 'Room'),
-                                        $roomMeta['tier'] ?? 'gold',
-                                        (int)$roomIndex,
-                                        $is_default
-                                    ]);
-                                }
-                            }
+                    $existingOptionStmt->execute([$tour_id, $place_id]);
+                    $existingOptions = [];
+                    foreach ($existingOptionStmt->fetchAll(PDO::FETCH_ASSOC) as $existingOption) {
+                        $existingOptions[(int)$existingOption['room_id']] = (int)$existingOption['id'];
+                    }
+                    $submittedRoomIds = [];
+                    $requestedRoomIds = (($place['place_type'] ?? '') === 'hotel' && is_array($place['room_ids'] ?? null))
+                        ? array_values(array_unique(array_map('intval', $place['room_ids'])))
+                        : [];
+                    $requestedRoomIds = array_values(array_filter($requestedRoomIds, function ($roomId) use ($roomCatalog, $existingOptions) {
+                        return isset($existingOptions[$roomId]) || (
+                            isset($roomCatalog[$roomId]) &&
+                            !empty($roomCatalog[$roomId]['is_active']) &&
+                            (int)($roomCatalog[$roomId]['rooms_available'] ?? 0) > 0
+                        );
+                    }));
+                    $defaultRoomId = (int)($place['default_room_id'] ?? 0);
+                    if ($requestedRoomIds && !in_array($defaultRoomId, $requestedRoomIds, true)) $defaultRoomId = $requestedRoomIds[0];
+
+                    foreach ($requestedRoomIds as $roomIndex => $roomId) {
+                        // A previously selected disabled room is valid for
+                        // preservation, but cannot be added to a new stay.
+                        $roomMeta = $roomCatalog[$roomId] ?? ($existingRoomMetadata[$roomId] ?? null);
+                        if (!$roomMeta || empty($roomMeta['hotel_id'])) continue;
+                        $optionValues = [
+                            (int)$roomMeta['hotel_id'],
+                            max(0, (int)($place['nights'] ?? 1)),
+                            $roomMeta['meal_plan'] ?? '',
+                            ($roomMeta['hotel_name'] ?? 'Hotel') . ' - ' . ($roomMeta['room_name'] ?? 'Room'),
+                            $roomMeta['tier'] ?? 'standard',
+                            (int)$roomIndex,
+                            $roomId === $defaultRoomId ? 1 : 0,
+                        ];
+                        if (isset($existingOptions[$roomId])) {
+                            $updateOptionStmt->execute(array_merge($optionValues, [$existingOptions[$roomId], $tour_id, $place_id]));
+                        } else {
+                            $insertOptionStmt->execute(array_merge([$tour_id, $place_id], array_slice($optionValues, 0, 1), [$roomId], array_slice($optionValues, 1)));
                         }
+                        $submittedRoomIds[] = $roomId;
+                    }
+                    $removedRoomIds = array_diff(array_keys($existingOptions), $submittedRoomIds);
+                    if ($removedRoomIds) {
+                        $marks = implode(',', array_fill(0, count($removedRoomIds), '?'));
+                        $pdo->prepare("DELETE FROM tour_hotel_options WHERE tour_id=? AND tour_place_id=? AND room_id IN ($marks)")
+                            ->execute(array_merge([$tour_id, $place_id], array_values($removedRoomIds)));
                     }
                 }
             }
+        }
+        $removedPlaceIds = array_diff($existingPlaceIds, $submittedPlaceIds);
+        if ($removedPlaceIds) {
+            $marks = implode(',', array_fill(0, count($removedPlaceIds), '?'));
+            $pdo->prepare("DELETE FROM tour_hotel_options WHERE tour_id=? AND tour_place_id IN ($marks)")
+                ->execute(array_merge([$tour_id], array_values($removedPlaceIds)));
+            $pdo->prepare("DELETE FROM tour_places WHERE tour_id=? AND id IN ($marks)")
+                ->execute(array_merge([$tour_id], array_values($removedPlaceIds)));
+        }
+
+            $pdo->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('Tour save failed: ' . $e->getMessage());
+            return false;
         }
     }
 }
